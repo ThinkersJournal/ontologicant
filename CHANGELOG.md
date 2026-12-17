@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.6 (not published; allocated by pm-assist 2026-12-17)
+
+- CI: the `deny` job runs cargo-deny from the checksummed release binary of CodeRipper's composite action (no Docker Hub pull).
+
 ## 0.0.5 (not published; allocated by pm-assist 2026-11-26)
 
 - `ontologicant-pack`: a crate-level example that builds a graph pack in memory and loads it; it runs as a doc test.
