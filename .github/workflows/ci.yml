@@ -42,6 +42,16 @@ jobs:
         with:
           command: check advisories licenses bans sources
 
+  msrv:
+    name: MSRV (rust-version 1.88)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
+        with:
+          toolchain: "1.88"
+      - run: cargo build --locked --workspace --all-features
+
   spdx:
     name: Every source file declares the licence
     runs-on: ubuntu-latest
@@ -57,4 +67,4 @@ jobs:
   portfolio:
     permissions:
       contents: read
-    uses: ciresnave/coderipper/.github/workflows/portfolio.yml@467fd259d6d062cba4c5683d310f1a6f2b66e763 # 0.48.1
+    uses: ciresnave/coderipper/.github/workflows/portfolio.yml@2cd65692f275eb5a18138f4d507da69428266253 # coderipper v0.52.4 tag commit (job log prints 0.52.3 by design)
