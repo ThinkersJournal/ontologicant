@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "ant-trace"
+version = "0.0.6"
+
+[[package]]
 name = "block-buffer"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

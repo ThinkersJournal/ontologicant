@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added the `ant-trace` member crate: an empty placeholder (no API) that claims the crates.io name; board 690 = B.
+
 ## 0.0.6 (not published; allocated by pm-assist 2026-12-17)
 
 - CI: the `deny` job runs cargo-deny from the checksummed release binary of CodeRipper's composite action (no Docker Hub pull).
