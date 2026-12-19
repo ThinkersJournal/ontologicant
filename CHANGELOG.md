@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.8 - 2026-12-19 (allocated by pm-assist; CI MSRV job, docs, repo hygiene)
+
+- CI: an MSRV 1.88 job. Docs: ROADMAP and the ant-trace design note. HANDOFF.md is no longer tracked; coderipper repinned.
+
 ## 0.0.7 - 2026-12-19 (allocated by pm-assist; adds the ant-trace placeholder member)
 
 - Added the `ant-trace` member crate: an empty placeholder (no API) that claims the crates.io name; board 690 = B.
