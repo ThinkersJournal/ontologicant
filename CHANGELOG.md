@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.7 - 2026-12-19 (allocated by pm-assist; adds the ant-trace placeholder member)
 
 - Added the `ant-trace` member crate: an empty placeholder (no API) that claims the crates.io name; board 690 = B.
 
