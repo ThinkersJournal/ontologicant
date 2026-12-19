@@ -4,7 +4,7 @@ Order is priority. A row is done when its PR merges. Updated 2026-12-17.
 
 | # | Row | State / named blocker |
 |---|-----|-----------------------|
-| 1 | SPEC-STEP1 literature reading (any patent reading stays private in `C:/Projects/patent-records/ontologicant/`; reading is not clearance, never write "cleared") | open |
+| 1 | SPEC-STEP1 literature reading | open |
 | 2 | Pre-publish metadata, README, UPGRADING, then a fresh-eyes trial | open; publish itself blocked on the Ant-suite crate decision (blocker released 12-17: board 690 = B) |
 | 3 | Mutation record | open |
 | 4 | coderipper portfolio repin plus MSRV CI job | in PR #8 |
