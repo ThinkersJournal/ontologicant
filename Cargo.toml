@@ -3,12 +3,14 @@ resolver = "3"
 members = ["crates/ontologicant-core", "crates/ontologicant-graph", "crates/ontologicant-kinds", "crates/ontologicant-identity", "crates/ontologicant-constraints", "crates/ontologicant-pack", "crates/ontologicant-alignment", "crates/ant-trace"]
 
 [workspace.package]
-version = "0.0.8"
+version = "0.0.9"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ThinkersJournal/ontologicant"
 authors = ["Eric Evans"]
+keywords = ["ontology", "knowledge-graph", "taxonomy", "mereology", "entity-resolution"]
+categories = ["data-structures", "science"]
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

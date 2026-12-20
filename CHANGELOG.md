@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.9 - 2026-12-20 (allocated by pm-assist; docs and manifest metadata, not breaking)
+
+- Docs and manifest metadata only: UPGRADING.md, SPEC-STEP1 notes and crate manifest fields. No code change.
+
 ## 0.0.8 - 2026-12-19 (allocated by pm-assist; CI MSRV job, docs, repo hygiene)
 
 - CI: an MSRV 1.88 job. Docs: ROADMAP and the ant-trace design note. HANDOFF.md is no longer tracked; coderipper repinned.

@@ -26,9 +26,9 @@ literature entries are cited from the lane's memory and are **[unverified]** unt
 same search method finds `petgraph`, `oxrdf` and `reasonable`, which exist. These searches are name/description matches only, so a crate that
 does the job but is described differently would be missed **[unverified]**.
 
-**Literature [unverified, from memory, to be read before the first release]:** mereology (Casati and Varzi, *Parts and Places*; Simons, *Parts*);
+**Literature, W3C references fetched 2026-12-17 (title, status and date confirmed, nothing more read):** OWL 2 Web Ontology Language Profiles (Second Edition), Recommendation, 2012-12-11; SKOS Simple Knowledge Organization System Reference, Recommendation, 2009-08-18; Shapes Constraint Language (SHACL), Recommendation, 2017-07-20. **Books and paywalled papers, not opened [unverified, from memory, to be read before the first release]:** mereology (Casati and Varzi, *Parts and Places*; Simons, *Parts*);
 identity criteria and OntoClean (Guarino and Welty); ontology matching (Euzenat and Shvaiko, *Ontology Matching*); record linkage (Fellegi and Sunter 1969);
-OWL 2 profiles and SKOS/SHACL as W3C references; description-logic classification (Baader et al., *The Description Logic Handbook*).
+description-logic classification (Baader et al., *The Description Logic Handbook*).
 
 **Reuse rule applied:** reuse a good permissive crate where one exists, keeping licence and credit. The survey found no crate that fits the
 core model, so the four foundation tools are written here, with `petgraph`, `oxrdf`, `fastobo` and `strsim` as adapter/optional candidates.
