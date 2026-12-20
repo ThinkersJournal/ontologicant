@@ -2,7 +2,7 @@
 
 Comprehensive tool libraries covering the whole field of ontology and ontological analysis.
 
-**Status: early.** Seven crates are built and tested, none published yet (checked on crates.io 2026-11-20: only the `ontologicant` 0.0.0 placeholder exists):
+**Status: early.** Seven crates and the shared `ant-trace` crate are built and tested, none published yet (checked on crates.io 2026-11-20: only the `ontologicant` 0.0.0 placeholder exists):
 
 - `ontologicant-core`: stable ids, relation types, assertion sources.
 - `ontologicant-graph`: a labelled directed multigraph with a documented text form; optional `petgraph` interop.
@@ -11,6 +11,29 @@ Comprehensive tool libraries covering the whole field of ontology and ontologica
 - `ontologicant-constraints`: disjointness, cardinality, domain/range, functional checks, each violation with reasons.
 - `ontologicant-pack`: reads constraint sets, graphs and identity logs from a verified SemanticAnt data pack (`semanticant-pack` from crates.io).
 - `ontologicant-alignment`: `Equivalent`-only correspondences between named graphs (name matching, and shape-only structural proposals given anchors), accepted as a retractable overlay.
+
+## A first program
+
+Nothing is published yet, so depend on the crates by path while you try them (do not do this in a project of your own once they are on crates.io). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` and `ant-trace` come in with them.
+
+```rust
+use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};
+use ontologicant_kinds::Taxonomy;
+
+let mut g = Graph::new();
+let (tabby, cat, animal) = (g.add_entity("tabby"), g.add_entity("cat"), g.add_entity("animal"));
+let isa = RelationType::new("is-a");
+let src = AssertionSource::asserted("example");
+g.add_relation(tabby, isa.clone(), cat, src.clone()).unwrap();
+g.add_relation(cat, isa.clone(), animal, src).unwrap();
+let verdict = Taxonomy::from_graph(&g, &isa).unwrap().is_a(tabby, animal);
+assert!(verdict.value);
+for reason in &verdict.reasons {
+    println!("[{}] {}", reason.rule, reason.note); // ids, not labels: "e0 is below e2 via e0 -> e1 -> e2"
+}
+```
+
+`GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; both `Verdict` and `Reason` live in `ant-trace` (shared with SemanticAnt and EpistemologicAnt). The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
 
 The spec is `docs/SPEC-STEP1.md`. The core, graph, identity, constraints and alignment crates have an optional `json` feature (`to_json` / `from_json`) that round-trips and validates like the text forms; kinds and pack have none. The graph, kinds, identity, constraints, pack and alignment crates have a crate-level example that runs as a doc test; the code sketches in the spec are design pseudo-code, not compiled. The crate name `ontologicant` is reserved on crates.io at 0.0.0.
 

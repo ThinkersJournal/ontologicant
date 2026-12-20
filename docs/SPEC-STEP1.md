@@ -57,7 +57,7 @@ indices are not stable across removal in `Graph` (`StableGraph` exists) **[unver
 ```rust
 let mut g = Graph::new();
 let a = g.add_entity("tabby");               // -> EntityId
-let r = g.add_relation(a, RelationType::new("is-a"), b, AssertionSource::asserted("source-1"));
+let r = g.add_relation(a, RelationType::new("is-a"), b, AssertionSource::asserted("source-1")); // needs `use GraphStore`; returns Result
 for e in g.neighbours(a, Direction::Out) { /* (RelationId, EntityId) in id order */ }
 ```
 
@@ -67,7 +67,7 @@ and cycle detection; part-of with the standard mereological axioms as *selectabl
 is contested and the tool must serve every plausible use. Closures return the derivation path.
 ```rust
 let tax = Taxonomy::from_graph(&g, RelationType::new("is-a"))?;   // Err(Cycle{path}) names the cycle
-tax.ancestors(cat); tax.is_a(tabby, animal) -> Verdict { holds, reasons: Trace }
+tax.ancestors(cat); tax.is_a(tabby, animal) -> Verdict<bool> { value, reasons: Vec<Reason> }
 ```
 
 ### 3.3 Identity (`ontologicant-identity`)
