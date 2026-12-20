@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
+//! Behaviour tests for `Reason`, `Verdict` and `ByteRange`.
 use ant_trace::{ByteRange, InvalidRange, Reason, Verdict};
 
 #[test]
