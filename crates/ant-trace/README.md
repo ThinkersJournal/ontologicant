@@ -25,4 +25,6 @@ for reason in &verdict.reasons {
 `Reason` and `Verdict` were copied from `semanticant-core` (`reason.rs`, semanticant main 4bcb9c9d680c; same licence, credit kept); `ByteRange` replaces
 that crate's `Span`. A type is added here only when two field libraries use it (`docs/ANT-TRACE-DESIGN-NOTE.md` in the OntologicAnt repository).
 
+Who uses it: semanticant 0.2.0 re-exports it (not yet released at the time of writing). No ontologicant crate depends on `ant-trace` at 0.0.10; they pick it up through semanticant once they move to that release.
+
 Licensed under either of Apache-2.0 or MIT, at your option.
