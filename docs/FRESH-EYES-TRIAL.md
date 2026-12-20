@@ -1,0 +1,31 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Fresh-eyes README trials
+
+A cold agent gets a README and nothing else, and tries to use the crate. What it trips on is fixed in the README.
+
+## Trial 1: `ant-trace` README (2026-12-20)
+
+**Who.** A fresh Sonnet 5.5 subagent with no prior context. Limit: README only; it was told not to open the crate source, the docs or this repository, and to say if it had to.
+
+**Given.** `crates/ant-trace/README.md` at commit 17bb065, copied to a scratch project with a path dependency on the crate (pre-publish; nothing is on crates.io). Builds went through the build slot (cargo 1.100.1; ant-trace resolved as 0.0.10).
+
+**Tasks.** (1) Run the README example as a program. (2) Write a function returning `Verdict<usize>`: the length of a `&str`, with an "empty" reason, or a reason spanning the whole input. (3) Use `.map` and `.and_then` once each and print the reasons in order. (4) Try `ByteRange::new(5, 2)`.
+
+**Substitutions.** The path dependency stands in for a crates.io version. The agent waited for a build slot (about 30 min, 30 min and 2 h); that is not a README issue.
+
+**After the trial.** Tasks 1, 3 and 4 worked on the first attempt; task 2 on the second. The README now: lists the public fields of `Verdict`; gives the closure signatures of `map` and `and_then` and says neither adds reasons; states that `Reason::at` takes a `ByteRange` (not a std `Range` or a tuple) and the field types of `Reason`; gives the `Result` and error traits of `ByteRange::new`. Not changed: the pointers to the semanticant copy and the design note stay, since they are provenance, not usage. The README example is also a doctest.
+
+**The report, as returned** (paths shortened):
+
+- Task 1: worked first time; printed `[demo.rule] no span` and `[demo.span] the first five bytes`.
+- Task 2: two attempts. Attempt 1 guessed `Reason::at` accepts `0..s.len()`; the compiler said `ByteRange: From<Range<usize>>` is not satisfied. Attempt 2, `ByteRange::new(0, s.len()).unwrap()`, ran: `5 ["len.whole"]` and `0 ["len.empty"]`. Gap: "takes anything that converts into a `ByteRange`" never says what converts. The types of `rule` (`&'static str`) and `note` (`String`) were learned from a compiler error.
+- Task 3: worked first time; reasons printed in order and the closures added none. Gap: the README does not give the closure signatures of `map` and `and_then`, or say that `map` cannot add or remove reasons; the agent guessed both correctly.
+- Task 4: worked first time; `Err(InvalidRange { start: 5, end: 2 })`, and `invalid byte range 5..2: start is after end`. Gap: the README does not state the `Result` type or that the error implements `Debug` and `Display`; whether `ByteRange` has accessors is undocumented.
+- Other gaps: no `[dependencies]` line (not applicable before publishing; add the version line when the crate is published). References to semanticant-core, the design note and `Span` point at material it was not allowed to read.
+- Files opened besides the README: none. One compiler error printed a source path and the signature of `Reason::at`; that is rustc output, not a file read.
+
+## Trial 2: OntologicAnt README (2026-12-20)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only (at commit 980d609, before the "A first program" section existed).
+
+**After the trial.** The agent got a graph-plus-taxonomy program working on the first attempt, but only by copying the kinds crate-level doctest. Gaps it named, all since fixed on this branch: no usage section; `ant-trace` not mentioned; SPEC-STEP1 sketches wrong (`holds` and `Trace` names, missing `GraphStore` import, `add_relation` returns a `Result`); reasons used raw ids where labels would read better (open; not a README change); the build-slot wait gave no hint.

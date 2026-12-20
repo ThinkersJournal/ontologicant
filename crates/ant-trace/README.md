@@ -16,9 +16,10 @@ for reason in &verdict.reasons {
 }
 ```
 
-- `Verdict::new(value)`, `.because(reason)`, `.map(f)`, `.and_then(f)` (reasons accumulate in order).
-- `Reason::new(rule, note)` has no range; `Reason::at(rule, range, note)` takes anything that converts into a `ByteRange`.
-- `ByteRange::new(start, end)` is half-open and fails with `InvalidRange` when `start > end`.
+- `Verdict<T>` has public fields `value: T` and `reasons: Vec<Reason>`. `Verdict::new(value)` starts with no reasons; `.because(reason)` appends one.
+- `.map(f)` takes `FnOnce(T) -> U`; `.and_then(f)` takes `FnOnce(T) -> Verdict<U>` and appends the returned verdict's reasons after the existing ones. Neither adds or removes a reason itself, so reasons stay in the order they were added.
+- `Reason::new(rule: &'static str, note: impl Into<String>)` has no range. `Reason::at(rule, range, note)` takes `impl Into<ByteRange>`: a `ByteRange` (build it with `ByteRange::new(..)?`), not a std `Range<usize>` or a tuple. A downstream crate may add its own `From<..> for ByteRange`.
+- `ByteRange::new(start, end) -> Result<ByteRange, InvalidRange>` is half-open and fails when `start > end`; `.start()` and `.end()` read it back. `ByteRange` is `Debug + Copy + Eq + Hash + Ord`; `InvalidRange` is `Debug + Display + Error`. `TryFrom<(usize, usize)>` also works.
 - `rule` is a stable id a caller may match on; `note` is human text and may change.
 
 `Reason` and `Verdict` were copied from `semanticant-core` (`reason.rs`, semanticant main 4bcb9c9d680c; same licence, credit kept); `ByteRange` replaces
