@@ -35,6 +35,14 @@ for reason in &verdict.reasons {
 
 `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; both `Verdict` and `Reason` live in `ant-trace` (shared with SemanticAnt and EpistemologicAnt). The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
 
+Where to start in the other crates (each has a runnable crate-level example at the top of its `src/lib.rs`, run by `cargo test --doc`):
+
+- `ontologicant-identity`: `IdentityIndex` (`add_alias`, `propose_merges(&NormalisedMatcher)`, `apply`, `undo`, `same`). Proposing changes nothing; applying a proposal is a separate logged step. It does not need the graph crate.
+- `ontologicant-alignment`: `propose(side_a, side_b, &NormalisedMatcher)` then `Alignment::accept` / `equivalent`. It works on two `ontologicant_graph::Graph`s and the identity crate's matchers, so add `ontologicant-graph`, `ontologicant-identity` and `ontologicant-core` (for `AssertionSource`) as dependencies.
+- `ontologicant-constraints`, `ontologicant-pack`: see their `src/lib.rs` examples.
+
+`AssertionSource`, `EntityId` and the other ids are defined in `ontologicant-core`; the graph and identity crates re-export what their own API uses, so either import path works.
+
 The spec is `docs/SPEC-STEP1.md`. The core, graph, identity, constraints and alignment crates have an optional `json` feature (`to_json` / `from_json`) that round-trips and validates like the text forms; kinds and pack have none. The graph, kinds, identity, constraints, pack and alignment crates have a crate-level example that runs as a doc test; the code sketches in the spec are design pseudo-code, not compiled.
 
 Part of the field-library layer of the AnalysAnt family: these libraries are toolsets that AnalysAnt's lenses (and other projects, such as

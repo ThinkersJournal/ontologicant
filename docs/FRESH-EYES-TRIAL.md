@@ -29,3 +29,11 @@ A cold agent gets a README and nothing else, and tries to use the crate. What it
 **Who.** A fresh Sonnet 5.5 subagent, README only (at commit 980d609, before the "A first program" section existed).
 
 **After the trial.** The agent got a graph-plus-taxonomy program working on the first attempt, but only by copying the kinds crate-level doctest. Gaps it named, all since fixed on this branch: no usage section; `ant-trace` not mentioned; SPEC-STEP1 sketches wrong (`holds` and `Trace` names, missing `GraphStore` import, `add_relation` returns a `Result`); reasons used raw ids where labels would read better (open; not a README change); the build-slot wait gave no hint.
+
+## Trial 3: OntologicAnt README, identity and alignment (2026-12-20, incomplete)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only (commit 293f4be). Task: write a program with the identity crate (propose which entities are the same, print reasons) and one with the alignment crate.
+
+**Result: incomplete.** No build ran: the build slot queue did not reach the job in about 50 minutes (a higher-priority project held it), so no compile evidence exists. The reading alone found that neither task was possible from the README: it named no entry type, no construction call and no import for identity or alignment, and the only pointer to a runnable example was for the kinds crate. The agent guessed one name (`IdentityLog::new()`, wrong; the type is `IdentityIndex`) and never compiled it. Other gaps it named: the example imports `AssertionSource` and `RelationType` from `ontologicant_graph` without saying they are re-exports; nothing said whether identity or alignment need the graph crate.
+
+**After the trial.** The README now has a "where to start" list naming `IdentityIndex` and `propose` / `Alignment` with their calls, the dependencies alignment needs, where each crate's runnable example lives, and the re-export note. The new text has not had a cold build trial; it needs a rerun when a build slot is free.
