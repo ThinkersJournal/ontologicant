@@ -15,4 +15,4 @@ Nothing is published. Publishing is the PM's act and needs CireSnave's word; the
 | Version | the workspace version at the merge commit (one number per project) | PM allocates |
 | Tag | annotated `v<version>` on the published commit | `tools/tag-release.sh` |
 
-Yes from CireSnave means: publish `ant-trace` first, then the seven `ontologicant-*` crates in dependency order (core, graph, kinds, identity, constraints, pack, alignment), each with `--allow-new`, one publish per project per day.
+Yes from CireSnave means: the PM publishes `ant-trace` first, then the seven `ontologicant-*` crates in the order their dependencies require (check with `cargo package` per crate), each with `--allow-new`. The PM decides the day split.
