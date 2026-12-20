@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.10 - 2026-12-20 (allocated by pm-assist; additive, not breaking)
+
+- `ant-trace`: `Reason`, `Verdict<T>` (copied from semanticant-core `reason.rs`, semanticant main 4bcb9c9d680c; MIT OR Apache-2.0, credit semanticant contributors) and `ByteRange`, which replaces `Span` in `Reason.span`. `Reason::at` takes `impl Into<ByteRange>`.
+
 ## 0.0.9 - 2026-12-20 (allocated by pm-assist; docs and manifest metadata, not breaking)
 
 - Docs and manifest metadata only: UPGRADING.md, SPEC-STEP1 notes and crate manifest fields. No code change.

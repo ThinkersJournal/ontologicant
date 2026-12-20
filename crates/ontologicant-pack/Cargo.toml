@@ -12,10 +12,10 @@ categories.workspace = true
 readme = "../../README.md"
 
 [dependencies]
-ontologicant-core = { version = "=0.0.9", path = "../ontologicant-core" }
-ontologicant-graph = { version = "=0.0.9", path = "../ontologicant-graph" }
-ontologicant-identity = { version = "=0.0.9", path = "../ontologicant-identity" }
-ontologicant-constraints = { version = "=0.0.9", path = "../ontologicant-constraints" }
+ontologicant-core = { version = "=0.0.10", path = "../ontologicant-core" }
+ontologicant-graph = { version = "=0.0.10", path = "../ontologicant-graph" }
+ontologicant-identity = { version = "=0.0.10", path = "../ontologicant-identity" }
+ontologicant-constraints = { version = "=0.0.10", path = "../ontologicant-constraints" }
 semanticant-pack = "0.1.2"
 
 [lints]
