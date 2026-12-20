@@ -15,4 +15,6 @@ Nothing is published. Publishing is the PM's act and needs CireSnave's word; the
 | Version | the workspace version at the merge commit (one number per project) | PM allocates |
 | Tag | annotated `v<version>` on the published commit | `tools/tag-release.sh` |
 
-Yes from CireSnave means: the PM publishes `ant-trace` first, then the seven `ontologicant-*` crates in the order their dependencies require (check with `cargo package` per crate), each with `--allow-new`. The PM decides the day split.
+Publish order (PM, relayed 2026-12-20): `ant-trace` first, then semanticant 0.2.0 (its own READY), then the seven `ontologicant-*` crates in the order their dependencies require, each first publish with `--allow-new`. The PM publishes, on its go only.
+
+No ontologicant crate depends on `ant-trace` at 0.0.10: `Verdict` and `Reason` come from `semanticant-core`. The dependency arrives through semanticant 0.2.0, and the seven take it transitively in a later minor release.
