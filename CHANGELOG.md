@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs and metadata only: README "A first program" section; `ant-trace` description and README (runs as a doctest); crates.io status corrected (none of the eight names is published yet); SPEC-STEP1 sketch fixes; `docs/FRESH-EYES-TRIAL.md`.
+
 ## 0.0.10 - 2026-12-20 (allocated by pm-assist; additive, not breaking)
 
 - `ant-trace`: `Reason`, `Verdict<T>` (copied from semanticant-core `reason.rs`, semanticant main 4bcb9c9d680c; MIT OR Apache-2.0, credit semanticant contributors) and `ByteRange`, which replaces `Span` in `Reason.span`. `Reason::at` takes `impl Into<ByteRange>`.
