@@ -11,7 +11,7 @@ Nothing is published. Publishing is the PM's act and needs CireSnave's word; the
 | README works for a cold reader | yes: trial 1, README only, four tasks; gaps fixed; example is a doctest | `docs/FRESH-EYES-TRIAL.md` |
 | Tests | 7 integration tests and 1 doctest pass; fmt and clippy clean | CI on the PR |
 | Mutation check | range.rs run queued; reason.rs after it; result goes in `docs/MUTATION-RECORD.md` | see that file |
-| Package contents | run `cargo package --list -p ant-trace` before publishing | PM step |
+| Package dry run | `cargo package --workspace --locked` packaged and verified all eight at 0.0.10 (exit 0, 2026-12-20, branch head 4dd9585); order cargo used: ant-trace, core, graph, identity, alignment, kinds, constraints, pack | build-slot run |
 | Version | the workspace version at the merge commit (one number per project) | PM allocates |
 | Tag | annotated `v<version>` on the published commit | `tools/tag-release.sh` |
 
