@@ -14,7 +14,7 @@ Comprehensive tool libraries covering the whole field of ontology and ontologica
 
 ## A first program
 
-Nothing is published yet, so depend on the crates by path while you try them (do not do this in a project of your own once they are on crates.io). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` and `ant-trace` come in with them.
+Nothing is published yet, so depend on the crates by path while you try them (do not do this in a project of your own once they are on crates.io). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them.
 
 ```rust
 use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};
@@ -33,13 +33,14 @@ for reason in &verdict.reasons {
 }
 ```
 
-`GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; both `Verdict` and `Reason` live in `ant-trace` (shared with SemanticAnt and EpistemologicAnt). The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
+`GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at 0.0.10 `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
 
 Where to start in the other crates (each has a runnable crate-level example at the top of its `src/lib.rs`, run by `cargo test --doc`):
 
 - `ontologicant-identity`: `IdentityIndex` (`add_alias`, `propose_merges(&NormalisedMatcher)`, `apply`, `undo`, `same`). Proposing changes nothing; applying a proposal is a separate logged step. It does not need the graph crate.
 - `ontologicant-alignment`: `propose(side_a, side_b, &NormalisedMatcher)` then `Alignment::accept` / `equivalent`. It works on two `ontologicant_graph::Graph`s and the identity crate's matchers, so add `ontologicant-graph`, `ontologicant-identity` and `ontologicant-core` (for `AssertionSource`) as dependencies.
-- `ontologicant-constraints`, `ontologicant-pack`: see their `src/lib.rs` examples.
+- `ontologicant-constraints`: `ConstraintSet::add(Constraint::Disjoint { a, b })` then `check(&graph, &relation_type)`; the report lists each violation with reasons.
+- `ontologicant-pack`: loads a verified SemanticAnt data pack (`Pack::from_parts`, then `graph(&pack, "file")`). Its example also uses `semanticant-core` and `semanticant-pack`, so add both as dependencies.
 
 `AssertionSource`, `EntityId` and the other ids are defined in `ontologicant-core`; the graph and identity crates re-export what their own API uses, so either import path works.
 
