@@ -28,4 +28,9 @@ and `relations_of_type`, the line numbers reported by each `from_text`, the scor
 
 These three are reasoned from the source, not proved.
 
+
+## ant-trace (tested after the three runs above)
+`cargo mutants -p ant-trace --all-features --no-shuffle -j 2 --timeout-multiplier 3` on the branch head 1d60df3: 16 mutants listed by `cargo mutants --list` beforehand and 16 tested; **5 caught, 0 missed, 11 unviable, 0 timeouts**. (A first attempt with `-f src/range.rs` listed 0 mutants because the path is workspace-relative; it counted as nothing.) The unviable ones are replacements that do not compile, for example `Verdict::new()` with the wrong arity.
+Per-crate mutant counts at this head, from `--list`: ant-trace 16, core 5, graph 70, kinds 91, identity 97, constraints 58, pack 30, alignment 92 (sum 459).
+
 — lane: ontologicant
