@@ -2,7 +2,7 @@
 
 Comprehensive tool libraries covering the whole field of ontology and ontological analysis.
 
-**Status: early.** Seven crates and the shared `ant-trace` crate are built and tested, none published yet (checked on crates.io 2026-11-20: only the `ontologicant` 0.0.0 placeholder exists):
+**Status: early.** Seven crates and the shared `ant-trace` crate are built and tested, none published yet (the PM read crates.io on 2026-12-20: none of the eight names exists, so there is no reserved placeholder either):
 
 - `ontologicant-core`: stable ids, relation types, assertion sources.
 - `ontologicant-graph`: a labelled directed multigraph with a documented text form; optional `petgraph` interop.
@@ -35,7 +35,7 @@ for reason in &verdict.reasons {
 
 `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; both `Verdict` and `Reason` live in `ant-trace` (shared with SemanticAnt and EpistemologicAnt). The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
 
-The spec is `docs/SPEC-STEP1.md`. The core, graph, identity, constraints and alignment crates have an optional `json` feature (`to_json` / `from_json`) that round-trips and validates like the text forms; kinds and pack have none. The graph, kinds, identity, constraints, pack and alignment crates have a crate-level example that runs as a doc test; the code sketches in the spec are design pseudo-code, not compiled. The crate name `ontologicant` is reserved on crates.io at 0.0.0.
+The spec is `docs/SPEC-STEP1.md`. The core, graph, identity, constraints and alignment crates have an optional `json` feature (`to_json` / `from_json`) that round-trips and validates like the text forms; kinds and pack have none. The graph, kinds, identity, constraints, pack and alignment crates have a crate-level example that runs as a doc test; the code sketches in the spec are design pseudo-code, not compiled.
 
 Part of the field-library layer of the AnalysAnt family: these libraries are toolsets that AnalysAnt's lenses (and other projects, such as
 SageAnt) use as dependencies. The standing rule (CireSnave, 2026-11-18): if a project needs a tool that falls in this field, the tool is

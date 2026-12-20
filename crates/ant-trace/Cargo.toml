@@ -1,6 +1,6 @@
 [package]
 name = "ant-trace"
-description = "Shared substrate of the Ant field projects: stable identifiers, assertion provenance and the reason trace. Placeholder: no API yet"
+description = "Shared substrate of the Ant field projects: the reason trace (Reason, Verdict and ByteRange)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
