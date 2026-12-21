@@ -14,7 +14,7 @@ Comprehensive tool libraries covering the whole field of ontology and ontologica
 
 ## A first program
 
-Nothing is published yet, so depend on the crates by path while you try them (from this repository's checkout that is enough; if you use the packaged `.crate` archives instead, also add a `[patch.crates-io]` path entry for every ontologicant crate you use, because they pin each other by exact version; do not do this in a project of your own once they are on crates.io). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them.
+Nothing is published yet, so depend on the crates by path while you try them (from this repository's checkout that is enough; if you use the packaged `.crate` archives instead, also add a `[patch.crates-io]` path entry for every ontologicant crate you use, because they pin each other by exact version; once the crates are on crates.io you need neither the path nor the patch, only ordinary version dependencies). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them.
 
 ```rust
 use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};

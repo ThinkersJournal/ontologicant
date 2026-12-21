@@ -1,0 +1,20 @@
+[package]
+name = "readme-check"
+description = "Not published: compiles and runs the code blocks of the repository README as doctests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+ontologicant-core = { version = "=0.0.11", path = "../ontologicant-core" }
+ontologicant-graph = { version = "=0.0.11", path = "../ontologicant-graph" }
+ontologicant-kinds = { version = "=0.0.11", path = "../ontologicant-kinds" }
+ontologicant-identity = { version = "=0.0.11", path = "../ontologicant-identity" }
+ontologicant-alignment = { version = "=0.0.11", path = "../ontologicant-alignment" }
+
+[lints]
+workspace = true
