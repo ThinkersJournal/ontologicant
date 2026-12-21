@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.12 - 2026-12-21 (allocated by pm-assist)
+
+- Docs, CI and tests only: README with compiled examples (checked by an excluded `readme-check` crate and one extra step in the existing build job), SPEC and trial records; no library code.
+
 ## 0.0.11 - 2026-12-21 (allocated by pm-assist)
 
 - Docs and metadata only: README "A first program" section; `ant-trace` description and README (runs as a doctest); crates.io status corrected (none of the eight names is published yet); SPEC-STEP1 sketch fixes; `docs/FRESH-EYES-TRIAL.md`.
