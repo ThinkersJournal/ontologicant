@@ -73,3 +73,6 @@ The new `readme-check` crate (not published) includes `README.md` as its crate d
 
 ## README blocks compiled again after the trial-4 edits (2026-12-21)
 `cargo test --locked -p readme-check --doc` on branch head 860f7a8 (README with the layout, `Cargo.toml` and signature edits; `readme-check` with path-only dependencies): 3 tests (lines 29, 52 and 67 of the README) passed, exit 0.
+
+## README blocks and packaging with `readme-check` outside the workspace (2026-12-21)
+Branch head 51066b0. `cargo package --workspace --locked` packaged and verified exactly the eight crates (`ant-trace` and the seven `ontologicant-*`; `readme-check` is not a workspace member), exit 0. `cargo test --locked --manifest-path readme-check/Cargo.toml --doc`: 3 tests (README lines 29, 52 and 67) passed, exit 0. `cargo deny check bans`: ok with `deny.toml` as on main.
