@@ -1,0 +1,17 @@
+[package]
+name = "readme-check"
+description = "Not published: compiles and runs the code blocks of the repository README as doctests"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+ontologicant-core = { path = "../crates/ontologicant-core" }
+ontologicant-graph = { path = "../crates/ontologicant-graph" }
+ontologicant-kinds = { path = "../crates/ontologicant-kinds" }
+ontologicant-identity = { path = "../crates/ontologicant-identity" }
+ontologicant-alignment = { path = "../crates/ontologicant-alignment" }
+# The one registry crate the path crates pull in; pinned exactly so this check cannot change under an unrelated release.
+semanticant-core = "=0.1.2"

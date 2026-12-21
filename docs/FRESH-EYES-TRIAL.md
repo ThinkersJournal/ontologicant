@@ -46,3 +46,33 @@ Not covered: the identity and alignment examples (trial 3 is still to rerun) and
 ### Extension: the other four crates (2026-12-20)
 The remaining archives (identity, alignment, constraints, pack, 0.0.10) were extracted the same way and a second app depending on all eight by version (patched to the extracted copies) compiled and ran the crate-level examples of those four: `identity ok`, `alignment ok`, `constraints ok`, `pack ok`, exit 0. The pack example needs `semanticant-core` and `semanticant-pack` as direct dependencies; the README now says so.
 Finding: the seven ontologicant crates do not depend on `ant-trace` at 0.0.10 (cargo reported the `ant-trace` patch unused). `Verdict` and `Reason` come from `semanticant-core` through `ontologicant-core`. The README said `ant-trace` "comes in with them" and that the types live there; both corrected. Not yet done: a cold-reader trial of identity and alignment on the extracted archives.
+
+## Trial 3, completed on the extracted archives (2026-12-21)
+
+**Who.** The same kind of cold Sonnet 5.5 subagent, README only (the 2026-12-20 text with the "where to start" list), with the 0.0.10 archives extracted to a scratch directory. It opened `Cargo.toml` of the identity crate (printed with `cat`) and no source file; rustc error output quoted source paths and signatures, which it used.
+
+**Result.** Both programs compiled and ran after 3 build attempts for identity and 4 more for alignment (each build waited 9 to 60 minutes for a slot): identity proposed one merge (score 0.9, "equal after normalising to acme corp") and `same` was true after `apply`; alignment returned one `Equivalent` correspondence and `equivalent` was true. `undo` and `split` were not tried.
+
+**Gaps it named.** (1) Path dependencies on the extracted archives fail ("no matching package named `ontologicant-core`") without `[patch.crates-io]`, because the crates pin each other by exact version. (2) No way to get an `EntityId` was given for identity, and the README said identity "does not need the graph crate". (3) No signatures or return types for `add_alias`, `apply`, `propose_merges`. (4) `NormalisedMatcher` is a unit struct (it guessed `::new()`). (5) Alignment: `Side`, fallible `GraphName::new`, `Ref`, the `Option<&IdentityIndex>` field, `Alignment::new()` and `propose` returning a `Result` were not mentioned, and the README said the crate "works on two `Graph`s". (6) `accept` signature. (7) The only runnable example named was the kinds crate's.
+
+**After the trial.** The README names the signatures, says how to get an `EntityId`, shows an identity and an alignment program (the crate-level doctests with lines removed), and says archives need `[patch.crates-io]`. Not re-trialled on a cold reader; the programs were compiled and run from the packaged archives in the cold install above (doctest form).
+
+## Cold install on the 0.0.11 archives (2026-12-21)
+`cargo package --workspace --locked` on main 309ac5f (0.0.11) packaged and verified all eight crates (exit 0). The eight `.crate` archives were extracted to a scratch directory and one new app depending on them by version (patched to the extracted copies, not the repository) compiled and ran the ant-trace and kinds README programs and the identity, alignment, constraints and pack crate-level examples: exit 0, output `[demo.rule] no span`, `[demo.span] the first five bytes`, `[kinds.taxonomy.is-a-chain] e0 is below e2 via e0 -> e1 -> e2`, `identity ok`, `alignment ok`, `constraints ok`, `pack ok`.
+
+## README code blocks compiled as written (2026-12-21)
+The new `readme-check` crate (not published) includes `README.md` as its crate documentation, so every Rust block of the README is a doctest: `cargo test --locked -p readme-check --doc` on branch head 1b16873 ran 3 tests (the kinds, identity and alignment programs, exactly as a reader copies them; the README has three Rust code blocks) and all 3 passed, exit 0.
+
+## Trial 4: second cold reader of the OntologicAnt README (2026-12-21)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only (branch head 38f3775), who had not seen the first reader's report. One project, all tasks, built once through the slot (wait about 36 min; build 5.3 s). It opened no file other than the README.
+
+**Result.** All three tasks compiled and ran on the first attempt: a four-entity is-a taxonomy (`tabby is-a animal: true`, with the chain as the reason; the reverse false), identity propose / apply / undo (`same` false, true, false), alignment of two graphs (`Cat~cat` true, `Cat~fish` false).
+
+**Gaps it named, and what changed.** Where the crates live and the shape of a `Cargo.toml` (now shown); the return types of `apply` and `undo` and what `undo` takes (now written out); how to turn an id in a reason into a label (`graph.label(id)`, now said); when `Taxonomy::from_graph` fails (on a cycle, now said). Not changed, as outside a first program: the order of proposals, constraints, pack, mereology, the `json` feature, structural alignment and `split` (no entry point in the README beyond the lines already there). The README blocks were compiled again after these edits (see the next entry).
+
+## README blocks compiled again after the trial-4 edits (2026-12-21)
+`cargo test --locked -p readme-check --doc` on branch head 860f7a8 (README with the layout, `Cargo.toml` and signature edits; `readme-check` with path-only dependencies): 3 tests (lines 29, 52 and 67 of the README) passed, exit 0.
+
+## README blocks and packaging with `readme-check` outside the workspace (2026-12-21)
+Branch head 51066b0. `cargo package --workspace --locked` packaged and verified exactly the eight crates (`ant-trace` and the seven `ontologicant-*`; `readme-check` is not a workspace member), exit 0. `cargo test --locked --manifest-path readme-check/Cargo.toml --doc`: 3 tests (README lines 29, 52 and 67) passed, exit 0. `cargo deny check bans`: ok with `deny.toml` as on main.

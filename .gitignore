@@ -1,2 +1,5 @@
 /target
 HANDOFF.md
+readme-check/target
+readme-check/Cargo.lock
+readme-check/README.md
