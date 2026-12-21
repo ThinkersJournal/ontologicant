@@ -14,7 +14,14 @@ Comprehensive tool libraries covering the whole field of ontology and ontologica
 
 ## A first program
 
-Nothing is published yet, so depend on the crates by path while you try them (from this repository's checkout that is enough; if you use the packaged `.crate` archives instead, also add a `[patch.crates-io]` path entry for every ontologicant crate you use, because they pin each other by exact version; once the crates are on crates.io you need neither the path nor the patch, only ordinary version dependencies). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them.
+Nothing is published yet, so depend on the crates by path while you try them (from this repository's checkout that is enough; if you use the packaged `.crate` archives instead, also add a `[patch.crates-io]` path entry for every ontologicant crate you use, because they pin each other by exact version; once the crates are on crates.io you need neither the path nor the patch, only ordinary version dependencies). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them. The crates are the directories under `crates/` of this repository; in your own `Cargo.toml`, with the checkout at `<checkout>`:
+
+```toml
+[dependencies]
+ontologicant-graph = { path = "<checkout>/crates/ontologicant-graph" }
+ontologicant-kinds = { path = "<checkout>/crates/ontologicant-kinds" }
+```
+
 
 ```rust
 use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};
@@ -33,11 +40,11 @@ for reason in &verdict.reasons {
 }
 ```
 
-`GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at 0.0.10 `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
+`Taxonomy::from_graph` returns an error naming the cycle if the relation has one. To turn an id in a reason back into a name, call `graph.label(id)`. `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at 0.0.10 `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
 
 Where to start in the other crates (each has a runnable crate-level example at the top of its `src/lib.rs`, run by `cargo test --doc`):
 
-- `ontologicant-identity`: `IdentityIndex::new()`, `add_alias(EntityId, &str, AssertionSource)`, `propose_merges(&NormalisedMatcher) -> Vec<MergeProposal>`, `apply(&proposal, source) -> Result<..>`, `undo(op, reason, source)`, `same(a, b)`. `NormalisedMatcher` is a unit struct (write `&NormalisedMatcher`). Proposing changes nothing; applying is a separate logged step. An `EntityId` is `EntityId(0)`, `EntityId(1)`, ... (re-exported by the identity crate with `AssertionSource`), or one you got from `Graph::add_entity`; the identity crate does not need the graph crate:
+- `ontologicant-identity`: `IdentityIndex::new()`, `add_alias(EntityId, &str, AssertionSource)`, `propose_merges(&NormalisedMatcher) -> Vec<MergeProposal>`, `apply(&proposal, source) -> Result<OpId, IdentityError>`, `undo(op: OpId, why: &str, source) -> Result<OpId, IdentityError>` (pass the `OpId` that `apply` returned), `same(a, b)`. `NormalisedMatcher` is a unit struct (write `&NormalisedMatcher`). Proposing changes nothing; applying is a separate logged step. An `EntityId` is `EntityId(0)`, `EntityId(1)`, ... (re-exported by the identity crate with `AssertionSource`), or one you got from `Graph::add_entity`; the identity crate does not need the graph crate:
 
 ```rust
 use ontologicant_identity::{AssertionSource, EntityId, IdentityIndex, NormalisedMatcher};

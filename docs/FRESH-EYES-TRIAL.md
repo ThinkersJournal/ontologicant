@@ -62,3 +62,11 @@ Finding: the seven ontologicant crates do not depend on `ant-trace` at 0.0.10 (c
 
 ## README code blocks compiled as written (2026-12-21)
 The new `readme-check` crate (not published) includes `README.md` as its crate documentation, so every Rust block of the README is a doctest: `cargo test --locked -p readme-check --doc` on branch head 1b16873 ran 3 tests (the kinds, identity and alignment programs, exactly as a reader copies them; the README has three Rust code blocks) and all 3 passed, exit 0.
+
+## Trial 4: second cold reader of the OntologicAnt README (2026-12-21)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only (branch head 38f3775), who had not seen the first reader's report. One project, all tasks, built once through the slot (wait about 36 min; build 5.3 s). It opened no file other than the README.
+
+**Result.** All three tasks compiled and ran on the first attempt: a four-entity is-a taxonomy (`tabby is-a animal: true`, with the chain as the reason; the reverse false), identity propose / apply / undo (`same` false, true, false), alignment of two graphs (`Cat~cat` true, `Cat~fish` false).
+
+**Gaps it named, and what changed.** Where the crates live and the shape of a `Cargo.toml` (now shown); the return types of `apply` and `undo` and what `undo` takes (now written out); how to turn an id in a reason into a label (`graph.label(id)`, now said); when `Taxonomy::from_graph` fails (on a cycle, now said). Not changed, as outside a first program: the order of proposals, constraints, pack, mereology, the `json` feature, structural alignment and `split` (no entry point in the README beyond the lines already there). The README blocks were compiled again after these edits (see the next entry).
