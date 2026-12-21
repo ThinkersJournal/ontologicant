@@ -1,9 +1,30 @@
 # ant-trace
 
-Shared substrate of the Ant field projects (OntologicAnt, EpistemologicAnt, SemanticAnt): stable identifiers,
-assertion provenance and the reason trace.
+The reason trace shared by the Ant field projects (OntologicAnt, EpistemologicAnt, SemanticAnt): a `Verdict<T>` is a value together with the
+`Reason`s that produced it, and a `Reason` can point at a `ByteRange` of the original text.
 
-**Placeholder: no API yet.** This crate exists to hold the name. A type will be added only when two field libraries
-need it; the design note is `docs/ANT-TRACE-DESIGN-NOTE.md` in the OntologicAnt repository.
+```rust
+use ant_trace::{ByteRange, Reason, Verdict};
+
+let verdict = Verdict::new(true)
+    .because(Reason::new("demo.rule", "no span"))
+    .because(Reason::at("demo.span", ByteRange::new(0, 5).unwrap(), "the first five bytes"));
+
+assert!(verdict.value);
+for reason in &verdict.reasons {
+    println!("[{}] {}", reason.rule, reason.note);
+}
+```
+
+- `Verdict<T>` has public fields `value: T` and `reasons: Vec<Reason>`. `Verdict::new(value)` starts with no reasons; `.because(reason)` appends one.
+- `.map(f)` takes `FnOnce(T) -> U`; `.and_then(f)` takes `FnOnce(T) -> Verdict<U>` and appends the returned verdict's reasons after the existing ones. Neither adds or removes a reason itself, so reasons stay in the order they were added.
+- `Reason::new(rule: &'static str, note: impl Into<String>)` has no range. `Reason::at(rule, range, note)` takes `impl Into<ByteRange>`: a `ByteRange` (build it with `ByteRange::new(..)?`), not a std `Range<usize>` or a tuple. A downstream crate may add its own `From<..> for ByteRange`.
+- `ByteRange::new(start, end) -> Result<ByteRange, InvalidRange>` is half-open and fails when `start > end`; `.start()` and `.end()` read it back. `ByteRange` is `Debug + Copy + Eq + Hash + Ord`; `InvalidRange` is `Debug + Display + Error`. `TryFrom<(usize, usize)>` also works.
+- `rule` is a stable id a caller may match on; `note` is human text and may change.
+
+`Reason` and `Verdict` were copied from `semanticant-core` (`reason.rs`, semanticant main 4bcb9c9d680c; same licence, credit kept); `ByteRange` replaces
+that crate's `Span`. A type is added here only when two field libraries use it (`docs/ANT-TRACE-DESIGN-NOTE.md` in the OntologicAnt repository).
+
+Who uses it: semanticant 0.2.0 re-exports it (not yet released at the time of writing). No ontologicant crate depends on `ant-trace` at 0.0.10; they pick it up through semanticant once they move to that release.
 
 Licensed under either of Apache-2.0 or MIT, at your option.

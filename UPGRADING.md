@@ -1,6 +1,6 @@
 # Upgrading
 
-Pre-1.0: a breaking change moves the second number (0.5.x to 0.6.0). No version has been published except the `ontologicant` 0.0.0 placeholder, so there is nothing to upgrade from yet. Each breaking change is recorded here when it ships; until then see `CHANGELOG.md`.
+Pre-1.0: a breaking change moves the second number (0.5.x to 0.6.0). No version of any crate here has been published (crates.io read 2026-12-20), so there is nothing to upgrade from yet. Each breaking change is recorded here when it ships; until then see `CHANGELOG.md`.
 
 Known API shapes that will change before a first release:
 - `GraphName` in `ontologicant-alignment` is a validated string until SageAnt fixes cross-graph addressing.

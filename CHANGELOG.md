@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.11 - 2026-12-21 (allocated by pm-assist)
+
+- Docs and metadata only: README "A first program" section; `ant-trace` description and README (runs as a doctest); crates.io status corrected (none of the eight names is published yet); SPEC-STEP1 sketch fixes; `docs/FRESH-EYES-TRIAL.md`.
+- Tests and docs: `tests/mutation_kills.rs` in each ontologicant crate (kills 34 of 37 mutants missed by the `--all-features` run) and `docs/MUTATION-RECORD.md` (343 caught, 3 missed, 97 unviable; no code change).
+
 ## 0.0.10 - 2026-12-20 (allocated by pm-assist; additive, not breaking)
 
 - `ant-trace`: `Reason`, `Verdict<T>` (copied from semanticant-core `reason.rs`, semanticant main 4bcb9c9d680c; MIT OR Apache-2.0, credit semanticant contributors) and `ByteRange`, which replaces `Span` in `Reason.span`. `Reason::at` takes `impl Into<ByteRange>`.

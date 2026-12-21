@@ -1,0 +1,48 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Fresh-eyes README trials
+
+A cold agent gets a README and nothing else, and tries to use the crate. What it trips on is fixed in the README.
+
+## Trial 1: `ant-trace` README (2026-12-20)
+
+**Who.** A fresh Sonnet 5.5 subagent with no prior context. Limit: README only; it was told not to open the crate source, the docs or this repository, and to say if it had to.
+
+**Given.** `crates/ant-trace/README.md` at commit 17bb065, copied to a scratch project with a path dependency on the crate (pre-publish; nothing is on crates.io). Builds went through the build slot (cargo 1.100.1; ant-trace resolved as 0.0.10).
+
+**Tasks.** (1) Run the README example as a program. (2) Write a function returning `Verdict<usize>`: the length of a `&str`, with an "empty" reason, or a reason spanning the whole input. (3) Use `.map` and `.and_then` once each and print the reasons in order. (4) Try `ByteRange::new(5, 2)`.
+
+**Substitutions.** The path dependency stands in for a crates.io version. The agent waited for a build slot (about 30 min, 30 min and 2 h); that is not a README issue.
+
+**After the trial.** Tasks 1, 3 and 4 worked on the first attempt; task 2 on the second. The README now: lists the public fields of `Verdict`; gives the closure signatures of `map` and `and_then` and says neither adds reasons; states that `Reason::at` takes a `ByteRange` (not a std `Range` or a tuple) and the field types of `Reason`; gives the `Result` and error traits of `ByteRange::new`. Not changed: the pointers to the semanticant copy and the design note stay, since they are provenance, not usage. The README example is also a doctest.
+
+**The report, as returned** (paths shortened):
+
+- Task 1: worked first time; printed `[demo.rule] no span` and `[demo.span] the first five bytes`.
+- Task 2: two attempts. Attempt 1 guessed `Reason::at` accepts `0..s.len()`; the compiler said `ByteRange: From<Range<usize>>` is not satisfied. Attempt 2, `ByteRange::new(0, s.len()).unwrap()`, ran: `5 ["len.whole"]` and `0 ["len.empty"]`. Gap: "takes anything that converts into a `ByteRange`" never says what converts. The types of `rule` (`&'static str`) and `note` (`String`) were learned from a compiler error.
+- Task 3: worked first time; reasons printed in order and the closures added none. Gap: the README does not give the closure signatures of `map` and `and_then`, or say that `map` cannot add or remove reasons; the agent guessed both correctly.
+- Task 4: worked first time; `Err(InvalidRange { start: 5, end: 2 })`, and `invalid byte range 5..2: start is after end`. Gap: the README does not state the `Result` type or that the error implements `Debug` and `Display`; whether `ByteRange` has accessors is undocumented.
+- Other gaps: no `[dependencies]` line (not applicable before publishing; add the version line when the crate is published). References to semanticant-core, the design note and `Span` point at material it was not allowed to read.
+- Files opened besides the README: none. One compiler error printed a source path and the signature of `Reason::at`; that is rustc output, not a file read.
+
+## Trial 2: OntologicAnt README (2026-12-20)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only (at commit 980d609, before the "A first program" section existed).
+
+**After the trial.** The agent got a graph-plus-taxonomy program working on the first attempt, but only by copying the kinds crate-level doctest. Gaps it named, all since fixed on this branch: no usage section; `ant-trace` not mentioned; SPEC-STEP1 sketches wrong (`holds` and `Trace` names, missing `GraphStore` import, `add_relation` returns a `Result`); reasons used raw ids where labels would read better (open; not a README change); the build-slot wait gave no hint.
+
+## Trial 3: OntologicAnt README, identity and alignment (2026-12-20, incomplete)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only (commit 293f4be). Task: write a program with the identity crate (propose which entities are the same, print reasons) and one with the alignment crate.
+
+**Result: incomplete.** No build ran: the build slot queue did not reach the job in about 50 minutes (a higher-priority project held it), so no compile evidence exists. The reading alone found that neither task was possible from the README: it named no entry type, no construction call and no import for identity or alignment, and the only pointer to a runnable example was for the kinds crate. The agent guessed one name (`IdentityLog::new()`, wrong; the type is `IdentityIndex`) and never compiled it. Other gaps it named: the example imports `AssertionSource` and `RelationType` from `ontologicant_graph` without saying they are re-exports; nothing said whether identity or alignment need the graph crate.
+
+**After the trial.** The README now has a "where to start" list naming `IdentityIndex` and `propose` / `Alignment` with their calls, the dependencies alignment needs, where each crate's runnable example lives, and the re-export note. The new text has not had a cold build trial; it needs a rerun when a build slot is free.
+
+## Cold install from the packaged archives (2026-12-20)
+
+Not a cold reader: a check that the packaged crates, not the repository, build and run the README programs. The `.crate` archives from `cargo package --workspace --locked` for `ant-trace`, `ontologicant-core`, `ontologicant-graph` and `ontologicant-kinds` (0.0.10) were extracted into a scratch directory. A new `cargo` app depends on them by version with `[patch.crates-io]` paths to the extracted copies (not the repository), compiles the `ant-trace` README example and the "A first program" example, and runs them. Result: exit 0; output `[demo.rule] no span`, `[demo.span] the first five bytes`, `[kinds.taxonomy.is-a-chain] e0 is below e2 via e0 -> e1 -> e2`. Other dependencies (such as `semanticant-core 0.1.2`) came from crates.io.
+Not covered: the identity and alignment examples (trial 3 is still to rerun) and the pack, constraints crates.
+
+### Extension: the other four crates (2026-12-20)
+The remaining archives (identity, alignment, constraints, pack, 0.0.10) were extracted the same way and a second app depending on all eight by version (patched to the extracted copies) compiled and ran the crate-level examples of those four: `identity ok`, `alignment ok`, `constraints ok`, `pack ok`, exit 0. The pack example needs `semanticant-core` and `semanticant-pack` as direct dependencies; the README now says so.
+Finding: the seven ontologicant crates do not depend on `ant-trace` at 0.0.10 (cargo reported the `ant-trace` patch unused). `Verdict` and `Reason` come from `semanticant-core` through `ontologicant-core`. The README said `ant-trace` "comes in with them" and that the types live there; both corrected. Not yet done: a cold-reader trial of identity and alignment on the extracted archives.
