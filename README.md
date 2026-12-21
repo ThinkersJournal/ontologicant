@@ -84,6 +84,44 @@ assert!(alignment.equivalent(&ra, &rb)); // neither graph was changed
 
 `AssertionSource`, `EntityId` and the other ids are defined in `ontologicant-core`; the graph and identity crates re-export what their own API uses, so either import path works.
 
+Reading a graph back, checking a constraint and a part-of order, with names instead of ids (the report and the reasons hold ids; `graph.label(id)` returns a `Result`; reason text is free text with ids in it, so there is no structured field to map, only the `entities` of a violation):
+
+```rust
+use ontologicant_constraints::{Constraint, ConstraintSet};
+use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};
+use ontologicant_kinds::{Axioms, Mereology};
+
+let mut g = Graph::new();
+let (cat, dog, tom, tail) = (g.add_entity("cat"), g.add_entity("dog"), g.add_entity("tom"), g.add_entity("tail"));
+let (isa, part_of) = (RelationType::new("is-a"), RelationType::new("part-of"));
+let src = AssertionSource::asserted("example");
+g.add_relation(tom, isa.clone(), cat, src.clone()).unwrap();
+g.add_relation(tom, isa.clone(), dog, src.clone()).unwrap();
+g.add_relation(tail, part_of.clone(), tom, src).unwrap(); // part -> whole
+
+let mut set = ConstraintSet::new();
+set.add(Constraint::Disjoint { a: cat, b: dog });
+let report = set.check(&g, &isa).unwrap(); // Result<Report, Cycle>; is-a is the taxonomy relation
+for v in &report.violations {
+    let names: Vec<&str> = v.entities.iter().map(|e| g.label(*e).unwrap()).collect();
+    println!("violation on {names:?}: {}", v.reasons[0].note);
+}
+assert!(!report.is_consistent());
+
+let parts = Mereology::from_graph(&g, &part_of).unwrap(); // a cycle in part-of is an error
+assert_eq!(parts.parts(tom).len(), 1);
+assert!(parts.violations(&Axioms::none()).is_empty()); // no axiom is checked unless you ask
+
+for (id, label) in g.entities() {
+    println!("{id:?} = {label}");
+}
+for r in g.relations() {
+    println!("{} {} {}", g.label(r.from).unwrap(), r.rtype.as_str(), g.label(r.to).unwrap());
+}
+```
+
+`identity` works on ids only: merging in an `IdentityIndex` never changes a graph. The `readme-check` doctest compiles every block here.
+
 The spec is `docs/SPEC-STEP1.md`. The core, graph, identity, constraints and alignment crates have an optional `json` feature (`to_json` / `from_json`) that round-trips and validates like the text forms; kinds and pack have none. The graph, kinds, identity, constraints, pack and alignment crates have a crate-level example that runs as a doc test; the code sketches in the spec are design pseudo-code, not compiled.
 
 Part of the field-library layer of the AnalysAnt family: these libraries are toolsets that AnalysAnt's lenses (and other projects, such as

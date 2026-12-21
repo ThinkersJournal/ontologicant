@@ -5,6 +5,7 @@
 
 // The crates the README programs use; named here so they are visibly used.
 use ontologicant_alignment as _;
+use ontologicant_constraints as _;
 use ontologicant_core as _;
 use ontologicant_graph as _;
 use ontologicant_identity as _;
