@@ -120,21 +120,34 @@ for r in g.relations() {
 }
 ```
 
-What the calls return, so you can print names: `Taxonomy::ancestors(e)` and `descendants(e)`, `Mereology::parts(whole)` and `wholes(part)` return a `BTreeSet<EntityId>`; `Mereology::violations(&Axioms)` returns a `Vec<Violation>`, and a non-empty `Axioms` is built with `Axioms::none().with(Axiom::WeakSupplementation)` (or `Axiom::Extensionality`); a constraint violation's `entities` lists the offender first, then the entities of the broken constraint; `Graph::relations()` yields `Relation { id, from, rtype, to, assertion }`, so `r.assertion` is the source a relation was asserted with; `Alignment::equivalents(&Ref)` lists everything equivalent to a `Ref`. An `EntityId` is `EntityId(u64)` (public field), prints as `e<n>` and parses back with `"e3".parse::<EntityId>()`; reason text contains those `e<n>` tokens, so this turns a reason into names:
+What the calls return, so you can print names: `Taxonomy::ancestors(e)` and `descendants(e)`, `Mereology::parts(whole)` (all proper parts, direct and indirect) and `wholes(part)` return a `BTreeSet<EntityId>`; `Mereology::violations(&Axioms)` returns a `Vec<Violation>` (fields `axiom`, `entities`, and one `reason: String`; a constraint violation has `reasons: Vec<Reason>` instead); `Axiom` and `Axioms` are exported from `ontologicant_kinds`, and a non-empty `Axioms` is built with `Axioms::none().with(Axiom::WeakSupplementation)` (or `Axiom::Extensionality`); a constraint violation's `entities` lists the offender first, then the entities of the broken constraint; `Graph::relations()` yields `Relation { id, from, rtype, to, assertion }`, so `r.assertion` is the source a relation was asserted with; `Alignment::equivalents(&Ref)` returns a sorted `Vec<Ref>` of everything equivalent to a `Ref` through live correspondences, not including the `Ref` itself. An `EntityId` is `EntityId(u64)` (public field), prints as `e<n>` and parses back with `"e3".parse::<EntityId>()`; reason text contains those `e<n>` tokens, so this turns a reason into names:
 
 ```rust
 use ontologicant_graph::{EntityId, Graph, GraphStore};
 
 fn with_names(g: &Graph, text: &str) -> String {
-    text.split(' ')
-        .map(|w| w.parse::<EntityId>().ok().and_then(|id| g.label(id).ok()).unwrap_or(w).to_owned())
-        .collect::<Vec<_>>()
-        .join(" ")
+    // split on anything that is not part of a word, so `e2,` and `(e2)` still map
+    let mut out = String::new();
+    let mut word = String::new();
+    for c in text.chars().chain(std::iter::once(' ')) {
+        if c.is_alphanumeric() {
+            word.push(c);
+            continue;
+        }
+        match word.parse::<EntityId>().ok().and_then(|id| g.label(id).ok()) {
+            Some(name) => out.push_str(name),
+            None => out.push_str(&word),
+        }
+        word.clear();
+        out.push(c);
+    }
+    out.pop(); // the sentinel space
+    out
 }
 
 let mut g = Graph::new();
 let (tabby, cat) = (g.add_entity("tabby"), g.add_entity("cat"));
-assert_eq!(with_names(&g, &format!("{tabby} is below {cat}")), "tabby is below cat");
+assert_eq!(with_names(&g, &format!("{tabby} is below {cat}, ok")), "tabby is below cat, ok");
 ```
 
 `identity` works on ids only: merging in an `IdentityIndex` never changes a graph. The `readme-check` doctest compiles every block here.
