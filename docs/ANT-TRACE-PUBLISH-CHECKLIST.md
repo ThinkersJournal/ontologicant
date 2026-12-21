@@ -5,7 +5,7 @@ Nothing is published. Publishing is the PM's act and needs CireSnave's word; the
 
 | Check | State | Evidence |
 |---|---|---|
-| Name free on crates.io | `ant-trace` and the seven `ontologicant-*` names were absent on 2026-12-20 | PM read, board 706 |
+| Name free on crates.io | `ant-trace` and the seven `ontologicant-*` names were absent on 2026-12-20 | PM read of crates.io, 2026-12-20 |
 | Description is neutral and accurate | yes: "Shared substrate of the Ant field projects: the reason trace (Reason, Verdict and ByteRange)" | `crates/ant-trace/Cargo.toml` |
 | Licence files and notices | MIT OR Apache-2.0 files in the crate; credit for the copied `Reason`/`Verdict` kept (semanticant contributors, semanticant main 4bcb9c9d680c) | `crates/ant-trace/` |
 | README works for a cold reader | yes: trial 1, README only, four tasks; gaps fixed; example is a doctest | `docs/FRESH-EYES-TRIAL.md` |
