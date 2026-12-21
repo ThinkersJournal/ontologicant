@@ -14,7 +14,7 @@ Comprehensive tool libraries covering the whole field of ontology and ontologica
 
 ## A first program
 
-Nothing is published yet, so depend on the crates by path while you try them (do not do this in a project of your own once they are on crates.io). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them.
+Nothing is published yet, so depend on the crates by path while you try them (from this repository's checkout that is enough; if you use the packaged `.crate` archives instead, also add a `[patch.crates-io]` path entry for every ontologicant crate you use, because they pin each other by exact version; do not do this in a project of your own once they are on crates.io). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them.
 
 ```rust
 use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};
@@ -37,8 +37,41 @@ for reason in &verdict.reasons {
 
 Where to start in the other crates (each has a runnable crate-level example at the top of its `src/lib.rs`, run by `cargo test --doc`):
 
-- `ontologicant-identity`: `IdentityIndex` (`add_alias`, `propose_merges(&NormalisedMatcher)`, `apply`, `undo`, `same`). Proposing changes nothing; applying a proposal is a separate logged step. It does not need the graph crate.
-- `ontologicant-alignment`: `propose(side_a, side_b, &NormalisedMatcher)` then `Alignment::accept` / `equivalent`. It works on two `ontologicant_graph::Graph`s and the identity crate's matchers, so add `ontologicant-graph`, `ontologicant-identity` and `ontologicant-core` (for `AssertionSource`) as dependencies.
+- `ontologicant-identity`: `IdentityIndex::new()`, `add_alias(EntityId, &str, AssertionSource)`, `propose_merges(&NormalisedMatcher) -> Vec<MergeProposal>`, `apply(&proposal, source) -> Result<..>`, `undo(op, reason, source)`, `same(a, b)`. `NormalisedMatcher` is a unit struct (write `&NormalisedMatcher`). Proposing changes nothing; applying is a separate logged step. An `EntityId` is `EntityId(0)`, `EntityId(1)`, ... (re-exported by the identity crate with `AssertionSource`), or one you got from `Graph::add_entity`; the identity crate does not need the graph crate:
+
+```rust
+use ontologicant_identity::{AssertionSource, EntityId, IdentityIndex, NormalisedMatcher};
+
+let (a, b) = (EntityId(0), EntityId(1));
+let mut ix = IdentityIndex::new();
+ix.add_alias(a, "Cat", AssertionSource::asserted("example"));
+ix.add_alias(b, "cat", AssertionSource::asserted("example"));
+let proposals = ix.propose_merges(&NormalisedMatcher);
+assert_eq!(proposals.len(), 1); // proposing changed nothing
+ix.apply(&proposals[0], AssertionSource::asserted("reviewer")).unwrap();
+assert!(ix.same(a, b));
+```
+
+- `ontologicant-alignment`: `propose(Side, Side, &NormalisedMatcher) -> Result<Vec<Correspondence>, _>`, then `Alignment::new()`, `accept(&correspondence, source) -> Result<..>` and `equivalent(&Ref, &Ref)`. A `Side` is `Side { name: &GraphName, graph: &Graph, identity: None }` (`identity` is an `Option<&IdentityIndex>`); `GraphName::new("a")` returns a `Result`; a `Ref` is `Ref { graph: GraphName, entity: EntityId }`. Add `ontologicant-graph`, `ontologicant-identity` and `ontologicant-core` (for `AssertionSource`) as dependencies:
+
+```rust
+use ontologicant_alignment::{propose, Alignment, GraphName, Ref, Side};
+use ontologicant_core::AssertionSource;
+use ontologicant_graph::{Graph, GraphStore};
+use ontologicant_identity::NormalisedMatcher;
+
+let (mut a, mut b) = (Graph::new(), Graph::new());
+let ea = a.add_entity("Cat");
+let eb = b.add_entity("cat");
+let (na, nb) = (GraphName::new("a").unwrap(), GraphName::new("b").unwrap());
+let side = |name, graph| Side { name, graph, identity: None };
+let proposals = propose(side(&na, &a), side(&nb, &b), &NormalisedMatcher).unwrap();
+let mut alignment = Alignment::new();
+alignment.accept(&proposals[0], AssertionSource::asserted("reviewer")).unwrap();
+let (ra, rb) = (Ref { graph: na, entity: ea }, Ref { graph: nb, entity: eb });
+assert!(alignment.equivalent(&ra, &rb)); // neither graph was changed
+```
+
 - `ontologicant-constraints`: `ConstraintSet::add(Constraint::Disjoint { a, b })` then `check(&graph, &relation_type)`; the report lists each violation with reasons.
 - `ontologicant-pack`: loads a verified SemanticAnt data pack (`Pack::from_parts`, then `graph(&pack, "file")`). Its example also uses `semanticant-core` and `semanticant-pack`, so add both as dependencies.
 
