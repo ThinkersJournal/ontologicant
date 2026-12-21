@@ -34,3 +34,10 @@ These three are reasoned from the source, not proved.
 Per-crate mutant counts at this head, from `--list`: ant-trace 16, core 5, graph 70, kinds 91, identity 97, constraints 58, pack 30, alignment 92 (sum 459).
 
 — lane: ontologicant
+
+## More crates at e6ac15f (2026-12-21)
+- `ontologicant-core`: 5 listed, 5 tested: 3 caught, 0 missed, 2 unviable (`AssertionSource::asserted` and `::derived` replaced by `Default::default()`; no `Default`). Caught: `ParseIdError` Display, `RelationType::as_str` to "" and to "xyzzy".
+- `ontologicant-pack`: 30 listed, 30 tested: 4 caught, 0 missed, 26 unviable, 0 timeouts. The 26 are whole-function replacements of `source_of`, the `From<PackError>`, `constraints`, `graph`, `identity` and the three `open_*` loaders by `Loaded::new()`, `Loaded::from(..)` or `Default::default()`, which do not compile, so **the load logic was not mutation-tested by this tool**.
+- Hand sabotage of those functions (7 compilable edits, `ontologicant-pack` tests, each with the tree restored after): `source_of` drops the version; `constraints`, `graph` and `identity` ignore the file text; `open_graph`, `open_identity` and `open_constraints` read a file named "nope". First run: 5 failed a test, **2 survived** (`open_identity`, `open_constraints`: only `open_graph` had a disk test). A new test (`open_constraints_and_open_identity_read_the_named_file_from_disk`) was added; second run with an unchanged baseline: baseline exit 0, all 7 edits fail at least one test.
+- Three enum-variant tests (core `Origin`, identity `OpKind` log, kinds declared-only `Property`) pass on the real code and each fails under a one-line edit (`derived` sets Asserted; `split` logs Merge; `declare` stores Reflexive for Irreflexive).
+- `ontologicant-graph` (70), `-kinds` (91), `-identity` (97), `-constraints` (58), `-alignment` (92): queued per crate, not finished when this was written; no count is claimed for them beyond run 3 above.
