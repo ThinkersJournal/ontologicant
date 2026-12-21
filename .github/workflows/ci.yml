@@ -32,6 +32,7 @@ jobs:
       - run: cargo test --locked --workspace --no-fail-fast
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --locked --workspace --all-features --no-fail-fast
+      - run: cargo test --locked --manifest-path readme-check/Cargo.toml --doc
 
   deny:
     name: cargo deny (advisories, licences, bans, sources)

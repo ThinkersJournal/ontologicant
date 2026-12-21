@@ -226,17 +226,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "readme-check"
-version = "0.0.0"
-dependencies = [
- "ontologicant-alignment",
- "ontologicant-core",
- "ontologicant-graph",
- "ontologicant-identity",
- "ontologicant-kinds",
-]
-
-[[package]]
 name = "semanticant-core"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
