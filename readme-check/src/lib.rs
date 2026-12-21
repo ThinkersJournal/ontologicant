@@ -9,3 +9,4 @@ use ontologicant_core as _;
 use ontologicant_graph as _;
 use ontologicant_identity as _;
 use ontologicant_kinds as _;
+use semanticant_core as _;

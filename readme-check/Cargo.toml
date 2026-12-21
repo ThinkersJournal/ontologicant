@@ -13,3 +13,5 @@ ontologicant-graph = { path = "../crates/ontologicant-graph" }
 ontologicant-kinds = { path = "../crates/ontologicant-kinds" }
 ontologicant-identity = { path = "../crates/ontologicant-identity" }
 ontologicant-alignment = { path = "../crates/ontologicant-alignment" }
+# The one registry crate the path crates pull in; pinned exactly so this check cannot change under an unrelated release.
+semanticant-core = "=0.1.2"
