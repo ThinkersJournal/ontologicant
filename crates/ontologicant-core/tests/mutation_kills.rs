@@ -15,3 +15,11 @@ fn relation_type_as_str_is_the_given_name() {
     assert_eq!(RelationType::new("part-of").as_str(), "part-of");
     assert_eq!(RelationType::new("is-a").as_str(), "is-a");
 }
+
+#[test]
+fn constructors_set_the_origin() {
+    use ontologicant_core::{AssertionSource, Origin};
+    assert_eq!(AssertionSource::asserted("s").origin, Origin::Asserted);
+    assert_eq!(AssertionSource::derived("s").origin, Origin::Derived);
+    assert_ne!(Origin::Asserted, Origin::Derived);
+}

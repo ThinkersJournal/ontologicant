@@ -62,3 +62,22 @@ fn vocabulary_decls_yields_declarations() {
     let (_, d) = v.decls().next().unwrap();
     assert!(d.properties.contains(&Property::Transitive));
 }
+
+#[test]
+fn declared_only_properties_are_recorded_as_declared() {
+    let mut v = Vocabulary::new();
+    let r = RelationType::new("r");
+    v.declare(r.clone(), Property::Irreflexive)
+        .declare(r.clone(), Property::Functional)
+        .declare(r.clone(), Property::InverseFunctional);
+    let (_, d) = v.decls().find(|(t, _)| **t == r).unwrap();
+    let want: BTreeSet<Property> = [
+        Property::Irreflexive,
+        Property::Functional,
+        Property::InverseFunctional,
+    ]
+    .into_iter()
+    .collect();
+    assert_eq!(d.properties, want);
+    assert!(!d.properties.contains(&Property::Reflexive));
+}
