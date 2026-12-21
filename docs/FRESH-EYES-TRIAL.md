@@ -70,3 +70,6 @@ The new `readme-check` crate (not published) includes `README.md` as its crate d
 **Result.** All three tasks compiled and ran on the first attempt: a four-entity is-a taxonomy (`tabby is-a animal: true`, with the chain as the reason; the reverse false), identity propose / apply / undo (`same` false, true, false), alignment of two graphs (`Cat~cat` true, `Cat~fish` false).
 
 **Gaps it named, and what changed.** Where the crates live and the shape of a `Cargo.toml` (now shown); the return types of `apply` and `undo` and what `undo` takes (now written out); how to turn an id in a reason into a label (`graph.label(id)`, now said); when `Taxonomy::from_graph` fails (on a cycle, now said). Not changed, as outside a first program: the order of proposals, constraints, pack, mereology, the `json` feature, structural alignment and `split` (no entry point in the README beyond the lines already there). The README blocks were compiled again after these edits (see the next entry).
+
+## README blocks compiled again after the trial-4 edits (2026-12-21)
+`cargo test --locked -p readme-check --doc` on branch head 860f7a8 (README with the layout, `Cargo.toml` and signature edits; `readme-check` with path-only dependencies): 3 tests (lines 29, 52 and 67 of the README) passed, exit 0.
