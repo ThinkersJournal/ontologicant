@@ -59,3 +59,6 @@ Finding: the seven ontologicant crates do not depend on `ant-trace` at 0.0.10 (c
 
 ## Cold install on the 0.0.11 archives (2026-12-21)
 `cargo package --workspace --locked` on main 309ac5f (0.0.11) packaged and verified all eight crates (exit 0). The eight `.crate` archives were extracted to a scratch directory and one new app depending on them by version (patched to the extracted copies, not the repository) compiled and ran the ant-trace and kinds README programs and the identity, alignment, constraints and pack crate-level examples: exit 0, output `[demo.rule] no span`, `[demo.span] the first five bytes`, `[kinds.taxonomy.is-a-chain] e0 is below e2 via e0 -> e1 -> e2`, `identity ok`, `alignment ok`, `constraints ok`, `pack ok`.
+
+## README code blocks compiled as written (2026-12-21)
+The new `readme-check` crate (not published) includes `README.md` as its crate documentation, so every Rust block of the README is a doctest: `cargo test --locked -p readme-check --doc` on branch head 1b16873 ran 3 tests (the kinds, identity and alignment programs, exactly as a reader copies them; the README has three Rust code blocks) and all 3 passed, exit 0.
