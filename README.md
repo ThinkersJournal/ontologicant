@@ -40,7 +40,7 @@ for reason in &verdict.reasons {
 }
 ```
 
-`Taxonomy::from_graph` returns an error naming the cycle if the relation has one. To turn an id in a reason back into a name, call `graph.label(id)`. `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at 0.0.10 `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
+`Taxonomy::from_graph` returns an error naming the cycle if the relation has one. To turn an id in a reason back into a name, call `graph.label(id)`. `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at these versions `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
 
 Where to start in the other crates (each has a runnable crate-level example at the top of its `src/lib.rs`, run by `cargo test --doc`):
 
@@ -118,6 +118,23 @@ for (id, label) in g.entities() {
 for r in g.relations() {
     println!("{} {} {}", g.label(r.from).unwrap(), r.rtype.as_str(), g.label(r.to).unwrap());
 }
+```
+
+What the calls return, so you can print names: `Taxonomy::ancestors(e)` and `descendants(e)`, `Mereology::parts(whole)` and `wholes(part)` return a `BTreeSet<EntityId>`; `Mereology::violations(&Axioms)` returns a `Vec<Violation>`, and a non-empty `Axioms` is built with `Axioms::none().with(Axiom::WeakSupplementation)` (or `Axiom::Extensionality`); a constraint violation's `entities` lists the offender first, then the entities of the broken constraint; `Graph::relations()` yields `Relation { id, from, rtype, to, assertion }`, so `r.assertion` is the source a relation was asserted with; `Alignment::equivalents(&Ref)` lists everything equivalent to a `Ref`. An `EntityId` is `EntityId(u64)` (public field), prints as `e<n>` and parses back with `"e3".parse::<EntityId>()`; reason text contains those `e<n>` tokens, so this turns a reason into names:
+
+```rust
+use ontologicant_graph::{EntityId, Graph, GraphStore};
+
+fn with_names(g: &Graph, text: &str) -> String {
+    text.split(' ')
+        .map(|w| w.parse::<EntityId>().ok().and_then(|id| g.label(id).ok()).unwrap_or(w).to_owned())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+let mut g = Graph::new();
+let (tabby, cat) = (g.add_entity("tabby"), g.add_entity("cat"));
+assert_eq!(with_names(&g, &format!("{tabby} is below {cat}")), "tabby is below cat");
 ```
 
 `identity` works on ids only: merging in an `IdentityIndex` never changes a graph. The `readme-check` doctest compiles every block here.
