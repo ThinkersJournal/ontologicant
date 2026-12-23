@@ -8,8 +8,8 @@ Nothing here is implemented. Items marked **[unverified]** are guesses to confir
 
 Identity (`ontologicant-identity`) answers "are these two entities in one graph the same?". Alignment answers the same question
 **across two graphs or vocabularies**, plus a second one identity never asks: "does relation type R in graph A correspond to relation
-type S in graph B, and kind K to kind L?" (Euzenat and Shvaiko, *Ontology Matching*, call the result an alignment: a set of
-correspondences, each with a relation and a confidence.)
+type S in graph B, and kind K to kind L?" (Shvaiko and Euzenat's survey, see the source note in section 6, call the result an alignment: a set of
+correspondences, each with a relation and, often, a confidence.)
 
 ## 2. Proposed shape (built on what exists)
 
@@ -80,3 +80,7 @@ Why now: ROADMAP row 5 used to wait for a consumer to ask; demand orders the wor
 **Forms.** The text line gains a relation field after the right entity (`equivalent`, `narrower`, `broader`, `disjoint`); a line without it (the form 0.0.13 wrote) reads as `Equivalent`. The JSON entry gains `"relation"`, absent meaning `equivalent`; `version` stays 1.
 
 **Compatibility.** `Relation` is already `#[non_exhaustive]`, so its new variants do not break callers. Two things **are** breaking for downstream code on 0.0.x (the gate treats that as the 0.n minor): `Entry` (all fields public) gains `relation`, and `AlignError` (not `non_exhaustive`) gains `NarrowerCycle`.
+
+**Source for the vocabulary (read 2026-12-23).** P. Shvaiko and J. Euzenat, "Ontology matching: state of the art and future challenges", IEEE Transactions on Knowledge and Data Engineering. The copy read is a preprint whose running header says "VOL. X, NO. X, JANUARY 201X"; I did not verify the final volume, pages or year. Fetched from `http://www.dit.unitn.it/~p2p/RelatedWork/Matching/SurveyOMtkde_SE.pdf` (a University of Trento related-work page: that is not proof the authors posted it themselves, and the host's HTTPS certificate failed, so it was read over plain HTTP, as data). **No copyright or licence line is printed on it**; nothing is copied into this repository, only paraphrased with page references. This is the authors' survey, **not the book** *Ontology Matching* (Euzenat and Shvaiko), which has not been read.
+What it supports (its own page numbers, section 2.2 "Problem statement"): an alignment is a set of correspondences between entities of the matched ontologies (p. 3); a correspondence is a 4-tuple of an identifier, two entities and a relation r that holds between them (p. 3); the relations it names are equivalence, "more general", and disjointness, and its example reads Person as "less general" than Human in the other ontology (pp. 2 to 3); correspondences carry metadata, and a confidence in the correspondence, typically in the range [0, 1], is the one it calls frequently used, a higher confidence meaning a higher likelihood that the relation holds (p. 3).
+What this note defines itself and the survey does not say: the read-both-ways rule (`Narrower(a, b)` is `Broader(b, a)`), that `Disjoint` is inherited by narrower things and not broader ones, that `narrower` is transitive and passes through equivalence, the refusal of a narrower cycle, one live relation per pair, and a score in the half-open interval (0, 1], which differs from the survey's closed [0, 1] (0 is not a correspondence here). These are own definitions.
