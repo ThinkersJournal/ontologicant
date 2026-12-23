@@ -2,7 +2,7 @@
 //! `ontologicant-alignment`: when are entities in two different graphs the same thing?
 //!
 //! Step 2 of the plan, deliberately small (see `docs/STEP2-ALIGNMENT-NOTE.md`), over `(GraphName, EntityId)` pairs.
-//! A correspondence is `Equivalent`, `Narrower`, `Broader` or `Disjoint` ([`Relation`]; section 4 of the note says what
+//! A correspondence is `Equivalent`, `Narrower`, `Broader` or `Disjoint` ([`Relation`]; section 6 of the note says what
 //! each means). `Narrower(a, b)` and `Broader(b, a)` say the same thing, and `Disjoint` is symmetric.
 //!
 //! * [`propose`] compares the names (label and aliases) of two graphs with an `ontologicant_identity::Matcher` and

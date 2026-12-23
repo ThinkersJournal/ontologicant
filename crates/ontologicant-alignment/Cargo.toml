@@ -1,6 +1,6 @@
 [package]
 name = "ontologicant-alignment"
-description = "OntologicAnt alignment (Equivalent only): proposals that entities in two named graphs are the same thing, accepted as a logged, undoable overlay that never changes either graph"
+description = "OntologicAnt alignment: correspondences (equivalent, narrower, broader, disjoint) between entities in two named graphs, proposed by name or stated by a person, accepted as a logged, undoable overlay that never changes either graph"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

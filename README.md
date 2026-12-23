@@ -10,7 +10,7 @@ Comprehensive tool libraries covering the whole field of ontology and ontologica
 - `ontologicant-identity`: aliases, canonical ids, merge / split / undo over an append-only log, matchers.
 - `ontologicant-constraints`: disjointness, cardinality, domain/range, functional checks, each violation with reasons.
 - `ontologicant-pack`: reads constraint sets, graphs and identity logs from a verified SemanticAnt data pack (`semanticant-pack` from crates.io).
-- `ontologicant-alignment`: `Equivalent`-only correspondences between named graphs (name matching, and shape-only structural proposals given anchors), accepted as a retractable overlay.
+- `ontologicant-alignment`: `Equivalent`, `Narrower`, `Broader` and `Disjoint` correspondences between named graphs (proposals by name matching, and shape-only structural proposals given anchors, are `Equivalent`), accepted as a retractable overlay.
 
 ## A first program
 
@@ -77,6 +77,30 @@ let mut alignment = Alignment::new();
 alignment.accept(&proposals[0], AssertionSource::asserted("reviewer")).unwrap();
 let (ra, rb) = (Ref { graph: na, entity: ea }, Ref { graph: nb, entity: eb });
 assert!(alignment.equivalent(&ra, &rb)); // neither graph was changed
+```
+
+`propose` only ever says `Equivalent`, because a name never says "narrower". The other three relations come from you: build a `Correspondence { left, right, relation, score, reasons }` with `relation: Relation::Narrower` (left is strictly narrower than right: a kind of it), `Relation::Broader` (the same statement with the sides swapped) or `Relation::Disjoint` (nothing is both), and `accept` it. Then `alignment.narrower(&a, &b)`, `broader(&a, &b)` and `disjoint(&a, &b)` answer, all returning `bool`: `Narrower(a, b)` accepted means `broader(&b, &a)` is true, `Disjoint` is symmetric and is inherited by anything narrower than either side (not by anything broader), `narrower` is transitive and passes through equivalent things, and `equivalent` / `equivalents` read only `Equivalent` entries. A pair has one live relation (accepting another for it is `AlreadyAccepted`), and a correspondence that would make a thing narrower than itself is `AlignError::NarrowerCycle`.
+
+```rust
+use ontologicant_alignment::{Alignment, Correspondence, GraphName, Ref, Relation};
+use ontologicant_core::{AssertionSource, EntityId, Reason};
+
+let r = |g: &str, e: u64| Ref { graph: GraphName::new(g).unwrap(), entity: EntityId(e) };
+let (tabby, cat, rock) = (r("pets", 0), r("animals", 0), r("things", 0));
+let said = |relation, left: &Ref, right: &Ref| Correspondence {
+    left: left.clone(),
+    right: right.clone(),
+    relation,
+    score: 0.9, // your confidence, in (0, 1]
+    reasons: vec![Reason::new("review.note", "stated by the reviewer")],
+};
+let mut alignment = Alignment::new();
+let who = AssertionSource::asserted("reviewer");
+alignment.accept(&said(Relation::Narrower, &tabby, &cat), who.clone()).unwrap();
+alignment.accept(&said(Relation::Disjoint, &cat, &rock), who).unwrap();
+assert!(alignment.broader(&cat, &tabby) && !alignment.narrower(&cat, &tabby));
+assert!(alignment.disjoint(&rock, &tabby)); // inherited by what is narrower
+assert!(!alignment.equivalent(&tabby, &cat)); // narrower is not equivalent
 ```
 
 - `ontologicant-constraints`: `ConstraintSet::add(Constraint::Disjoint { a, b })` then `check(&graph, &relation_type)`; the report lists each violation with reasons.

@@ -53,12 +53,12 @@ are named there as adapter candidates for importing existing ontologies; they ar
 
 ## 5. Recommendation (superseded 2026-11-20: built)
 
-`ontologicant-alignment` implements the Equivalent-only first step below (0.0.4). The text that follows is the original recommendation.
+`ontologicant-alignment` implements the Equivalent-only first step below (0.0.4); Narrower, Broader and Disjoint were added after (section 6). The text that follows is the original recommendation.
 
 Wait for answers to question 1 and for the X4/X5 text before writing code. The smallest useful first step, if a consumer asks, is
 `Equivalent`-only alignment over `(GraphName, EntityId)` pairs reusing `Matcher`, `MergeProposal`-style proposals and the text/json forms.
 
-## 4. Row 5: Narrower, Broader and Disjoint (designed 2026-12-22, before the code)
+## 6. Row 5: Narrower, Broader and Disjoint (designed 2026-12-22, before the code)
 
 Why now: ROADMAP row 5 used to wait for a consumer to ask; demand orders the work, not whether it is done (portfolio rule 6.31).
 
