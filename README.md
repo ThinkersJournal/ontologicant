@@ -89,14 +89,14 @@ assert!(alignment.equivalent(&ra, &rb)); // neither graph was changed
 What `accept` refuses (read `AlignError` with `Display`):
 
 - `SameGraph`: both sides of a correspondence must be in different graphs, a thing against itself included. Two things of one graph are related only through entities of other graphs, for example a stand-in entity in a second graph joined to one of them with `Equivalent`.
-- `AlreadyAccepted`: a pair has one live relation; a `Narrower` and the `Broader` of the same two things count as one pair.
+- `AlreadyAccepted`: a pair has one live relation; a `Narrower` and the `Broader` of the same two things count as one pair, and so does `Narrower(a, b)` followed by `Narrower(b, a)` (the second is `AlreadyAccepted`, not `NarrowerCycle`). A retracted pair can be accepted again; it gets a new id.
 - `NarrowerCycle`: a cycle of any length that would make a thing narrower than itself.
 - Not checked: a `Disjoint` that contradicts an `Equivalent` or `Narrower` stated elsewhere is accepted without a warning, and both `narrower` and `disjoint` then answer true for the pair, so check such statements first.
 
 Undo, save and load:
 
-- `accept` returns a `CorrespondenceId` (`CorrespondenceId(pub u64)`, so `CorrespondenceId(9999)` is an id the log never held). `alignment.retract(id) -> Result<(), AlignError>` takes that statement back: a repeat is `AlreadyRetracted`, an unknown id is `Unknown`. Answers change only if nothing else still supports them (a narrower that also follows through another chain stays true).
-- `alignment.to_text() -> String` and `Alignment::from_text(&str) -> Result<Alignment, AlignError>` write and read tab-separated lines, one per correspondence, with no header line. The 12 fields in order: `accept`; id; left graph; left entity (a bare number); right graph; right entity; the relation word (`equivalent`, `narrower`, `broader` or `disjoint`); score; origin (the kind of source, e.g. `asserted`); source (the name, e.g. `reviewer`; both come from the `AssertionSource` given to `accept`); reason (`rule: note`); `live` or `retracted`. A retracted line is kept, with its relation word.
+- `accept` returns a `CorrespondenceId` (`CorrespondenceId(pub u64)`, so `CorrespondenceId(9999)` is an id the log never held). `alignment.retract(id) -> Result<(), AlignError>` takes that statement back: a repeat is `AlreadyRetracted`, an unknown id is `Unknown`. Ids print as `c0`, `c1`, and so on. Answers change only if nothing else still supports them (a narrower that also follows through another chain stays true).
+- `alignment.to_text() -> String` and `Alignment::from_text(&str) -> Result<Alignment, AlignError>` write and read tab-separated lines, one per correspondence, with no header line. The 12 fields in order: `accept`; id; left graph; left entity (the bare number of its `EntityId`, which counts per graph); right graph; right entity; the relation word (`equivalent`, `narrower`, `broader` or `disjoint`); score; origin (the kind of source, e.g. `asserted`); source (the name, e.g. `reviewer`; both come from the `AssertionSource` given to `accept`); reason (`rule: note`); `live` or `retracted`. A retracted line is kept, with its relation word.
 - With `features = ["json"]` on the alignment crate, `to_json() -> String` and `from_json(&str) -> Result<Alignment, AlignError>` do the same, as `{"version":1,"entries":[...]}` with one object per correspondence and a `retracted` flag.
 
 ```rust

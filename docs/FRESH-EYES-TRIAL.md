@@ -134,3 +134,13 @@ Four fresh Sonnet 5.5 readers, README only (each from a `git archive` of the bra
 **Result.** One build, 0 compile errors; every answer matched the README; no sentence was wrong.
 
 **Gaps named, and the README now says:** the relations paragraph was one 400-word run-on (now a list in four groups: what you can ask, what `accept` refuses, undo, save and load); an unrelated pair is `false`; origin is the kind of source and source is its name; a same-graph pair needs a stand-in entity in a second graph, with `Equivalent`; a retract changes an answer only if nothing else supports it; `disjoint` follows equivalents; `ant-trace` is now one of the listed crates (the status line counts it). Not changed: advice that is about the packaging section, and whether `accept` checks that an entity exists in a graph (it does not; the README example already uses bare ids). Trial 14 is the check that the rewritten list leaves none.
+
+## Trial 14: the rewritten relations list, sixth reader (2026-12-23, on 51f7cd2)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only; nothing else opened, `crates/` not listed. Its first report said the program never ran because the build slot did not come; the build ran later (a wait of 6818 s) and it reported again.
+
+**Tasks.** A five-entity music shop over three graphs with an equivalence; a disjoint that reaches a narrower thing and not a broader one; retract of a statement another chain still supports, then the chain; text round trip over 25 ordered pairs; four refusals.
+
+**Result.** One program, first build, 0 compile errors and 0 warnings. All 7 predicted narrower pairs, the disjoint answers, the keep-true-then-flip retract sequence, 0 mismatches over 25 pairs and identical re-saved text. No sentence was wrong; the 12-field list matched exactly.
+
+**Gaps named, and the README now says:** a reversed `Narrower` of a pair is `AlreadyAccepted`; a retracted pair can be accepted again with a new id; ids print as `c0`; the entity number in the text form is the `EntityId` and counts per graph. Not exercised by this reader: the json feature and disjoint through equivalents (both exercised by trials 11 and 12, and by the tests). The remaining gaps are one-line facts, none of which stopped a task.
