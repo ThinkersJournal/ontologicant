@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-alignment`: when are entities in two different graphs the same thing?
 //!
-//! Step 2 of the plan, deliberately small (see `docs/STEP2-ALIGNMENT-NOTE.md`): **`Equivalent` only**, over
-//! `(GraphName, EntityId)` pairs. SageAnt's reading of its own cross-graph addressing is that "the same chunk in two
-//! graphs" is `Equivalent` at most, and nothing downstream has asked for `Narrower`, `Broader` or `Disjoint`.
-//! [`Relation`] is `#[non_exhaustive]` so they can be added without breaking callers.
+//! Step 2 of the plan, deliberately small (see `docs/STEP2-ALIGNMENT-NOTE.md`), over `(GraphName, EntityId)` pairs.
+//! A correspondence is `Equivalent`, `Narrower`, `Broader` or `Disjoint` ([`Relation`]; section 4 of the note says what
+//! each means). `Narrower(a, b)` and `Broader(b, a)` say the same thing, and `Disjoint` is symmetric.
 //!
 //! * [`propose`] compares the names (label and aliases) of two graphs with an `ontologicant_identity::Matcher` and
-//!   returns [`Correspondence`] proposals with reasons. Proposing changes nothing.
+//!   returns [`Correspondence`] proposals with reasons, always `Equivalent`: a name says "same", never "narrower".
+//!   Proposing changes nothing. The other relations come from a caller that builds a [`Correspondence`] and accepts it.
 //! * [`Alignment`] is an overlay: accepting a proposal is a separate, logged, undoable step, and neither graph is ever
 //!   mutated. Equivalence is transitive over live (accepted, not retracted) correspondences.
 //!
@@ -79,8 +79,37 @@ pub struct Ref {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Relation {
-    /// The two are the same thing.
+    /// The two are the same thing. Symmetric and transitive.
     Equivalent,
+    /// `left` is strictly narrower than `right`: everything that is `left` is also `right`, not the reverse.
+    Narrower,
+    /// `left` is strictly broader than `right`: the same statement as `Narrower` with the sides swapped.
+    Broader,
+    /// Nothing is both `left` and `right`. Symmetric.
+    Disjoint,
+}
+
+impl Relation {
+    /// The word used in the text form: `equivalent`, `narrower`, `broader` or `disjoint`.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Relation::Equivalent => "equivalent",
+            Relation::Narrower => "narrower",
+            Relation::Broader => "broader",
+            Relation::Disjoint => "disjoint",
+        }
+    }
+
+    fn from_word(w: &str) -> Option<Relation> {
+        [
+            Relation::Equivalent,
+            Relation::Narrower,
+            Relation::Broader,
+            Relation::Disjoint,
+        ]
+        .into_iter()
+        .find(|r| r.as_str() == w)
+    }
 }
 
 /// A suggested correspondence. Proposing changes nothing; see [`Alignment::accept`].
@@ -290,6 +319,8 @@ pub enum AlignError {
     AlreadyRetracted(CorrespondenceId),
     /// A score was not finite or not in `(0, 1]`.
     BadScore,
+    /// Accepting it would make a thing narrower than itself (or than something equivalent to it).
+    NarrowerCycle,
     /// The text form is malformed.
     Parse {
         /// 1-based line number.
@@ -310,6 +341,7 @@ impl fmt::Display for AlignError {
             Self::Unknown(c) => write!(f, "no such correspondence {c}"),
             Self::AlreadyRetracted(c) => write!(f, "{c} was already retracted"),
             Self::BadScore => f.write_str("score must be finite and in (0, 1]"),
+            Self::NarrowerCycle => f.write_str("that would make a thing narrower than itself"),
             Self::Parse { line, problem } => write!(f, "line {line}: {problem}"),
         }
     }
@@ -326,6 +358,8 @@ pub struct Entry {
     pub left: Ref,
     /// What was accepted.
     pub right: Ref,
+    /// How `left` corresponds to `right`.
+    pub relation: Relation,
     /// The score it was proposed with.
     pub score: f64,
     /// Why it was accepted (the proposal's reasons, joined).
@@ -380,13 +414,26 @@ impl Alignment {
             .map(|r| format!("{}: {}", r.rule, r.note))
             .collect::<Vec<_>>()
             .join("; ");
-        Ok(self.push(c.left.clone(), c.right.clone(), c.score, why, source))
+        let id = self.push(
+            c.left.clone(),
+            c.right.clone(),
+            c.relation,
+            c.score,
+            why,
+            source,
+        );
+        if c.relation != Relation::Disjoint && self.narrower(&c.left, &c.left) {
+            self.log.pop();
+            return Err(AlignError::NarrowerCycle);
+        }
+        Ok(id)
     }
 
     fn push(
         &mut self,
         left: Ref,
         right: Ref,
+        relation: Relation,
         score: f64,
         why: String,
         source: AssertionSource,
@@ -396,6 +443,7 @@ impl Alignment {
             id,
             left,
             right,
+            relation,
             score,
             why,
             source,
@@ -420,7 +468,7 @@ impl Alignment {
     /// Everything equivalent to `r` through live correspondences (transitively), excluding `r` itself, sorted.
     pub fn equivalents(&self, r: &Ref) -> Vec<Ref> {
         let mut adj: BTreeMap<&Ref, Vec<&Ref>> = BTreeMap::new();
-        for e in self.live() {
+        for e in self.live().filter(|e| e.relation == Relation::Equivalent) {
             adj.entry(&e.left).or_default().push(&e.right);
             adj.entry(&e.right).or_default().push(&e.left);
         }
@@ -441,18 +489,73 @@ impl Alignment {
         a == b || self.equivalents(a).contains(b)
     }
 
+    fn class(&self, r: &Ref) -> Vec<Ref> {
+        let mut v = self.equivalents(r);
+        v.push(r.clone());
+        v
+    }
+
+    /// Whether `a` is strictly narrower than `b` through live correspondences: a chain of `Narrower` (or reversed
+    /// `Broader`) steps, moving freely between equivalent things. Transitive; nothing is narrower than itself.
+    pub fn narrower(&self, a: &Ref, b: &Ref) -> bool {
+        let steps: Vec<(&Ref, &Ref)> = self
+            .live()
+            .filter_map(|e| match e.relation {
+                Relation::Narrower => Some((&e.left, &e.right)),
+                Relation::Broader => Some((&e.right, &e.left)),
+                _ => None,
+            })
+            .collect();
+        let mut reached: BTreeSet<Ref> = BTreeSet::new();
+        let mut done: BTreeSet<Ref> = BTreeSet::new();
+        let mut queue: VecDeque<Ref> = self.class(a).into();
+        while let Some(x) = queue.pop_front() {
+            if !done.insert(x.clone()) {
+                continue;
+            }
+            for (lo, hi) in &steps {
+                if **lo == x {
+                    for n in self.class(hi) {
+                        reached.insert(n.clone());
+                        queue.push_back(n);
+                    }
+                }
+            }
+        }
+        reached.contains(b)
+    }
+
+    /// Whether `a` is strictly broader than `b`: `b` is narrower than `a`.
+    pub fn broader(&self, a: &Ref, b: &Ref) -> bool {
+        self.narrower(b, a)
+    }
+
+    /// Whether nothing can be both `a` and `b`: some live `Disjoint` pair (either way round) has `a` at or below one
+    /// side and `b` at or below the other, where "at or below" is the same, equivalent or narrower. Disjointness is
+    /// inherited by narrower things, never by broader ones.
+    pub fn disjoint(&self, a: &Ref, b: &Ref) -> bool {
+        let at_or_below = |x: &Ref, y: &Ref| x == y || self.equivalent(x, y) || self.narrower(x, y);
+        self.live()
+            .filter(|e| e.relation == Relation::Disjoint)
+            .any(|e| {
+                (at_or_below(a, &e.left) && at_or_below(b, &e.right))
+                    || (at_or_below(a, &e.right) && at_or_below(b, &e.left))
+            })
+    }
+
     /// The line-oriented text form, one `accept` line per log entry in log order (tab separated, `\\`, `\t`, `\n`
     /// escaped in free text), ending in `live` or `retracted`. Loading replays it.
     pub fn to_text(&self) -> String {
         let mut s = String::new();
         for e in &self.log {
             s.push_str(&format!(
-                "accept\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                "accept\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
                 e.id.0,
                 esc(e.left.graph.as_str()),
                 e.left.entity.0,
                 esc(e.right.graph.as_str()),
                 e.right.entity.0,
+                e.relation.as_str(),
                 e.score,
                 if e.source.origin == Origin::Asserted {
                     "asserted"
@@ -478,7 +581,11 @@ impl Alignment {
             if line.is_empty() {
                 continue;
             }
-            let f: Vec<&str> = line.split('\t').collect();
+            let mut f: Vec<&str> = line.split('\t').collect();
+            // The form 0.0.13 wrote has no relation field: those lines are `Equivalent`.
+            if f.len() == 11 && f[0] == "accept" {
+                f.insert(6, "equivalent");
+            }
             match f.as_slice() {
                 [
                     "accept",
@@ -487,6 +594,7 @@ impl Alignment {
                     le,
                     rg,
                     re,
+                    relation,
                     score,
                     origin,
                     source,
@@ -516,10 +624,13 @@ impl Alignment {
                         "derived" => AssertionSource::derived(unesc(source)),
                         _ => return Err(perr("origin must be asserted or derived")),
                     };
+                    let relation = Relation::from_word(relation).ok_or_else(|| {
+                        perr("relation must be equivalent, narrower, broader or disjoint")
+                    })?;
                     let c = Correspondence {
                         left,
                         right,
-                        relation: Relation::Equivalent,
+                        relation,
                         score,
                         reasons: vec![],
                     };
@@ -536,7 +647,7 @@ impl Alignment {
                         if !(c.score.is_finite() && c.score > 0.0 && c.score <= 1.0) {
                             return Err(AlignError::BadScore);
                         }
-                        let id = out.push(c.left, c.right, c.score, unesc(why), source);
+                        let id = out.push(c.left, c.right, c.relation, c.score, unesc(why), source);
                         out.retract(id)?;
                         id
                     } else {
@@ -560,11 +671,18 @@ struct JsonEntry {
     left_entity: u64,
     right_graph: String,
     right_entity: u64,
+    #[serde(default = "default_relation")]
+    relation: String,
     score: f64,
     origin: String,
     source: String,
     why: String,
     retracted: bool,
+}
+
+#[cfg(feature = "json")]
+fn default_relation() -> String {
+    "equivalent".to_owned()
 }
 
 #[cfg(feature = "json")]
@@ -576,7 +694,7 @@ struct JsonAlignment {
 
 #[cfg(feature = "json")]
 impl Alignment {
-    /// Serialise to JSON: `{"version":1,"entries":[{left_graph,left_entity,right_graph,right_entity,score,origin,source,why,retracted}]}`
+    /// Serialise to JSON: `{"version":1,"entries":[{left_graph,left_entity,right_graph,right_entity,relation,score,origin,source,why,retracted}]}`
     /// in log order (the entry's id is its position).
     pub fn to_json(&self) -> String {
         let doc = JsonAlignment {
@@ -589,6 +707,7 @@ impl Alignment {
                     left_entity: e.left.entity.0,
                     right_graph: e.right.graph.as_str().to_owned(),
                     right_entity: e.right.entity.0,
+                    relation: e.relation.as_str().to_owned(),
                     score: e.score,
                     origin: if e.source.origin == Origin::Asserted {
                         "asserted".into()
@@ -619,11 +738,12 @@ impl Alignment {
         let mut text = String::new();
         for (i, e) in doc.entries.iter().enumerate() {
             text.push_str(&format!(
-                "accept\t{i}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                "accept\t{i}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
                 esc(&e.left_graph),
                 e.left_entity,
                 esc(&e.right_graph),
                 e.right_entity,
+                esc(&e.relation),
                 e.score,
                 e.origin,
                 esc(&e.source),
