@@ -155,3 +155,45 @@ fn open_from_disk_verifies_then_loads() {
     ));
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+fn write_disk_pack(tag: &str, kind: &str, file: &str, body: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("ontologicant-pack-{tag}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join(file), body).unwrap();
+    let toml = format!(
+        "schema = 1\nname = \"{tag}\"\nversion = \"0.2.0\"\nkind = \"{kind}\"\n\n[provenance]\nsource = \"s\"\nlicence = \"MIT\"\ncredit = \"c\"\n\n[[files]]\nname = \"{file}\"\nsha256 = \"{}\"\n",
+        sha256_hex(body.as_bytes())
+    );
+    std::fs::write(dir.join("pack.toml"), toml).unwrap();
+    dir
+}
+
+#[test]
+fn open_constraints_and_open_identity_read_the_named_file_from_disk() {
+    let mut set = ConstraintSet::new();
+    set.add(Constraint::Functional(RelationType::new("born-in")));
+    let dir = write_disk_pack("dc", "constraints", "c.txt", &set.to_text());
+    let l = open_constraints(&dir, "c.txt").unwrap();
+    assert_eq!(l.value, set);
+    assert_eq!(l.source.source, "pack:dc@0.2.0");
+    // a file the manifest does not list is refused, not read as something else
+    assert!(matches!(
+        open_constraints(&dir, "other.txt"),
+        Err(LoadError::NotListed(_))
+    ));
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    let mut ix = IdentityIndex::new();
+    let g = sample_graph();
+    let (cat, _) = g.entities().next().unwrap();
+    ix.add_alias(cat, "Felis catus", AssertionSource::asserted("pack-x"));
+    let dir = write_disk_pack("di", "identity", "i.txt", &ix.to_text());
+    let l = open_identity(&dir, "i.txt").unwrap();
+    assert_eq!(l.value.lookup("Felis catus"), vec![cat]);
+    assert_eq!(l.source.source, "pack:di@0.2.0");
+    assert!(matches!(
+        open_identity(&dir, "other.txt"),
+        Err(LoadError::NotListed(_))
+    ));
+    std::fs::remove_dir_all(&dir).unwrap();
+}

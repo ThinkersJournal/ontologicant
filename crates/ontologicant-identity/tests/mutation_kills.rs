@@ -93,3 +93,20 @@ fn split_survives_a_text_round_trip() {
     assert!(!back.same(a, c));
     assert_eq!(back.to_text(), ix.to_text());
 }
+
+#[test]
+fn the_log_records_merge_split_and_undo_kinds_in_order() {
+    use ontologicant_identity::OpKind;
+    let (a, b, c) = (EntityId(0), EntityId(1), EntityId(2));
+    let mut ix = IdentityIndex::new();
+    let merge = ix.merge(a, b, "same", src()).unwrap();
+    ix.merge(b, c, "same", src()).unwrap();
+    ix.split(c, "no", src()).unwrap();
+    ix.undo(merge, "oops", src()).unwrap();
+    let kinds: Vec<&OpKind> = ix.log().iter().map(|o| &o.kind).collect();
+    assert!(matches!(kinds[0], OpKind::Merge { a: x, b: y } if *x == a && *y == b));
+    assert!(matches!(kinds[1], OpKind::Merge { .. }));
+    assert!(matches!(kinds[2], OpKind::Split { entity } if *entity == c));
+    assert!(matches!(kinds[3], OpKind::Undo { .. }));
+    assert_eq!(kinds.len(), 4);
+}

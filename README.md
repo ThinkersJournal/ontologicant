@@ -40,7 +40,7 @@ for reason in &verdict.reasons {
 }
 ```
 
-`Taxonomy::from_graph` returns an error naming the cycle if the relation has one. To turn an id in a reason back into a name, call `graph.label(id)`. `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at 0.0.10 `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
+`Taxonomy::from_graph` returns an error naming the cycle if the relation has one. To turn an id in a reason back into a name, call `graph.label(id)`. `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at these versions `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
 
 Where to start in the other crates (each has a runnable crate-level example at the top of its `src/lib.rs`, run by `cargo test --doc`):
 
@@ -83,6 +83,74 @@ assert!(alignment.equivalent(&ra, &rb)); // neither graph was changed
 - `ontologicant-pack`: loads a verified SemanticAnt data pack (`Pack::from_parts`, then `graph(&pack, "file")`). Its example also uses `semanticant-core` and `semanticant-pack`, so add both as dependencies.
 
 `AssertionSource`, `EntityId` and the other ids are defined in `ontologicant-core`; the graph and identity crates re-export what their own API uses, so either import path works.
+
+Reading a graph back, checking a constraint and a part-of order, with names instead of ids (the report and the reasons hold ids; `graph.label(id)` returns a `Result`; reason text is free text with ids in it, so there is no structured field to map, only the `entities` of a violation):
+
+```rust
+use ontologicant_constraints::{Constraint, ConstraintSet};
+use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};
+use ontologicant_kinds::{Axioms, Mereology};
+
+let mut g = Graph::new();
+let (cat, dog, tom, tail) = (g.add_entity("cat"), g.add_entity("dog"), g.add_entity("tom"), g.add_entity("tail"));
+let (isa, part_of) = (RelationType::new("is-a"), RelationType::new("part-of"));
+let src = AssertionSource::asserted("example");
+g.add_relation(tom, isa.clone(), cat, src.clone()).unwrap();
+g.add_relation(tom, isa.clone(), dog, src.clone()).unwrap();
+g.add_relation(tail, part_of.clone(), tom, src).unwrap(); // part -> whole
+
+let mut set = ConstraintSet::new();
+set.add(Constraint::Disjoint { a: cat, b: dog });
+let report = set.check(&g, &isa).unwrap(); // Result<Report, Cycle>; is-a is the taxonomy relation
+for v in &report.violations {
+    let names: Vec<&str> = v.entities.iter().map(|e| g.label(*e).unwrap()).collect();
+    println!("violation on {names:?}: {}", v.reasons[0].note);
+}
+assert!(!report.is_consistent());
+
+let parts = Mereology::from_graph(&g, &part_of).unwrap(); // a cycle in part-of is an error
+assert_eq!(parts.parts(tom).len(), 1);
+assert!(parts.violations(&Axioms::none()).is_empty()); // no axiom is checked unless you ask
+
+for (id, label) in g.entities() {
+    println!("{id:?} = {label}");
+}
+for r in g.relations() {
+    println!("{} {} {}", g.label(r.from).unwrap(), r.rtype.as_str(), g.label(r.to).unwrap());
+}
+```
+
+What the calls return, so you can print names: `Taxonomy::ancestors(e)` and `descendants(e)`, `Mereology::parts(whole)` (all proper parts, direct and indirect) and `wholes(part)` return a `BTreeSet<EntityId>`; `Mereology::violations(&Axioms)` returns a `Vec<Violation>` (fields `axiom`, `entities`, and one `reason: String`; a constraint violation has `reasons: Vec<Reason>` instead); `Axiom` and `Axioms` are exported from `ontologicant_kinds`, and a non-empty `Axioms` is built with `Axioms::none().with(Axiom::WeakSupplementation)` (or `Axiom::Extensionality`); a constraint violation's `entities` lists the offender first, then the entities of the broken constraint; `Graph::relations()` yields `Relation { id, from, rtype, to, assertion }`, so `r.assertion` is the source a relation was asserted with; `Alignment::equivalents(&Ref)` returns a sorted `Vec<Ref>` of everything equivalent to a `Ref` through live correspondences, not including the `Ref` itself. An `EntityId` is `EntityId(u64)` (public field), prints as `e<n>` and parses back with `"e3".parse::<EntityId>()`; every reason (taxonomy, constraints, mereology) is written with those `e<n>` tokens, never labels; a disjointness reason names only the offender and the two classes, not the chain between them; `Axiom::WeakSupplementation` reports any proper part whose whole has no other part that stays clear of it, so a single part-of edge already violates it. This turns a reason into names:
+
+```rust
+use ontologicant_graph::{EntityId, Graph, GraphStore};
+
+fn with_names(g: &Graph, text: &str) -> String {
+    // split on anything that is not part of a word, so `e2,` and `(e2)` still map
+    let mut out = String::new();
+    let mut word = String::new();
+    for c in text.chars().chain(std::iter::once(' ')) {
+        if c.is_alphanumeric() {
+            word.push(c);
+            continue;
+        }
+        match word.parse::<EntityId>().ok().and_then(|id| g.label(id).ok()) {
+            Some(name) => out.push_str(name),
+            None => out.push_str(&word),
+        }
+        word.clear();
+        out.push(c);
+    }
+    out.pop(); // the sentinel space
+    out
+}
+
+let mut g = Graph::new();
+let (tabby, cat) = (g.add_entity("tabby"), g.add_entity("cat"));
+assert_eq!(with_names(&g, &format!("{tabby} is below {cat}, ok")), "tabby is below cat, ok");
+```
+
+`identity` works on ids only: merging in an `IdentityIndex` never changes a graph. The `readme-check` doctest compiles every block here.
 
 The spec is `docs/SPEC-STEP1.md`. The core, graph, identity, constraints and alignment crates have an optional `json` feature (`to_json` / `from_json`) that round-trips and validates like the text forms; kinds and pack have none. The graph, kinds, identity, constraints, pack and alignment crates have a crate-level example that runs as a doc test; the code sketches in the spec are design pseudo-code, not compiled.
 
