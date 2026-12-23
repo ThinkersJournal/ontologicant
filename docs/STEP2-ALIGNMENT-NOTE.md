@@ -57,3 +57,26 @@ are named there as adapter candidates for importing existing ontologies; they ar
 
 Wait for answers to question 1 and for the X4/X5 text before writing code. The smallest useful first step, if a consumer asks, is
 `Equivalent`-only alignment over `(GraphName, EntityId)` pairs reusing `Matcher`, `MergeProposal`-style proposals and the text/json forms.
+
+## 4. Row 5: Narrower, Broader and Disjoint (designed 2026-12-22, before the code)
+
+Why now: ROADMAP row 5 used to wait for a consumer to ask; demand orders the work, not whether it is done (portfolio rule 6.31).
+
+**Meaning, for a `Correspondence { left, right, relation }` accepted into an `Alignment`:**
+- `Equivalent`: left and right are the same thing. Symmetric and transitive (unchanged).
+- `Narrower`: left is strictly narrower than right: everything that is left is also right, and not the reverse (left is a kind of right).
+- `Broader`: left is strictly broader than right. `Broader(a, b)` and `Narrower(b, a)` say the same thing; the alignment stores what was accepted and reads both ways, so **`Narrower(a, b)` implies `Broader(b, a)`**, and the query `narrower(a, b)` / `broader(b, a)` agree.
+- `Disjoint`: nothing is both left and right. Symmetric: `Disjoint(a, b)` is `Disjoint(b, a)`.
+
+**Queries, over live (accepted, not retracted) entries only:** `Alignment::narrower(&a, &b)`, `broader(&a, &b)`, `disjoint(&a, &b)`; `equivalents` and `equivalent` read **only** `Equivalent` entries, so a `Narrower` never makes two things equivalent.
+- `narrower` is strict and transitive, and it moves through equivalence: if a is narrower than b and b is equivalent to c, then a is narrower than c. No thing is narrower than itself or than something equivalent to it.
+- `disjoint(a, b)` holds when some live `Disjoint(x, y)` (either way round) has a at or below x and b at or below y, where "at or below" is the same thing, equivalent, or narrower. Disjointness is inherited downwards, never upwards: the broader class of a disjoint class is not disjoint from the other.
+- One live entry per pair (either direction), whatever its relation: accepting a second relation for a pair is `AlreadyAccepted`, as now. Retract the first to change it.
+- A `Narrower` or `Broader` that would make a thing narrower than itself (the pair already goes the other way, directly or through equivalence) is refused with `AlignError::NarrowerCycle`.
+- Not checked here: a `Disjoint` that contradicts an `Equivalent` or `Narrower` elsewhere in the same alignment (for example `Disjoint(a, b)` and `Narrower(a, b)` via a third graph). Checking an alignment against the constraints of both graphs is the later step this note already names.
+
+**Proposals stay `Equivalent` only.** Names say "same" or "not the same"; nothing in a name says narrower, broader or disjoint, so `propose` and `propose_structural` are unchanged, and the other three relations come from a person or a tool that builds a `Correspondence` and calls `accept` (the score is the caller's confidence).
+
+**Forms.** The text line gains a relation field after the right entity (`equivalent`, `narrower`, `broader`, `disjoint`); a line without it (the form 0.0.13 wrote) reads as `Equivalent`. The JSON entry gains `"relation"`, absent meaning `equivalent`; `version` stays 1.
+
+**Compatibility.** `Relation` is already `#[non_exhaustive]`, so its new variants do not break callers. Two things **are** breaking for downstream code on 0.0.x (the gate treats that as the 0.n minor): `Entry` (all fields public) gains `relation`, and `AlignError` (not `non_exhaustive`) gains `NarrowerCycle`.
