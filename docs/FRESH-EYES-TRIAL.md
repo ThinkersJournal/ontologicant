@@ -124,3 +124,13 @@ Four fresh Sonnet 5.5 readers, README only (each from a `git archive` of the bra
 **Result.** Two attempts; the one compile error was the reader's own closure (E0521), not the README. All answers matched the README, retract changed exactly the four expected lines, text and json reloads answered identically and re-saved text was identical. No sentence was wrong. It put the "wolf narrower than mammal" relation (both in one graph) through a fourth graph, as the README implies.
 
 **Gaps named, and the README now says:** a thing against itself is `SameGraph`, and `narrower(a, a)` is false; two things of one graph are related only through entities of other graphs; a `Narrower` and the `Broader` of the same pair count as one pair; the import path for `Relation`, `Correspondence`, `Ref`, `GraphName`, `CorrespondenceId`; the text form's origin, source and reason fields, no header, and that a retracted line keeps its relation word; the json shape. Not tested by the reader: `disjoint(a, a)` (the README does not claim it). A trial 13 follows on the final README; the gaps are now cosmetic.
+
+## Trial 13: the relations paragraph, fifth reader (2026-12-23, on 107d808)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only; nothing else opened, `crates/` not listed.
+
+**Tasks.** A four-entity tool catalogue over three graphs with every ordered pair printed; a disjoint that is and is not inherited, explained from the README; a same-graph statement and how to relate the two anyway; a retract, the text form, every field named from the README alone; one unchecked contradiction proved in code.
+
+**Result.** One build, 0 compile errors; every answer matched the README; no sentence was wrong.
+
+**Gaps named, and the README now says:** the relations paragraph was one 400-word run-on (now a list in four groups: what you can ask, what `accept` refuses, undo, save and load); an unrelated pair is `false`; origin is the kind of source and source is its name; a same-graph pair needs a stand-in entity in a second graph, with `Equivalent`; a retract changes an answer only if nothing else supports it; `disjoint` follows equivalents; `ant-trace` is now one of the listed crates (the status line counts it). Not changed: advice that is about the packaging section, and whether `accept` checks that an entity exists in a graph (it does not; the README example already uses bare ids). Trial 14 is the check that the rewritten list leaves none.
