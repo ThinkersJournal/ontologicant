@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.13 - 2026-12-23 (allocated by pm-assist; tests and docs only, not breaking)
+
+- Tests, README and docs only: enum-variant tests; per-crate mutation runs (8 of 8, no new survivors).
+
 ## 0.0.12 - 2026-12-21 (allocated by pm-assist)
 
 - Docs, CI and tests only: README with compiled examples (checked by an excluded `readme-check` crate and one extra step in the existing build job), SPEC and trial records; no library code.
