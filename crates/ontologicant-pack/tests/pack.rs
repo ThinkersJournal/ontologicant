@@ -177,7 +177,10 @@ fn open_constraints_and_open_identity_read_the_named_file_from_disk() {
     assert_eq!(l.value, set);
     assert_eq!(l.source.source, "pack:dc@0.2.0");
     // a file the manifest does not list is refused, not read as something else
-    assert!(matches!(open_constraints(&dir, "other.txt"), Err(LoadError::NotListed(_))));
+    assert!(matches!(
+        open_constraints(&dir, "other.txt"),
+        Err(LoadError::NotListed(_))
+    ));
     std::fs::remove_dir_all(&dir).unwrap();
 
     let mut ix = IdentityIndex::new();
@@ -188,6 +191,9 @@ fn open_constraints_and_open_identity_read_the_named_file_from_disk() {
     let l = open_identity(&dir, "i.txt").unwrap();
     assert_eq!(l.value.lookup("Felis catus"), vec![cat]);
     assert_eq!(l.source.source, "pack:di@0.2.0");
-    assert!(matches!(open_identity(&dir, "other.txt"), Err(LoadError::NotListed(_))));
+    assert!(matches!(
+        open_identity(&dir, "other.txt"),
+        Err(LoadError::NotListed(_))
+    ));
     std::fs::remove_dir_all(&dir).unwrap();
 }
