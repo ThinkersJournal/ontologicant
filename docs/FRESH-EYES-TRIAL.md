@@ -114,3 +114,13 @@ Four fresh Sonnet 5.5 readers, README only (each from a `git archive` of the bra
 **Result.** Two attempts: the first had 2 compile errors (`CorrespondenceId` not imported; `to_json` returns `String`, not a `Result`). Every behavioural claim held, no sentence was wrong, and both round trips gave identical answers. The conflicting `Disjoint` was accepted silently, as the README says.
 
 **Gaps named, and the README now says:** `CorrespondenceId(pub u64)` and its export; the `to_json` / `from_json` signatures and the Cargo `features = ["json"]` line; the text form's 12 tab-separated fields in order (relation word is field 7); that the unchecked conflict leaves `narrower` and `disjoint` both true; that a same-graph `Disjoint` cannot be stated. A trial 12 on the final README follows.
+
+## Trial 12: the relations paragraph, fourth reader (2026-12-23, on 32fd333)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only; nothing else opened, `crates/` not listed.
+
+**Tasks.** A five-entity family over three graphs with every ordered pair printed; inheritance checks; retract and a repeat retract; text form with each field named from the README alone; json round trip; two refusals.
+
+**Result.** Two attempts; the one compile error was the reader's own closure (E0521), not the README. All answers matched the README, retract changed exactly the four expected lines, text and json reloads answered identically and re-saved text was identical. No sentence was wrong. It put the "wolf narrower than mammal" relation (both in one graph) through a fourth graph, as the README implies.
+
+**Gaps named, and the README now says:** a thing against itself is `SameGraph`, and `narrower(a, a)` is false; two things of one graph are related only through entities of other graphs; a `Narrower` and the `Broader` of the same pair count as one pair; the import path for `Relation`, `Correspondence`, `Ref`, `GraphName`, `CorrespondenceId`; the text form's origin, source and reason fields, no header, and that a retracted line keeps its relation word; the json shape. Not tested by the reader: `disjoint(a, a)` (the README does not claim it). A trial 13 follows on the final README; the gaps are now cosmetic.
