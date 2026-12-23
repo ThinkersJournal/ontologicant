@@ -104,3 +104,13 @@ Four fresh Sonnet 5.5 readers, README only (each from a `git archive` of the bra
 **Result.** All six tasks ran first time, 0 compile errors, and every answer matched the README, including 8 answers identical on the reloaded copy before and after the retract.
 
 **Gaps named, and the README now says:** the sentence "only a direct cycle is refused" was wrong (an indirect narrower cycle was refused too; now "of any length"); the `Equivalent` variant name; the `retract` return type and its two errors (`AlreadyRetracted`, `Unknown`); the `to_text` / `from_text` signatures and the relation word in each line. Not changed: whether an `Equivalent` that conflicts with a stated `Disjoint` is refused (the README already says contradictions with those are not checked).
+
+## Trial 11: the relations paragraph, third reader (2026-12-23, on d46a61a)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only; it opened nothing else and did not list `crates/`. Build-slot waits 39 and 28 min.
+
+**Tasks.** A disjoint inherited by a narrower thing; a Broader read back as Narrower; four refusals (second relation, three-graph cycle, double retract, unknown id); an Equivalent followed by a conflicting Disjoint; text and json round trips compared on 8 ordered pairs; which text field is the relation word.
+
+**Result.** Two attempts: the first had 2 compile errors (`CorrespondenceId` not imported; `to_json` returns `String`, not a `Result`). Every behavioural claim held, no sentence was wrong, and both round trips gave identical answers. The conflicting `Disjoint` was accepted silently, as the README says.
+
+**Gaps named, and the README now says:** `CorrespondenceId(pub u64)` and its export; the `to_json` / `from_json` signatures and the Cargo `features = ["json"]` line; the text form's 12 tab-separated fields in order (relation word is field 7); that the unchecked conflict leaves `narrower` and `disjoint` both true; that a same-graph `Disjoint` cannot be stated. A trial 12 on the final README follows.
