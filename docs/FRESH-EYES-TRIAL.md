@@ -94,3 +94,13 @@ Four fresh Sonnet 5.5 readers, README only (each from a `git archive` of the bra
 **Result.** (a), (c) and (f) ran first time; (b) on the second attempt (same-graph correspondence panicked with `SameGraph`); (e) on the second (it passed a `&Correspondence` to `retract`). (d) only partly: `NarrowerCycle` and `AlreadyAccepted` were provoked, but no transitive contradiction was tried (it was not checked, and the README now says so). Guesses that compiled: `Relation::Equivalent`, `to_text`, `from_text`.
 
 **Gaps named, and the README now says:** both sides must be in different graphs (`SameGraph`); `accept` returns a `CorrespondenceId` and `retract(id)` takes it; `to_text` / `from_text` save and load every relation; `AlignError` implements `Display`; only a direct cycle or a second relation for one pair is refused, and a `Disjoint` that contradicts an equivalence stated elsewhere is not checked. Not changed: the score range, which the README already gives.
+
+## Trial 10: the relations paragraph again, new tasks (2026-12-23, on f40eeb6)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only; it listed the `crates/` directory to confirm folder names and opened no file in it. Build-slot wait 61 min.
+
+**Tasks.** A three-graph zoo with a narrower chain; disjointness inherited down and not up; narrower through an equivalence; three refusals printed with `Display`; a retract; save, reload and compare every answer.
+
+**Result.** All six tasks ran first time, 0 compile errors, and every answer matched the README, including 8 answers identical on the reloaded copy before and after the retract.
+
+**Gaps named, and the README now says:** the sentence "only a direct cycle is refused" was wrong (an indirect narrower cycle was refused too; now "of any length"); the `Equivalent` variant name; the `retract` return type and its two errors (`AlreadyRetracted`, `Unknown`); the `to_text` / `from_text` signatures and the relation word in each line. Not changed: whether an `Equivalent` that conflicts with a stated `Disjoint` is refused (the README already says contradictions with those are not checked).
