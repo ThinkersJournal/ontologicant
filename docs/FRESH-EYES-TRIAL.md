@@ -84,3 +84,13 @@ Four fresh Sonnet 5.5 readers, README only (each from a `git archive` of the bra
 - **Trial 7**: first attempt, no compile error, and it **found a bug in the README helper**: ids followed by punctuation ("kind e2, which") stayed unmapped. Helper rewritten and its doctest asserts a comma case. Also stated: `parts` is direct and indirect, `equivalents` excludes its own `Ref`, the mereology `Violation` fields.
 - **Trial 8**: all seven tasks on the first attempt, no compile error. Gaps: that every reason uses `e<n>` ids, that a disjoint reason names only the offender and the two classes, that one part-of edge already violates WeakSupplementation. Added. Not stated, unverified: whether `add_entity` of one name twice yields one id, and any lookup by name.
 `readme-check` (`cargo test --manifest-path readme-check/Cargo.toml --doc`): 5 tests passed, exit 0, at the head before the last prose edit (trial 8 additions are prose only).
+
+## Trial 9: the relations paragraph of the README (2026-12-23)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only (git archive of ca6a9db). Only the README was opened; path dependencies on the core, graph, identity and alignment crates stood in for crates.io. Build-slot waits were 17, 30 and 78 minutes; the builds took seconds.
+
+**Tasks.** (a) Accept a narrower chain across three graphs and read `narrower` / `broader`. (b) Disjointness and its inheritance. (c) Narrower through an equivalence. (d) Provoke a contradiction. (e) Retract one. (f) Save and reload.
+
+**Result.** (a), (c) and (f) ran first time; (b) on the second attempt (same-graph correspondence panicked with `SameGraph`); (e) on the second (it passed a `&Correspondence` to `retract`). (d) only partly: `NarrowerCycle` and `AlreadyAccepted` were provoked, but no transitive contradiction was tried (it was not checked, and the README now says so). Guesses that compiled: `Relation::Equivalent`, `to_text`, `from_text`.
+
+**Gaps named, and the README now says:** both sides must be in different graphs (`SameGraph`); `accept` returns a `CorrespondenceId` and `retract(id)` takes it; `to_text` / `from_text` save and load every relation; `AlignError` implements `Display`; only a direct cycle or a second relation for one pair is refused, and a `Disjoint` that contradicts an equivalence stated elsewhere is not checked. Not changed: the score range, which the README already gives.
