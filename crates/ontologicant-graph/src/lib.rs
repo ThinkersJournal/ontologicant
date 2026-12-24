@@ -122,6 +122,22 @@ pub trait GraphStore {
 }
 
 /// The in-memory reference store.
+///
+/// `add_entity` and `add_relation` belong to the [`GraphStore`] trait, so the trait must be in scope. With it they work:
+///
+/// ```
+/// use ontologicant_graph::{Graph, GraphStore};
+/// let mut g = Graph::new();
+/// g.add_entity("x");
+/// ```
+///
+/// and without it they are not found:
+///
+/// ```compile_fail
+/// use ontologicant_graph::Graph;
+/// let mut g = Graph::new();
+/// g.add_entity("x");
+/// ```
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Graph {
     next_entity: u64,

@@ -94,3 +94,23 @@ Ten hand breaks (an edit of one source line in a scratch copy, own `CARGO_TARGET
 | graph stores every relation as asserted | `relations_yield_id_from_rtype_to_and_the_source_they_were_asserted_with` |
 
 Two runs of this table were not valid and are not counted: one had two anchors that matched twice and so applied nothing, and one had a control that failed because cargo reused a stale build (a copy with old file times). Both are the reason the final run touches every source after copying and prints each control. Not covered by a test (named, not hidden): a `compile_fail` for passing a std `Range` or tuple to `Reason::at`; `e<n>` reason text for the cardinality, functional, inverse-functional, irreflexive, domain/range, extensionality and no-chain reasons; the README's `GraphStore`-must-be-imported sentence.
+
+## Doctests and the last claim tests: hand breaks (2026-12-24)
+
+Which tree: 0fc18ce (the head before this commit) plus the source and test changes committed in the commit that holds this record; the copies were taken from that working tree, and the only change after the runs is this record and the trial 16 guess count. Hand breaks of one source line in a scratch copy with its own `CARGO_TARGET_DIR`, every source file touched after copying so cargo rebuilds. Controls passed first.
+
+Doctests (`cargo test --doc`), control 18 ok:
+
+| Break | Failed doctest |
+|---|---|
+| graph `to_text` header `ontologicant-graph 1` to `9` | `Graph::to_text` (and the crate example) |
+| `Taxonomy::is_a`: no chain answers true | `Taxonomy::is_a` |
+| `IdentityIndex::undo` does not record the undo | `IdentityIndex::undo` (and the crate example) |
+| `Alignment::retract` does not retract | `Alignment::retract` |
+| `ConstraintSet::to_text` appends a tab | `ConstraintSet::to_text` |
+| `ByteRange` given `From<Range<usize>>` and `From<(i32, i32)>` | both `compile_fail` blocks on `Reason::at` (the compiling control above them passes unbroken) |
+| `Graph` given an inherent `add_entity` | the `compile_fail` block on `Graph` (GraphStore must be imported) |
+
+`every_kind_of_violation_writes_its_reason_with_ids_never_labels` (constraints; all six constraint kinds, offender id present, no entity label): control 2 of 2 tests ok; writing the id with `{e:?}` in the irreflexive, cardinality, functional/inverse-functional or domain/range reason each failed this test and no other.
+
+Still without a test of their own: the `e<n>` reason text of `kinds.taxonomy.no-chain` and of Extensionality (kinds); the README's "free text, no structured field" sentence (a negative claim about the API).

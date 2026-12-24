@@ -34,3 +34,61 @@ fn a_disjointness_reason_names_the_offender_and_the_two_classes_by_id() {
         assert!(!note.contains(label));
     }
 }
+
+#[test]
+fn every_kind_of_violation_writes_its_reason_with_ids_never_labels() {
+    let mut g = Graph::new();
+    let a = g.add_entity("alphaLabel");
+    let b = g.add_entity("betaLabel");
+    let j = g.add_entity("julietLabel");
+    let k = g.add_entity("kappaLabel");
+    let r = RelationType::new("rel");
+    let src = || AssertionSource::asserted("t");
+    g.add_relation(a, r.clone(), b, src()).unwrap();
+    g.add_relation(a, r.clone(), j, src()).unwrap();
+    g.add_relation(j, r.clone(), b, src()).unwrap();
+    g.add_relation(a, r.clone(), a, src()).unwrap();
+    let mut set = ConstraintSet::new();
+    set.add(Constraint::Cardinality {
+        rtype: r.clone(),
+        min: 2,
+        max: Some(2),
+        of: None,
+    });
+    set.add(Constraint::Domain {
+        rtype: r.clone(),
+        kind: k,
+    });
+    set.add(Constraint::Range {
+        rtype: r.clone(),
+        kind: k,
+    });
+    set.add(Constraint::Functional(r.clone()));
+    set.add(Constraint::InverseFunctional(r.clone()));
+    set.add(Constraint::Irreflexive(r.clone()));
+    let report = set.check(&g, &RelationType::new("is-a")).unwrap();
+    let mut rules = std::collections::BTreeSet::new();
+    for v in &report.violations {
+        assert!(!v.reasons.is_empty());
+        for reason in &v.reasons {
+            rules.insert(reason.rule);
+            let offender = v.entities[0].to_string();
+            assert!(
+                reason.note.contains(&offender),
+                "{} does not name {offender}",
+                reason.note
+            );
+            for label in ["alphaLabel", "betaLabel", "julietLabel", "kappaLabel"] {
+                assert!(
+                    !reason.note.contains(label),
+                    "{} contains a label",
+                    reason.note
+                );
+            }
+        }
+    }
+    assert!(
+        rules.len() >= 6,
+        "each of the six kinds of constraint must have produced a violation, saw {rules:?}"
+    );
+}
