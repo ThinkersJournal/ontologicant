@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0 - 2026-12-24 (allocated by pm-assist; BREAKING)
+
+- **Breaking:** `Entry` gains a public `relation`; `AlignError` gains `NarrowerCycle`; `Relation` is `non_exhaustive`.
+
 ## 0.0.13 - 2026-12-23 (allocated by pm-assist; tests and docs only, not breaking)
 
 - Tests, README and docs only: enum-variant tests; per-crate mutation runs (8 of 8, no new survivors).

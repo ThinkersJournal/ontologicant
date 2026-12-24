@@ -84,3 +84,63 @@ Four fresh Sonnet 5.5 readers, README only (each from a `git archive` of the bra
 - **Trial 7**: first attempt, no compile error, and it **found a bug in the README helper**: ids followed by punctuation ("kind e2, which") stayed unmapped. Helper rewritten and its doctest asserts a comma case. Also stated: `parts` is direct and indirect, `equivalents` excludes its own `Ref`, the mereology `Violation` fields.
 - **Trial 8**: all seven tasks on the first attempt, no compile error. Gaps: that every reason uses `e<n>` ids, that a disjoint reason names only the offender and the two classes, that one part-of edge already violates WeakSupplementation. Added. Not stated, unverified: whether `add_entity` of one name twice yields one id, and any lookup by name.
 `readme-check` (`cargo test --manifest-path readme-check/Cargo.toml --doc`): 5 tests passed, exit 0, at the head before the last prose edit (trial 8 additions are prose only).
+
+## Trial 9: the relations paragraph of the README (2026-12-23)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only (git archive of ca6a9db). Only the README was opened; path dependencies on the core, graph, identity and alignment crates stood in for crates.io. Build-slot waits were 17, 30 and 78 minutes; the builds took seconds.
+
+**Tasks.** (a) Accept a narrower chain across three graphs and read `narrower` / `broader`. (b) Disjointness and its inheritance. (c) Narrower through an equivalence. (d) Provoke a contradiction. (e) Retract one. (f) Save and reload.
+
+**Result.** (a), (c) and (f) ran first time; (b) on the second attempt (same-graph correspondence panicked with `SameGraph`); (e) on the second (it passed a `&Correspondence` to `retract`). (d) only partly: `NarrowerCycle` and `AlreadyAccepted` were provoked, but no transitive contradiction was tried (it was not checked, and the README now says so). Guesses that compiled: `Relation::Equivalent`, `to_text`, `from_text`.
+
+**Gaps named, and the README now says:** both sides must be in different graphs (`SameGraph`); `accept` returns a `CorrespondenceId` and `retract(id)` takes it; `to_text` / `from_text` save and load every relation; `AlignError` implements `Display`; only a direct cycle or a second relation for one pair is refused, and a `Disjoint` that contradicts an equivalence stated elsewhere is not checked. Not changed: the score range, which the README already gives.
+
+## Trial 10: the relations paragraph again, new tasks (2026-12-23, on f40eeb6)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only; it listed the `crates/` directory to confirm folder names and opened no file in it. Build-slot wait 61 min.
+
+**Tasks.** A three-graph zoo with a narrower chain; disjointness inherited down and not up; narrower through an equivalence; three refusals printed with `Display`; a retract; save, reload and compare every answer.
+
+**Result.** All six tasks ran first time, 0 compile errors, and every answer matched the README, including 8 answers identical on the reloaded copy before and after the retract.
+
+**Gaps named, and the README now says:** the sentence "only a direct cycle is refused" was wrong (an indirect narrower cycle was refused too; now "of any length"); the `Equivalent` variant name; the `retract` return type and its two errors (`AlreadyRetracted`, `Unknown`); the `to_text` / `from_text` signatures and the relation word in each line. Not changed: whether an `Equivalent` that conflicts with a stated `Disjoint` is refused (the README already says contradictions with those are not checked).
+
+## Trial 11: the relations paragraph, third reader (2026-12-23, on d46a61a)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only; it opened nothing else and did not list `crates/`. Build-slot waits 39 and 28 min.
+
+**Tasks.** A disjoint inherited by a narrower thing; a Broader read back as Narrower; four refusals (second relation, three-graph cycle, double retract, unknown id); an Equivalent followed by a conflicting Disjoint; text and json round trips compared on 8 ordered pairs; which text field is the relation word.
+
+**Result.** Two attempts: the first had 2 compile errors (`CorrespondenceId` not imported; `to_json` returns `String`, not a `Result`). Every behavioural claim held, no sentence was wrong, and both round trips gave identical answers. The conflicting `Disjoint` was accepted silently, as the README says.
+
+**Gaps named, and the README now says:** `CorrespondenceId(pub u64)` and its export; the `to_json` / `from_json` signatures and the Cargo `features = ["json"]` line; the text form's 12 tab-separated fields in order (relation word is field 7); that the unchecked conflict leaves `narrower` and `disjoint` both true; that a same-graph `Disjoint` cannot be stated. A trial 12 on the final README follows.
+
+## Trial 12: the relations paragraph, fourth reader (2026-12-23, on 32fd333)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only; nothing else opened, `crates/` not listed.
+
+**Tasks.** A five-entity family over three graphs with every ordered pair printed; inheritance checks; retract and a repeat retract; text form with each field named from the README alone; json round trip; two refusals.
+
+**Result.** Two attempts; the one compile error was the reader's own closure (E0521), not the README. All answers matched the README, retract changed exactly the four expected lines, text and json reloads answered identically and re-saved text was identical. No sentence was wrong. It put the "wolf narrower than mammal" relation (both in one graph) through a fourth graph, as the README implies.
+
+**Gaps named, and the README now says:** a thing against itself is `SameGraph`, and `narrower(a, a)` is false; two things of one graph are related only through entities of other graphs; a `Narrower` and the `Broader` of the same pair count as one pair; the import path for `Relation`, `Correspondence`, `Ref`, `GraphName`, `CorrespondenceId`; the text form's origin, source and reason fields, no header, and that a retracted line keeps its relation word; the json shape. Not tested by the reader: `disjoint(a, a)` (the README does not claim it). A trial 13 follows on the final README; the gaps are now cosmetic.
+
+## Trial 13: the relations paragraph, fifth reader (2026-12-23, on 107d808)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only; nothing else opened, `crates/` not listed.
+
+**Tasks.** A four-entity tool catalogue over three graphs with every ordered pair printed; a disjoint that is and is not inherited, explained from the README; a same-graph statement and how to relate the two anyway; a retract, the text form, every field named from the README alone; one unchecked contradiction proved in code.
+
+**Result.** One build, 0 compile errors; every answer matched the README; no sentence was wrong.
+
+**Gaps named, and the README now says:** the relations paragraph was one 400-word run-on (now a list in four groups: what you can ask, what `accept` refuses, undo, save and load); an unrelated pair is `false`; origin is the kind of source and source is its name; a same-graph pair needs a stand-in entity in a second graph, with `Equivalent`; a retract changes an answer only if nothing else supports it; `disjoint` follows equivalents; `ant-trace` is now one of the listed crates (the status line counts it). Not changed: advice that is about the packaging section, and whether `accept` checks that an entity exists in a graph (it does not; the README example already uses bare ids). Trial 14 is the check that the rewritten list leaves none.
+
+## Trial 14: the rewritten relations list, sixth reader (2026-12-23, on 51f7cd2)
+
+**Who.** A fresh Sonnet 5.5 subagent, README only; nothing else opened, `crates/` not listed. Its first report said the program never ran because the build slot did not come; the build ran later (a wait of 6818 s) and it reported again.
+
+**Tasks.** A five-entity music shop over three graphs with an equivalence; a disjoint that reaches a narrower thing and not a broader one; retract of a statement another chain still supports, then the chain; text round trip over 25 ordered pairs; four refusals.
+
+**Result.** One program, first build, 0 compile errors and 0 warnings. All 7 predicted narrower pairs, the disjoint answers, the keep-true-then-flip retract sequence, 0 mismatches over 25 pairs and identical re-saved text. No sentence was wrong; the 12-field list matched exactly.
+
+**Gaps named, and the README now says:** a reversed `Narrower` of a pair is `AlreadyAccepted`; a retracted pair can be accepted again with a new id; ids print as `c0`; the entity number in the text form is the `EntityId` and counts per graph. Not exercised by this reader: the json feature and disjoint through equivalents (both exercised by trials 11 and 12, and by the tests). The remaining gaps are one-line facts, none of which stopped a task.

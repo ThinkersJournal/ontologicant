@@ -1,6 +1,6 @@
 [package]
 name = "ontologicant-alignment"
-description = "OntologicAnt alignment (Equivalent only): proposals that entities in two named graphs are the same thing, accepted as a logged, undoable overlay that never changes either graph"
+description = "OntologicAnt alignment: correspondences (equivalent, narrower, broader, disjoint) between entities in two named graphs, proposed by name or stated by a person, accepted as a logged, undoable overlay that never changes either graph"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,9 +12,9 @@ categories.workspace = true
 readme = "../../README.md"
 
 [dependencies]
-ontologicant-core = { version = "=0.0.13", path = "../ontologicant-core" }
-ontologicant-graph = { version = "=0.0.13", path = "../ontologicant-graph" }
-ontologicant-identity = { version = "=0.0.13", path = "../ontologicant-identity" }
+ontologicant-core = { version = "=0.1.0", path = "../ontologicant-core" }
+ontologicant-graph = { version = "=0.1.0", path = "../ontologicant-graph" }
+ontologicant-identity = { version = "=0.1.0", path = "../ontologicant-identity" }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
 
