@@ -40,3 +40,42 @@ fn map_and_and_then_keep_reasons_in_the_order_they_were_added() {
     let rules: Vec<&str> = v.reasons.iter().map(|r| r.rule).collect();
     assert_eq!(rules, ["t.1", "t.2"]);
 }
+
+#[test]
+fn a_new_verdict_starts_with_no_reasons() {
+    assert!(Verdict::new(1).reasons.is_empty());
+}
+
+#[test]
+fn a_downstream_type_can_convert_into_a_byte_range_for_reason_at() {
+    struct Local(usize, usize);
+    impl From<Local> for ByteRange {
+        fn from(l: Local) -> ByteRange {
+            ByteRange::new(l.0, l.1).unwrap()
+        }
+    }
+    let r = Reason::at("r", Local(2, 5), "n");
+    assert_eq!(r.span, Some(ByteRange::new(2, 5).unwrap()));
+}
+
+#[test]
+fn the_listed_traits_are_implemented() {
+    fn range<T: std::fmt::Debug + Copy + Eq + std::hash::Hash + Ord>() {}
+    fn error<T: std::fmt::Debug + std::fmt::Display + std::error::Error>() {}
+    fn reason<T: std::fmt::Debug + Clone + PartialEq + Eq>() {}
+    range::<ByteRange>();
+    error::<ant_trace::InvalidRange>();
+    reason::<Reason>();
+    let mut set = std::collections::HashSet::new();
+    set.insert(ByteRange::new(1, 2).unwrap());
+    assert!(set.contains(&ByteRange::new(1, 2).unwrap()));
+    assert!(ByteRange::new(1, 2).unwrap() < ByteRange::new(1, 3).unwrap());
+    assert!(format!("{:?}", Reason::new("the.rule", "n")).contains("the.rule"));
+}
+
+#[test]
+fn try_from_a_reversed_pair_gives_the_same_error_as_new() {
+    let via_new = ByteRange::new(5, 2).unwrap_err();
+    let via_pair = ByteRange::try_from((5usize, 2usize)).unwrap_err();
+    assert_eq!(via_new.to_string(), via_pair.to_string());
+}

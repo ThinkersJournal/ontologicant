@@ -144,3 +144,17 @@ Four fresh Sonnet 5.5 readers, README only (each from a `git archive` of the bra
 **Result.** One program, first build, 0 compile errors and 0 warnings. All 7 predicted narrower pairs, the disjoint answers, the keep-true-then-flip retract sequence, 0 mismatches over 25 pairs and identical re-saved text. No sentence was wrong; the 12-field list matched exactly.
 
 **Gaps named, and the README now says:** a reversed `Narrower` of a pair is `AlreadyAccepted`; a retracted pair can be accepted again with a new id; ids print as `c0`; the entity number in the text form is the `EntityId` and counts per graph. Not exercised by this reader: the json feature and disjoint through equivalents (both exercised by trials 11 and 12, and by the tests). The remaining gaps are one-line facts, none of which stopped a task.
+
+## Trial 15: `ant-trace` README, reader 1 (2026-12-24, on 9d8239c)
+
+A fresh Sonnet reader given only the `ant-trace` README, with a path dependency on a checkout of the crate. All five tasks (build a `Reason` with a range, a `Verdict` with two ordered reasons, an empty range, `map` and `and_then` keeping order, publication status) worked on the first compile, with 0 compile errors. It named the sentence "No ontologicant crate depends on `ant-trace` at 0.0.10" as stale and some small gaps (publication status, the `Reason` fields and derives, whether an empty range is valid, a design-note pointer that went nowhere). The README was edited for each (commit 9d8239c).
+
+## Reader of the edited `ant-trace` README, first attempt (2026-12-24): did not build, not a trial
+
+The reader read the README and wrote its program, but the build never ran in its time (about 3 hours waiting for a build slot), and when the slot came the build failed because my archive of the crate had no workspace root. So no task was run: this is not a trial and counts for nothing. Its reading of the text named wording gaps (no `[dependencies]` line, no crate directory, no version or minimum Rust version, a re-export sentence that read as a claim, whether `map` consumes the verdict, how `InvalidRange` is made); the README was edited for each at 1908e51. Those edits are untrialled until the next reader builds (reader 1b, with the workspace root in the archive).
+
+## Trial 16: `ant-trace` README, reader 1b (2026-12-24, on 1908e51)
+
+A fresh Sonnet reader, README only, path dependency on an archive of the crate with its workspace root. It waited 6892 s for a build slot, then every task compiled and ran on the first try with 0 compile errors: a `Reason` with a range, a `Verdict` with two reasons printed in the order added, `ByteRange::new(3, 3)` valid and `new(5, 2)` an error (Display `invalid byte range 5..2: start is after end`; `TryFrom<(usize, usize)>` the same), `map` and `and_then` keeping reason order, and the publication status and path dependency read correctly from the README. This is the first reader to build the README as edited after reader 1 (the edits at 1908e51 are trialled by it).
+
+**Gaps named:** the `InvalidRange` Display text is not in the README (now added: the message for `new(5, 2)`); no `and_then` or error-handling example (prose only); the path placeholder is not a real path; whether `Verdict`/`Reason` implement `Display` is not stated. It could not check the Rust 1.88 claim, `semanticant` 0.2.0 or the cited commit from the README alone. Nothing in the README was wrong.

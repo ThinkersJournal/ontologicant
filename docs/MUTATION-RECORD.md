@@ -42,8 +42,8 @@ Per-crate mutant counts at this head, from `--list`: ant-trace 16, core 5, graph
 - Three enum-variant tests (core `Origin`, identity `OpKind` log, kinds declared-only `Property`) pass on the real code and each fails under a one-line edit (`derived` sets Asserted; `split` logs Merge; `declare` stores Reflexive for Irreflexive).
 - Per-crate runs at main e6ac15f (detached worktree, `cargo mutants -p <crate> --all-features --no-shuffle -j 2 --timeout-multiplier 3`; each tested count equals its `--list` count, 0 timeouts):
   - `ontologicant-graph`: 70 listed, 70 tested: 59 caught, 0 missed, 11 unviable.
-  - `ontologicant-kinds`: 91 listed, 91 tested: 58 caught, 2 missed, 31 unviable. The 2 missed are two of the three named equivalents above (`mereology.rs` 24:9 `Axioms::none`, `vocab.rs` 79:23 `<` to `<=`).
-  - `ontologicant-identity`: 97 listed, 97 tested: 81 caught, 1 missed, 15 unviable. The missed one is the named equivalent 417:34.
+  - `ontologicant-kinds`: 91 listed, 91 tested: 58 caught, 2 missed, 31 unviable. The 2 missed are two of the three named equivalents above (equivalent by reasoning, not proven) (`mereology.rs` 24:9 `Axioms::none`, `vocab.rs` 79:23 `<` to `<=`).
+  - `ontologicant-identity`: 97 listed, 97 tested: 81 caught, 1 missed, 15 unviable. The missed one is the named equivalent 417:34 (equivalent by reasoning, not proven).
   - `ontologicant-constraints`: 58 listed, 58 tested: 56 caught, 0 missed, 2 unviable.
   - `ontologicant-alignment`: 92 listed, 92 tested: 82 caught, 0 missed, 10 unviable.
   No new survivor: the three misses are the same three reasoned-equivalent mutants as before, not proved equivalent. Unviable mutants did not compile, so no test ran against them.
@@ -61,3 +61,17 @@ An audit of the README (outside the relations section) found 12 behaviour senten
 - alignment `lib.rs`: structural proposals say `Narrower`: `structural_proposals_are_equivalent`.
 - ant-trace `reason.rs`: `and_then` puts the new reasons first: `map_and_and_then_keep_reasons_in_the_order_they_were_added`; `range.rs`: `start >= end` is refused: `an_empty_range_is_valid_and_is_not_bound_to_any_text`.
 Not broken by an edit: `proposing_and_accepting_changes_neither_graph` and `merging_in_an_identity_index_never_changes_a_graph`, because `propose`, `accept` and `merge` take no mutable graph, so the type system already forbids the change; the tests record the sentence, they are not evidence against a mutant. Also not tested: that the identity crate needs no graph crate (a dependency fact; the identity test crate cannot import the graph crate, which the first compile of a draft test showed).
+
+## Quickstart example: hand breaks (2026-12-24, on da7bada)
+
+`scripts/check-example.sh` run on a scratch copy of the committed tree, with the example edited by hand (hand breaks, not a mutation tool). The control (unedited) exits 0 with "example output matches README". Each break exits non-zero:
+
+| Break of the example | Exit | What failed |
+|---|---|---|
+| drop the second relation (cat is-a animal) | 101 | `assert!(verdict.value)` panics |
+| reverse the first relation | 101 | the same assert |
+| ask `is_a(animal, tabby)` | 101 | the same assert |
+| bind the entities in the other order | 1 | printed `e2 is below e0 via e2 -> e1 -> e0`, README says `e0 ... e2` |
+| change the print format to `({}) {}` | 1 | the printed line differs from the README block |
+
+Also, changing one character of the README block (`e2` to `e3`) with the example untouched exits 1 and prints both outputs (run on 096aa72). An earlier run of this table had its control fail, because the script called the WSL `bash` launcher; the table above is the rerun with Git's bash and a passing control.
