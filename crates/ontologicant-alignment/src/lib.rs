@@ -128,6 +128,32 @@ pub struct Correspondence {
 }
 
 /// One side of a comparison: a named graph, plus optional aliases for its entities.
+///
+/// A side holds the graph by shared reference, so nothing reached through it can change the graph. This is what the
+/// README means by "neither graph was changed". Reading through a side compiles:
+///
+/// ```
+/// use ontologicant_alignment::{GraphName, Side};
+/// use ontologicant_graph::{Graph, GraphStore};
+///
+/// let mut g = Graph::new();
+/// g.add_entity("x");
+/// let n = GraphName::new("a").unwrap();
+/// let side = Side { name: &n, graph: &g, identity: None };
+/// assert_eq!(side.graph.label(ontologicant_graph::EntityId(0)).unwrap(), "x");
+/// ```
+///
+/// and changing the graph through it does not:
+///
+/// ```compile_fail
+/// use ontologicant_alignment::{GraphName, Side};
+/// use ontologicant_graph::{Graph, GraphStore};
+///
+/// let g = Graph::new();
+/// let n = GraphName::new("a").unwrap();
+/// let side = Side { name: &n, graph: &g, identity: None };
+/// side.graph.add_entity("x");
+/// ```
 #[derive(Clone, Copy, Debug)]
 pub struct Side<'a> {
     /// The graph's name.
