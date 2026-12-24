@@ -75,3 +75,22 @@ Not broken by an edit: `proposing_and_accepting_changes_neither_graph` and `merg
 | change the print format to `({}) {}` | 1 | the printed line differs from the README block |
 
 Also, changing one character of the README block (`e2` to `e3`) with the example untouched exits 1 and prints both outputs (run on 096aa72). An earlier run of this table had its control fail, because the script called the WSL `bash` launcher; the table above is the rerun with Git's bash and a passing control.
+
+## Claim tests, second batch: hand breaks (2026-12-24, on da7bada plus the new test files)
+
+Ten hand breaks (an edit of one source line in a scratch copy, own `CARGO_TARGET_DIR`; not a mutation tool), each run against the test file that should catch it. The controls (nothing edited) passed: `claims_accept` 9 of 9. Every break failed its named test and nothing else:
+
+| Break | Failed test |
+|---|---|
+| alignment `accept`: SameGraph check off | `a_thing_against_itself_is_a_same_graph_error`, `two_things_of_one_graph_relate_through_a_stand_in_in_another` |
+| duplicate check in one direction only | `narrower_then_the_reverse_narrower_is_already_accepted_not_a_cycle` |
+| new id counts live entries only | `a_pair_accepted_again_after_retraction_gets_a_new_id` |
+| `retracted` written as `gone` in the text form | `the_text_form_has_no_header_one_line_per_entry_and_keeps_retracted_lines` |
+| reason joined as `rule=note` | the same text-form test |
+| `disjoint`: right side not inherited | `disjoint_is_inherited_by_anything_narrower_than_the_right_side_too` |
+| `equivalents` reversed | `equivalents_are_sorted_whatever_order_they_were_accepted_in` |
+| ant-trace `Verdict::new` starts with a reason | `a_new_verdict_starts_with_no_reasons` (and `map_and_and_then_keep_reasons_in_the_order_they_were_added`) |
+| ant-trace `TryFrom` swaps its arguments | `try_from_a_reversed_pair_gives_the_same_error_as_new` |
+| graph stores every relation as asserted | `relations_yield_id_from_rtype_to_and_the_source_they_were_asserted_with` |
+
+Two runs of this table were not valid and are not counted: one had two anchors that matched twice and so applied nothing, and one had a control that failed because cargo reused a stale build (a copy with old file times). Both are the reason the final run touches every source after copying and prints each control. Not covered by a test (named, not hidden): a `compile_fail` for passing a std `Range` or tuple to `Reason::at`; `e<n>` reason text for the cardinality, functional, inverse-functional, irreflexive, domain/range, extensionality and no-chain reasons; the README's `GraphStore`-must-be-imported sentence.
