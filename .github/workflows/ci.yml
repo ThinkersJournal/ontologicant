@@ -32,6 +32,9 @@ jobs:
       - run: cargo test --locked --workspace --no-fail-fast
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --locked --workspace --all-features --no-fail-fast
+      - name: quickstart example output matches the README
+        shell: bash
+        run: bash scripts/check-example.sh
       - run: cp README.md readme-check/README.md
       - run: cargo test --manifest-path readme-check/Cargo.toml --doc
 

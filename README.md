@@ -41,7 +41,13 @@ for reason in &verdict.reasons {
 }
 ```
 
-`Taxonomy::from_graph` returns an error naming the cycle if the relation has one. To turn an id in a reason back into a name, call `graph.label(id)`. `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at these versions `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
+`Taxonomy::from_graph` returns an error naming the cycle if the relation has one. To turn an id in a reason back into a name, call `graph.label(id)`. `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at these versions `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs. The same program is `crates/ontologicant-kinds/examples/quickstart.rs`; CI runs it with `cargo run -p ontologicant-kinds --example quickstart` and checks that it prints exactly this.
+
+Output of the example:
+
+```text
+[kinds.taxonomy.is-a-chain] e0 is below e2 via e0 -> e1 -> e2
+```
 
 Where to start in the other crates (each has a runnable crate-level example at the top of its `src/lib.rs`, run by `cargo test --doc`):
 
