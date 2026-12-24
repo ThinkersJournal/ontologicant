@@ -244,6 +244,18 @@ impl ConstraintSet {
     /// The text form, one constraint per line, tab separated: `disjoint a b`, `cardinality rtype min max|* of|*`,
     /// `domain rtype kind`, `range rtype kind`, `functional rtype`, `inverse-functional rtype`, `irreflexive rtype`.
     /// Entities are written `e<n>`; backslash, tab and newline are escaped in relation names.
+    ///
+    /// ```
+    /// use ontologicant_constraints::{Constraint, ConstraintSet};
+    /// use ontologicant_graph::{Graph, GraphStore};
+    ///
+    /// let mut g = Graph::new();
+    /// let (cat, dog) = (g.add_entity("cat"), g.add_entity("dog"));
+    /// let mut set = ConstraintSet::new();
+    /// set.add(Constraint::Disjoint { a: cat, b: dog });
+    /// let text = set.to_text();
+    /// assert_eq!(ConstraintSet::from_text(&text).unwrap().to_text(), text); // the text form round-trips
+    /// ```
     pub fn to_text(&self) -> String {
         let mut s = String::new();
         for c in &self.constraints {

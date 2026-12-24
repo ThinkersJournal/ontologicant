@@ -36,6 +36,21 @@ impl Taxonomy {
     }
 
     /// Does `a` fall under `b`? The reasons give the shortest chain, or say there is none.
+    ///
+    /// ```
+    /// use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};
+    /// use ontologicant_kinds::Taxonomy;
+    ///
+    /// let mut g = Graph::new();
+    /// let (cat, animal) = (g.add_entity("cat"), g.add_entity("animal"));
+    /// let isa = RelationType::new("is-a");
+    /// g.add_relation(cat, isa.clone(), animal, AssertionSource::asserted("example")).unwrap();
+    /// let t = Taxonomy::from_graph(&g, &isa).unwrap();
+    /// assert!(t.is_a(cat, animal).value);
+    /// let no = t.is_a(animal, cat); // the other way round: false, and it still says why
+    /// assert!(!no.value);
+    /// assert!(!no.reasons.is_empty());
+    /// ```
     pub fn is_a(&self, a: EntityId, b: EntityId) -> Verdict<bool> {
         match self.order.path(a, b) {
             Some(p) => {
