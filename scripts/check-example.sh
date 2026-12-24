@@ -3,7 +3,7 @@
 # (the first ```text block after the line "Output of the example:").
 set -euo pipefail
 cd "$(dirname "$0")/.."
-expected="$(awk '/^Output of the example:/{f=1;next} f&&/^```text/{g=1;next} g&&/^```/{exit} g{print}' README.md)"
+expected="$(awk '/^Output of the example:/{f=1;next} f&&/^```text/{g=1;next} g&&/^```/{exit} g{print}' README.md | tr -d '\r')"
 [ -n "$expected" ] || { echo "no output block found in README.md" >&2; exit 2; }
 actual="$(cargo run --locked -q -p ontologicant-kinds --example quickstart | tr -d '\r')"
 if [ "$expected" != "$actual" ]; then
