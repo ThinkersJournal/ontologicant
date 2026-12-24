@@ -12,8 +12,8 @@ categories.workspace = true
 readme = "../../README.md"
 
 [dependencies]
-ontologicant-core = { version = "=0.0.13", path = "../ontologicant-core" }
-ontologicant-graph = { version = "=0.0.13", path = "../ontologicant-graph" }
+ontologicant-core = { version = "=0.1.0", path = "../ontologicant-core" }
+ontologicant-graph = { version = "=0.1.0", path = "../ontologicant-graph" }
 
 [lints]
 workspace = true
