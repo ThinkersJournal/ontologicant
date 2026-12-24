@@ -55,3 +55,42 @@ fn weak_supplementation_reports_an_indirect_proper_part_too() {
         }
     }
 }
+
+#[test]
+fn the_no_chain_reason_names_both_ends_by_id_not_label() {
+    let mut g = Graph::new();
+    let cat = g.add_entity("cat");
+    let animal = g.add_entity("animal");
+    link(&mut g, cat, "is-a", animal);
+    let tax = Taxonomy::from_graph(&g, &RelationType::new("is-a")).unwrap();
+    let v = tax.is_a(animal, cat);
+    assert!(!v.value);
+    assert_eq!(v.reasons[0].rule, "kinds.taxonomy.no-chain");
+    assert_eq!(
+        v.reasons[0].note,
+        "no chain of is-a edges leads from e1 up to e0"
+    );
+    for label in ["cat", "animal"] {
+        assert!(!v.reasons[0].note.contains(label));
+    }
+}
+
+#[test]
+fn the_extensionality_reason_names_both_wholes_by_id_not_label() {
+    let mut g = Graph::new();
+    let first = g.add_entity("firstWhole");
+    let second = g.add_entity("secondWhole");
+    let part = g.add_entity("sharedPart");
+    link(&mut g, part, "part-of", first);
+    link(&mut g, part, "part-of", second);
+    let m = Mereology::from_graph(&g, &RelationType::new("part-of")).unwrap();
+    let violations = m.violations(&Axioms::none().with(Axiom::Extensionality));
+    assert_eq!(violations.len(), 1);
+    assert_eq!(
+        violations[0].reason,
+        "e0 and e1 are different but have exactly the same proper parts"
+    );
+    for label in ["firstWhole", "secondWhole", "sharedPart"] {
+        assert!(!violations[0].reason.contains(label));
+    }
+}

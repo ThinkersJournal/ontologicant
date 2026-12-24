@@ -113,4 +113,10 @@ Doctests (`cargo test --doc`), control 18 ok:
 
 `every_kind_of_violation_writes_its_reason_with_ids_never_labels` (constraints; all six constraint kinds, offender id present, no entity label): control 2 of 2 tests ok; writing the id with `{e:?}` in the irreflexive, cardinality, functional/inverse-functional or domain/range reason each failed this test and no other.
 
-Still without a test of their own: the `e<n>` reason text of `kinds.taxonomy.no-chain` and of Extensionality (kinds); the README's "free text, no structured field" sentence (a negative claim about the API).
+Last three (same method, on 0fc18ce plus e948ebd's content plus the three new tests committed in the commit holding this paragraph; controls: constraints 3 of 3 ok, kinds claims 4 of 4 ok):
+
+- `the_no_chain_reason_names_both_ends_by_id_not_label`: writing `{a:?}` in the no-chain reason fails it, and only it.
+- `the_extensionality_reason_names_both_wholes_by_id_not_label`: writing `{a:?}` in the Extensionality reason fails it, and only it.
+- `a_violation_and_a_reason_have_exactly_the_fields_the_readme_names` (an exhaustive struct pattern, for the README's "reason text is free text, the only structured thing is a violation's `entities`"): adding a `pub structured: bool` field to `Violation` (and its one construction site, so the library itself still compiles) makes the test binary fail to compile. The compiler message was not read (the script prints only that there was a compile error), so that the error comes from the test's pattern is inferred from the library compiling, not observed.
+
+Every one of the six constraint reason sites (cardinality, irreflexive, functional, inverse-functional, domain, range) went through one test; the break table above broke four source sites. The functional and inverse-functional reasons share one site (`{what}`), as do domain and range, so no reason kind's text is unbroken, but the sites inside the shared formatters were broken once each, not once per kind.

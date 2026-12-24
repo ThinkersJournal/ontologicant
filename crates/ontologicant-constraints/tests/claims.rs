@@ -92,3 +92,28 @@ fn every_kind_of_violation_writes_its_reason_with_ids_never_labels() {
         "each of the six kinds of constraint must have produced a violation, saw {rules:?}"
     );
 }
+
+#[test]
+fn a_violation_and_a_reason_have_exactly_the_fields_the_readme_names() {
+    // An exhaustive pattern stops compiling if a field is added: the README says reason text is free text and the
+    // only structured thing a violation carries is its `entities`.
+    let mut g = Graph::new();
+    let (a, b) = (g.add_entity("a"), g.add_entity("b"));
+    g.add_relation(a, RelationType::new("r"), b, AssertionSource::asserted("t"))
+        .unwrap();
+    g.add_relation(a, RelationType::new("r"), a, AssertionSource::asserted("t"))
+        .unwrap();
+    let mut set = ConstraintSet::new();
+    set.add(Constraint::Irreflexive(RelationType::new("r")));
+    let report = set.check(&g, &RelationType::new("is-a")).unwrap();
+    let Violation {
+        constraint: _,
+        entities,
+        reasons,
+    } = report.violations[0].clone();
+    assert_eq!(entities, vec![a]);
+    let ontologicant_core::Reason { rule, span, note } = reasons[0].clone();
+    assert_eq!(rule, "constraints.irreflexive");
+    assert!(span.is_none());
+    assert!(note.contains("e0"));
+}
