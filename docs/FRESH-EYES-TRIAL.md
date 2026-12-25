@@ -180,3 +180,13 @@ A fresh Sonnet (model pinned) given only a copy of `README.md`, in an empty scra
 - Files opened: `README-given.md` only (its report; not independently checked).
 - Gap named: the README never said the program belongs inside `fn main`. The reader wrapped it and changed nothing else. Fixed in the same PR by one sentence after the dependency block; no reader has re-read the fixed text.
 - Not covered: only the graph and kinds crates were added; core, identity, constraints, alignment, pack and `ant-trace` were not resolved by a reader.
+
+## Trial 19: core and alignment from crates.io, on the README with the fn main sentence (2026-12-25, README of 69b0165)
+
+A fresh Sonnet (model pinned) given only a copy of `README.md` at 69b0165, empty scratch dir, `cargo new trial`, task: use `ontologicant-core` and `ontologicant-alignment` to propose, accept, check and retract one correspondence. One `cargo run` through build-slot, own target dir. Report is the agent's own; I read its `Cargo.toml`, `Cargo.lock` and `main.rs` afterwards (not re-run).
+
+- Dependencies it used: `ontologicant-core`, `-graph`, `-identity`, `-alignment`, each `"0.1.1"`; it added graph and identity because the README's alignment bullet names them. `Cargo.lock` (my read): those four at 0.1.1 plus `semanticant-core` 0.1.2; no `ant-trace`.
+- Compile errors: 0; built and ran first try. Output (agent's report): `propose: 1 correspondence(s)`, `accept: id c0`, `equivalent after accept: true`, `retract: ok`, `equivalent after retract: false`.
+- The `fn main` sentence: the reader wrapped the block in `fn main` as the sentence says (agent's report).
+- Gap named, not fixed: the dependency block under "A first program" lists graph and kinds only, so a reader who wants alignment has to find the alignment bullet further down for the other crates (mild snag, no error). Also `accept` returning `Result<CorrespondenceId, _>` is stated in prose but the alignment code block ignores the return value.
+- Covers: core, graph, identity, alignment (with trial 18: graph, kinds). Not covered by any reader: constraints, pack, `ant-trace`.
