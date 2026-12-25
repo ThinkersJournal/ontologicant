@@ -219,7 +219,10 @@ def main():
             sys.exit(1)
     results = []
     say("== KNOWN-BAD first, then the breaks ==")
+    only = os.environ.get("HB_ONLY")  # comma-separated ids: rerun just these (and the known-bad)
     for (i, crate, f, what, old, new) in [KNOWN_BAD] + BREAKS:
+        if only and i != "KB" and i not in only.split(","):
+            continue
         path = os.path.join(tree, f)
         orig = open(path, "rb").read()
         text = orig.decode("utf-8")
