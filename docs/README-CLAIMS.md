@@ -27,7 +27,7 @@ One consequence stays untested. Prose, history and licence sentences are not cou
 | `ant-trace` not used by the other crates yet (44) | `scripts/check-readme-facts.sh` |
 | The crates pin each other by exact version (18) | `scripts/check-readme-facts.sh` (the `[patch]` consequence itself is cargo behaviour, untested) |
 
-Untested at the reading, by sentence: (1) line 18, packaged archives need a `[patch.crates-io]` entry; (2) line 44,
+Untested at the reading, by sentence: (1) line 18, packaged archives need a `[patch.crates-io]` entry (removed from the README 2026-12-25, so no longer a claim); (2) line 44,
 `GraphStore` must be imported (now: `compile_fail` doctest on `Graph`); (3) line 44, ant-trace types are not used by
 the other crates; (4) line 203, core's `json` feature only adds serde derives; (5) line 203, kinds and pack have no
 `json` feature. Line numbers are those of `57c8673` and drift as the README changes.
@@ -222,7 +222,7 @@ One row per claim as the agent listed it (line numbers of `57c8673`). Status: `o
 | 76 | 201 | Side cannot change its graph | compile_fail pair on `Side` (alignment/src/lib.rs ~lines 130-156): a compiling control reads a label through `side.graph`; the compile_fail block calls `add_entity` through it. A compile_fail block passes on any compile error: the control block is what shows the error is the missing mutability | opened |
 | 77 | 201 | readme-check compiles every block | readme-check/src/lib.rs (`#![doc = include_str!("../README.md")]`) and the two CI lines `cp README.md readme-check/README.md`, `cargo test --manifest-path readme-check/Cargo.toml --doc` (ci.yml lines 47-48) | opened |
 | 78 | 203 | json feature round-trips and validates (graph, identity, constraints, alignment) | graph/tests/json.rs (2 of its tests opened); identity, constraints, alignment json.rs (not); unread: identity, constraints and alignment json.rs, and the rest of graph/tests/json.rs | half |
-| 79 | 18 | packaged .crate archives need a [patch.crates-io] entry (exact pins) | no test found; the pins: scripts/check-readme-facts.sh | no test found |
+| 79 | 18 | (sentence removed from the README at the 0.1.1 publish, 2026-12-25; it said packaged archives need a [patch.crates-io] entry) | the pins stay checked by scripts/check-readme-facts.sh | no test found, claim gone |
 | 80 | 44 | GraphStore must be imported | compile_fail pair on `Graph` (graph/src/lib.rs lines 126-140): control with `GraphStore` imported compiles; without it, `compile_fail`. The agent found no test; mine, now read | opened |
 | 81 | 44 | ant-trace types are not used by the other crates yet | scripts/check-readme-facts.sh (script exit 0, five hand breaks each exit 1; script exists; its CI step is on branch examples-docs (e2d0091), not yet on main) | checked by script |
 | 82 | 203 | core json feature only adds serde derives, no to_json | scripts/check-readme-facts.sh (script exit 0, five hand breaks each exit 1; script exists; its CI step is on branch examples-docs (e2d0091), not yet on main) | checked by script |

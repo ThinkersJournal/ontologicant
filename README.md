@@ -2,7 +2,7 @@
 
 Comprehensive tool libraries covering the whole field of ontology and ontological analysis.
 
-**Status: early.** Seven crates and the shared `ant-trace` crate are built and tested, none published yet (the PM read crates.io on 2026-12-20: none of the eight names exists, so there is no reserved placeholder either):
+**Status: early.** Seven crates and the shared `ant-trace` crate are built and tested, all eight published on crates.io at 0.1.1 (read 2026-12-25):
 
 - `ant-trace`: the reason trace (`Reason`, `Verdict` and `ByteRange`) shared by the Ant projects.
 - `ontologicant-core`: stable ids, relation types, assertion sources.
@@ -15,12 +15,12 @@ Comprehensive tool libraries covering the whole field of ontology and ontologica
 
 ## A first program
 
-Nothing is published yet, so depend on the crates by path while you try them (from this repository's checkout that is enough; if you use the packaged `.crate` archives instead, also add a `[patch.crates-io]` path entry for every ontologicant crate you use, because they pin each other by exact version; once the crates are on crates.io you need neither the path nor the patch, only ordinary version dependencies). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them. Even with path dependencies, cargo still reads the crates.io index, because `ontologicant-core` depends on `semanticant-core` from there (and the pack crate also on `semanticant-pack`). The crates are the directories under `crates/` of this repository; in your own `Cargo.toml`, with the checkout at `<checkout>`:
+Depend on the crates from crates.io; they pin each other by exact version, so use the same version for every ontologicant crate you add. You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them (and itself depends on `semanticant-core` from crates.io; the pack crate also on `semanticant-pack`). In your own `Cargo.toml`:
 
 ```toml
 [dependencies]
-ontologicant-graph = { path = "<checkout>/crates/ontologicant-graph" }
-ontologicant-kinds = { path = "<checkout>/crates/ontologicant-kinds" }
+ontologicant-graph = "0.1.1"
+ontologicant-kinds = "0.1.1"
 ```
 
 

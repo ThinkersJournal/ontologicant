@@ -1,7 +1,7 @@
 # Examples
 
 Each crate that has a program to show keeps it in its own `examples/` folder, so cargo runs it with
-`cargo run -p <crate> --example <name>`. Nothing here is published to crates.io yet; run these from a checkout.
+`cargo run -p <crate> --example <name>`. The crates are on crates.io (0.1.1), but run these from a checkout of this repository, where the example files are.
 
 | Crate | Example | What it shows |
 |---|---|---|
