@@ -1,0 +1,51 @@
+commit=56a51f48946eadfbc70091f1d761c37263bfcbc8 started=2026-12-25T19:29:52Z rustc=rustc 1.100.1 (20ddd0171 2026-11-25)
+== NARROW BREAK 3 CANDIDATES (control first) ==
+  [nbase_alignment] exit=0 passed_lines=56 failed_lines=0
+BREAK N1: crates/ontologicant-alignment/src/lib.rs
+  applied: 2 changed diff lines
+  [breakN1] exit=101 passed_lines=54 failed_lines=2
+    RED: test nothing_is_narrower_than_itself_or_its_equivalent ... FAILED
+    RED: test narrower_moves_through_equivalence ... FAILED
+  break N1 result: exit=101 (nonzero = red)
+BREAK N3: crates/ontologicant-alignment/src/lib.rs
+  applied: 2 changed diff lines
+  [breakN3] exit=101 passed_lines=24 failed_lines=32
+    RED: test duplicates_and_bad_input_are_refused ... FAILED
+    RED: test text_form_round_trips_including_retracted_and_reaccepted ... FAILED
+    RED: test accept_is_transitive_and_symmetric_and_retractable ... FAILED
+    RED: test structural_ignores_names_and_refuses_same_graph ... FAILED
+    RED: test structural_needs_anchors_and_counts_shared_neighbours ... FAILED
+    RED: test claims::proposing_and_accepting_changes_neither_graph ... FAILED
+    RED: test claims::structural_proposals_are_equivalent ... FAILED
+    RED: test equivalents_are_sorted_whatever_order_they_were_accepted_in ... FAILED
+    RED: test the_text_form_has_no_header_one_line_per_entry_and_keeps_retracted_lines ... FAILED
+    RED: test two_things_of_one_graph_relate_through_a_stand_in_in_another ... FAILED
+    RED: test a_disjoint_that_contradicts_other_relations_is_accepted_and_both_answer_true ... FAILED
+    RED: test a_pair_accepted_again_after_retraction_gets_a_new_id ... FAILED
+    RED: test json_has_a_documented_shape ... FAILED
+    RED: test json_round_trips_and_agrees_with_the_text_form ... FAILED
+    RED: test json_is_validated_like_the_text_form ... FAILED
+    RED: test accept_duplicate_check_needs_both_ends_of_the_reverse_pair ... FAILED
+    RED: test from_text_reports_one_based_line_numbers ... FAILED
+    RED: test accept_rejects_zero_score_and_allows_one ... FAILED
+    RED: test the_readme_flow_runs_end_to_end ... FAILED
+    RED: test a_line_without_a_relation_field_reads_as_equivalent ... FAILED
+    RED: test disjoint_follows_equivalence ... FAILED
+    RED: test disjoint_is_inherited_downwards_never_upwards ... FAILED
+    RED: test broader_accepted_reads_as_narrower_reversed ... FAILED
+    RED: test narrower_moves_through_equivalence ... FAILED
+    RED: test nothing_is_narrower_than_itself_or_its_equivalent ... FAILED
+    RED: test only_equivalent_makes_things_equivalent ... FAILED
+    RED: test the_text_form_keeps_each_relation ... FAILED
+    RED: test json_keeps_the_relation_and_a_missing_one_means_equivalent ... FAILED
+    RED: test an_equivalent_that_closes_a_narrower_loop_is_refused ... FAILED
+    RED: test structural_scoring_holds_its_measured_floor ... FAILED
+    RED: test crates\ontologicant-alignment\src\lib.rs - (line 17) ... FAILED
+    RED: test crates\ontologicant-alignment\src\lib.rs - Alignment::retract (line 483) ... FAILED
+  break N3 result: exit=101 (nonzero = red)
+== EXAMPLES (control must be 0 and include is_a_reason; breaks 1 and 2 must exit 1) ==
+  check-examples control: exit=0 : all 7 examples match their expected output 
+  check-examples under break 1: exit=1 (1 = red); differing: example is_a_reason: output differs 
+  check-examples under break 2: exit=1 (1 = red); differing: example disjoint: output differs 
+  check-examples restored control: exit=0
+finished=2026-12-25T19:32:39Z
