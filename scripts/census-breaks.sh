@@ -50,6 +50,21 @@ breakcase() { # id, file, old, new, then cargo args for the red run
   restore "$f"
 }
 
+if [ -n "$TESTS" ]; then
+  # Tests written for weak rows of docs/README-CLAIMS.md: green control, then one known-bad each, red by name.
+  say "== NEW TESTS: control, then known-bads =="
+  run_tests tbase -p ontologicant-constraints || { say "CONTROL RED: stopping"; exit 1; }
+  for t in json_names_every_kind_in_kebab_case_and_round_trips_all_seven from_text_rejects_a_wrong_field_count_for_every_kind_and_names_the_one_based_line; do
+    say "  control line: $(grep -E "^test $t \.\.\. " "$R/tbase.log" | tr -d '\r')"
+  done
+  C=crates/ontologicant-constraints/src/lib.rs
+  breakcase K1 $C '#[cfg_attr(feature = "json", serde(rename_all = "kebab-case"))]' '#[cfg_attr(feature = "json", serde(rename_all = "snake_case"))]' -p ontologicant-constraints
+  breakcase K2 $C '                line: n + 1,' '                line: n,' -p ontologicant-constraints
+  run_tests tcontrol_after -p ontologicant-constraints; say "  restored control exit=$?"
+  say "finished=$(date -u +%FT%TZ)"
+  exit 0
+fi
+
 if [ -n "$NARROW" ]; then
   # Narrow variants of break 3 (one comparison, not a blunt a == b), and the examples under breaks 1 and 2.
   say "== NARROW BREAK 3 CANDIDATES (control first) =="
