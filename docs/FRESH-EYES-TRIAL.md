@@ -170,3 +170,13 @@ A fresh Sonnet reader was given only `README.md` and `examples/README.md` of a `
 - Files opened: the two READMEs only.
 - Guesses, one line each, none changed the outcome: import path of `AssertionSource` (README allows either); import path of `Graph`/`RelationType`; `CorrespondenceId` implements `Display` (README shows `c0` but not the trait); `.unwrap()` on `from_graph`, `propose`, `accept`; the `side` closure copied from the README; `Ref.entity` taken from `add_entity`; expected one proposal; expected a score such as 0.9 (README does not say how a name match scores); whether kinds and alignment share core types.
 - Gap seen: cargo fetched `semanticant-core` 0.1.2 from crates.io while building; neither README says a build needs the registry index. Not yet fixed.
+
+## Trial 18: the README's crates.io dependency lines (2026-12-25, crates.io 0.1.1, README of 9f36558)
+
+A fresh Sonnet (model pinned) given only a copy of `README.md`, in an empty scratch dir, `cargo new trial`, the two dependency lines copied verbatim, the README's first program as `main.rs`, one `cargo run` through build-slot with its own target dir. Report is the agent's own; I read its `Cargo.toml`, `Cargo.lock` and `main.rs` afterwards (not re-run).
+
+- Resolved from crates.io: `ontologicant-core` 0.1.1, `ontologicant-graph` 0.1.1, `ontologicant-kinds` 0.1.1, plus `semanticant-core` 0.1.2 (my read of its `Cargo.lock`). `ant-trace` did not appear; the first program does not use it.
+- Compile errors: 0. Built and ran first try (slot wait 95 s, build 6.78 s). Output `[kinds.taxonomy.is-a-chain] e0 is below e2 via e0 -> e1 -> e2`, equal to the README's line (agent's comparison).
+- Files opened: `README-given.md` only (its report; not independently checked).
+- Gap named: the README never said the program belongs inside `fn main`. The reader wrapped it and changed nothing else. Fixed in the same PR by one sentence after the dependency block; no reader has re-read the fixed text.
+- Not covered: only the graph and kinds crates were added; core, identity, constraints, alignment, pack and `ant-trace` were not resolved by a reader.

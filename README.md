@@ -23,6 +23,8 @@ ontologicant-graph = "0.1.1"
 ontologicant-kinds = "0.1.1"
 ```
 
+Put the program below inside `fn main() { ... }` of a new binary crate (`cargo new`); it prints one line, shown after it.
+
 
 ```rust
 use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};
