@@ -161,3 +161,16 @@ The docs check found one real fault before any break: the graph crate docs linke
 ### README facts about features and dependencies (2026-12-24, `scripts/check-readme-facts.sh`)
 
 Control: exits 0 on the committed tree, and its positive controls find `json`, `to_json` and a sibling dependency in the graph crate. Hand breaks, each restored with `git checkout`: a `json` feature added to kinds (exit 1), to pack (exit 1); `pub fn to_json` added to core (exit 1); core's `json` feature widened to also pull `serde_json` (exit 1); graph depending on `ant-trace` (exit 1). Not run in CI yet.
+
+### cargo-mutants on alignment and identity (2026-12-25, `census-breaks` at `8c57220`)
+
+Tool: cargo-mutants 27.1.0, rustc 1.100.1. Run in the `ontologicant-wt-census` worktree, clean tree (`git status --porcelain` empty), own `CARGO_TARGET_DIR`, one ordinary build-slot ticket (submitted 20:13:31Z, slot 20:23:39Z, finished 20:40:21Z). Command per crate: `cargo mutants -p <crate> --all-features --no-shuffle -j 2 --timeout-multiplier 3`. Control first: `cargo mutants -p <crate> --list` found a non-zero count (124 and 97), exit 0. The unmutated baseline passed first in both (alignment 21 s build + 4 s test, identity 15 s build + 2 s test), so it never hung and a timeout would count as caught; there were none.
+
+| Crate | Listed | Tested | Caught | Missed | Unviable | Timeouts |
+|---|---|---|---|---|---|---|
+| `ontologicant-alignment` | 124 | 124 | 112 | 0 | 12 | 0 |
+| `ontologicant-identity` | 97 | 97 | 81 | 1 | 15 | 0 |
+
+Totals add up: 112 + 0 + 12 + 0 = 124 and 81 + 1 + 15 + 0 = 97, and `outcomes.json` for each crate agrees (alignment: 112 CaughtMutant, 12 Unviable, 1 Success for the baseline; identity: 81, 15, 1 MissedMutant, 1 Success). The unviable ones did not compile, so no test ran against them. The numbers equal the earlier runs (alignment 124/112/12 at `20654ab`, identity 97/81/1/15), although the tests grew since.
+
+The one missed mutant: `crates/ontologicant-identity/src/lib.rs:431:34`, replace `+` with `*` in `IdentityIndex::propose_merges` (`holders[i + 1..]` becomes `holders[i * 1..]`, the same line as the earlier 417:34 after unrelated edits above it). **Reasoned equivalent, not proven by a test:** the only change is that the inner loop also visits `a` itself, and the first statement inside it is `if self.same(a, b) { continue; }`, where `same(a, a)` is true for every `a`, so the extra pair is skipped before the matcher is called; no result, order or matcher call changes. A test that kills it would have to count matcher calls, and none happen for that pair. Not a gap in a README claim.
