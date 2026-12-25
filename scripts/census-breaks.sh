@@ -50,6 +50,30 @@ breakcase() { # id, file, old, new, then cargo args for the red run
   restore "$f"
 }
 
+if [ -n "$BATCH3" ]; then
+  say "== BATCH 3: control, then known-bads =="
+  run_tests b3base_identity -p ontologicant-identity || { say "CONTROL RED (identity): stopping"; exit 1; }
+  run_tests b3base_alignment -p ontologicant-alignment || { say "CONTROL RED (alignment): stopping"; exit 1; }
+  say "  control line: $(grep -E '^test the_readme_signatures_for_apply_undo_same_and_propose_merges_are_the_real_ones \.\.\. ' "$R/b3base_identity.log" | tr -d '\r')"
+  say "  control line: $(grep -E '^test json_signatures_and_one_entry_per_correspondence_retracted_ones_kept \.\.\. ' "$R/b3base_alignment.log" | tr -d '\r')"
+  I=crates/ontologicant-identity/src/lib.rs
+  breakcase K6 $I '        target: OpId,
+        why: &str,' '        target: OpId,
+        why: &String,' -p ontologicant-identity --test claims
+  say "  K6 compiler lines: $(grep -E '^error|^ *--> ' "$R/breakK6.log" | tr -d '\r' | tr '\n' '|')"
+  A=crates/ontologicant-alignment/src/lib.rs
+  breakcase K7 $A '                .log
+                .iter()
+                .map(|e| JsonEntry {' '                .log
+                .iter()
+                .filter(|e| !e.retracted)
+                .map(|e| JsonEntry {' -p ontologicant-alignment --test json
+  run_tests b3after_identity -p ontologicant-identity; say "  restored identity control exit=$?"
+  run_tests b3after_alignment -p ontologicant-alignment; say "  restored alignment control exit=$?"
+  say "finished=$(date -u +%FT%TZ)"
+  exit 0
+fi
+
 if [ -n "$BATCH2" ]; then
   say "== BATCH 2: control, then known-bads =="
   run_tests b2base -p ontologicant-alignment || { say "CONTROL RED: stopping"; exit 1; }
