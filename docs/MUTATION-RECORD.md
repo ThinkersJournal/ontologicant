@@ -124,3 +124,16 @@ Every one of the six constraint reason sites (cardinality, irreflexive, function
 ## ontologicant-alignment, rerun after the relations and claim tests (2026-12-24)
 
 `cargo mutants -p ontologicant-alignment --all-features --no-shuffle -j 2 --timeout-multiplier 3` (own `CARGO_TARGET_DIR`, via the build slot), started 2026-12-24T12:47Z on the `claim-tests` worktree, whose head at that time was 20654ab (clean tree; the commit time of 20654ab is 12:14Z). `cargo mutants --list` beforehand: 124; the run printed `Found 124 mutants to test` and `124 mutants tested in 7m: 112 caught, 12 unviable`: **124 listed, 124 tested, 112 caught, 0 missed, 12 unviable, 0 timeouts** (`outcomes.json`: missed 0, timeout 0). The unmutated baseline passed first (18 s build, 4 s test). The library source of this crate differs from 1908e51 only in `///` doc comments (checked: no non-doc line differs in `git diff 1908e51 20654ab`), and from the run recorded for #15 (92 then 124 listed, 0 missed) by those doc comments and by tests only. The 12 unviable mutants (`unviable.txt`): 11 whole-function replacements that do not compile (no `Default` for the return type), and one operator mutant that does not compile either, `lib.rs:194:25` replace `&&` with `||` in `propose` (a type error). That one is unviable, not caught; no test was run against it.
+
+## README facts script (scripts/check-readme-facts.sh) at the claim-tests tree
+
+Baseline exit 0 on a scratch copy of the tracked files. Each break below was applied once (file compared against its backup, so it did apply), then the script run: all six exit 1 with the named message; restored tree exits 0.
+
+| Break | Result |
+|---|---|
+| `json` feature added to kinds | exit 1, "kinds has a json feature" |
+| `json` feature added to pack | exit 1, "pack has a json feature" |
+| `pub fn to_json` added to core | exit 1, "core has to_json/from_json" |
+| core `json` widened to include serde_json | exit 1, "core json feature is exactly dep:serde" missing |
+| graph names `ant-trace` | exit 1, "names ant-trace" |
+| graph's core pin made a plain "0.1.0" | exit 1, "not an exact pin" |
