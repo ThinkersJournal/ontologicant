@@ -174,3 +174,13 @@ Tool: cargo-mutants 27.1.0, rustc 1.100.1. Run in the `ontologicant-wt-census` w
 Totals add up: 112 + 0 + 12 + 0 = 124 and 81 + 1 + 15 + 0 = 97, and `outcomes.json` for each crate agrees (alignment: 112 CaughtMutant, 12 Unviable, 1 Success for the baseline; identity: 81, 15, 1 MissedMutant, 1 Success). The unviable ones did not compile, so no test ran against them. The numbers equal the earlier runs (alignment 124/112/12 at `20654ab`, identity 97/81/1/15), although the tests grew since.
 
 The one missed mutant: `crates/ontologicant-identity/src/lib.rs:431:34`, replace `+` with `*` in `IdentityIndex::propose_merges` (`holders[i + 1..]` becomes `holders[i * 1..]`, the same line as the earlier 417:34 after unrelated edits above it). **Reasoned equivalent, not proven by a test:** the only change is that the inner loop also visits `a` itself, and the first statement inside it is `if self.same(a, b) { continue; }`, where `same(a, a)` is true for every `a`, so the extra pair is skipped before the matcher is called; no result, order or matcher call changes. A test that kills it would have to count matcher calls, and none happen for that pair. Not a gap in a README claim.
+
+### cargo-mutants on constraints (2026-12-25, `census-breaks` at `4be1b3a`)
+
+Same tool, flags and rules as the alignment and identity run above (cargo-mutants 27.1.0, rustc 1.100.1, clean tree: `git status --porcelain` empty, own `CARGO_TARGET_DIR`, one ordinary build-slot ticket submitted 20:41:21Z, slot 21:24:09Z, finished 21:29:14Z; `cargo mutants -p ontologicant-constraints --all-features --no-shuffle -j 2 --timeout-multiplier 3`). Control: `--list` found 58 (exit 0). The unmutated baseline passed first (23 s build + 3 s test), so it never hung.
+
+| Crate | Listed | Tested | Caught | Missed | Unviable | Timeouts |
+|---|---|---|---|---|---|---|
+| `ontologicant-constraints` | 58 | 58 | 56 | 0 | 2 | 0 |
+
+56 + 0 + 2 + 0 = 58; `outcomes.json` agrees (56 CaughtMutant, 2 Unviable, 1 Success for the baseline). Nothing was missed, so there is no test to add and nothing to reason about. The two unviable did not compile, so no test ran against them: `lib.rs:150:9` `ConstraintSet::constraints` replaced by `Vec::leak(vec![Default::default()])` (no `Default` for `Constraint`) and `lib.rs:511:5` `end_reason` replaced by `Default::default()` (no `Default` for `Reason`). The tests added today for this crate (`json_names_every_kind_in_kebab_case_and_round_trips_all_seven`, `from_text_rejects_a_wrong_field_count_for_every_kind_and_names_the_one_based_line`, the cardinality test) were in the tree for this run.
