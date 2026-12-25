@@ -220,3 +220,11 @@ cargo-mutants lists whole-function replacements it cannot compile as "unviable" 
 - Run 2 at `d3e9c59` (only the known-bad, G01 and G06, graph control first): control green (kinds 35, core 5, graph 33); the known-bad, G01 and G06 each red, G01 and G06 by exactly the new test and no other.
 - Mistake of mine: run 1 printed `restored_clean=NO` on every line because the script ran `git status --porcelain` after `git add -A`, which lists staged files. The script now uses `git diff --quiet`. The restore was read after both runs: `git diff --quiet` in the scratch tree exited 0, and exited 1 after touching a file.
 - Limits: each break is one wrong value I chose, not every possible one; a red by name shows the tests can see that wrong value, nothing more. The 2 kinds mutants cargo-mutants missed (`Axioms::none`, `Vocabulary::closure` `<` to `<=`) are still only reasoned equivalent.
+
+## ant-trace (cargo-mutants, 2026-12-25)
+
+Run at `bc9286c`, clean tree, cargo-mutants 27.1.0, rustc 1.100.1, `-p ant-trace --all-features --no-shuffle -j 2 --timeout-multiplier 3`, own target directory, 23:38:53Z to 23:39:19Z. `--list` found 16 mutants (the control: more than zero); the unmutated baseline passed in 2 s build + 2 s test and never hung. Result: 16 tested, 5 caught, 0 missed, 11 unviable, 0 timeouts (5 + 0 + 11 + 0 = 16; `outcomes.json` agrees).
+
+- Caught: `ByteRange::start` and `ByteRange::end` replaced by 0 and by 1, and `InvalidRange`'s `Display::fmt` replaced by an empty `Ok`.
+- Unviable (not tested by this tool): `ByteRange::try_from`, `Reason::at`, `Verdict::because`, and `Verdict::map` and `Verdict::and_then` with four replacements each. They go in the hand-break list with the other unviable mutants.
+- Nothing was missed, so no test was added.
