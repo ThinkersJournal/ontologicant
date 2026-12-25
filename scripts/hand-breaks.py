@@ -19,6 +19,7 @@ import tempfile
 K = "crates/ontologicant-kinds/src/"
 G = "crates/ontologicant-graph/src/lib.rs"
 C = "crates/ontologicant-core/src/lib.rs"
+P = "crates/ontologicant-pack/src/lib.rs"
 
 # (id, crate, file, mutant text it stands in for, old, new)
 BREAKS = [
@@ -140,6 +141,54 @@ BREAKS = [
      "        self.inc.entry(to).or_default().insert(id);\n        Ok(id)", "        self.inc.entry(to).or_default().insert(id);\n        Ok(RelationId(id.0 + 1))"),
     ("G11", "ontologicant-graph", G, "graph lib.rs:515:9 GraphStore::neighbours",
      "        v.sort();\n        Ok(v)", "        v.sort();\n        v.clear();\n        Ok(v)"),
+    # ---- ant-trace (whole-function mutants cargo-mutants could not compile, run at bc9286c)
+    ("A01", "ant-trace", "crates/ant-trace/src/range.rs", "range.rs:58:9 TryFrom<(usize, usize)> for ByteRange::try_from",
+     "        ByteRange::new(start, end)\n    }\n}", "        Ok(ByteRange { start, end })\n    }\n}"),
+    ("A02", "ant-trace", "crates/ant-trace/src/reason.rs", "reason.rs:51:9 Reason::at",
+     "            span: Some(span.into()),", "            span: None,"),
+    ("A03", "ant-trace", "crates/ant-trace/src/reason.rs", "reason.rs:78:9 Verdict::because",
+     "        self.reasons.push(reason);", "        let _ = reason;"),
+    ("A04", "ant-trace", "crates/ant-trace/src/reason.rs", "reason.rs:83:9 Verdict::map (1 of 2): drops the reasons",
+     "            value: f(self.value),\n            reasons: self.reasons,", "            value: f(self.value),\n            reasons: Vec::new(),"),
+    ("A05", "ant-trace", "crates/ant-trace/src/reason.rs", "reason.rs:83:9 Verdict::map (2 of 2): reverses the reasons",
+     "            value: f(self.value),\n            reasons: self.reasons,", "            value: f(self.value),\n            reasons: self.reasons.into_iter().rev().collect(),"),
+    ("A06", "ant-trace", "crates/ant-trace/src/reason.rs", "reason.rs:90:9 Verdict::and_then (1 of 2): drops the next verdict's reasons",
+     "        self.reasons.extend(next.reasons);", "        let _ = &next.reasons;"),
+    ("A07", "ant-trace", "crates/ant-trace/src/reason.rs", "reason.rs:90:9 Verdict::and_then (2 of 2): puts the next verdict's reasons first",
+     "        self.reasons.extend(next.reasons);\n        Verdict {\n            value: next.value,\n            reasons: self.reasons,\n        }",
+     "        let mut r = next.reasons;\n        r.extend(self.reasons);\n        Verdict {\n            value: next.value,\n            reasons: r,\n        }"),
+    # ---- ontologicant-pack (run at 09cd7f7)
+    ("P01", "ontologicant-pack", P, "pack lib.rs:133:9 From<PackError> for LoadError::from",
+     "        Self::Pack(e)\n", "        Self::NotText(e.to_string())\n"),
+    ("P02", "ontologicant-pack", P, "pack lib.rs:153:5 source_of",
+     'format!("pack:{}@{}", m.name, m.version)', 'format!("pack:{}@{}", m.version, m.name)'),
+    ("P03", "ontologicant-pack", P, "pack lib.rs:159:5 constraints: wrong source",
+     "ConstraintSet::from_text(t).map_err(LoadError::Constraints)?,\n        source: source_of(pack),",
+     'ConstraintSet::from_text(t).map_err(LoadError::Constraints)?,\n        source: AssertionSource::asserted("pack"),'),
+    ("P04", "ontologicant-pack", P, "pack lib.rs:159:5 constraints: reads a graph-kind pack",
+     "text(pack, KIND_CONSTRAINTS, file)?", "text(pack, KIND_GRAPH, file)?"),
+    ("P05", "ontologicant-pack", P, "pack lib.rs:159:5 constraints: reads an empty text instead of the file",
+     "ConstraintSet::from_text(t)", 'ConstraintSet::from_text("")'),
+    ("P06", "ontologicant-pack", P, "pack lib.rs:168:5 graph: value is a new empty graph",
+     "Graph::from_text(t).map_err(LoadError::Graph)?,", "{\n            Graph::from_text(t).map_err(LoadError::Graph)?;\n            Graph::new()\n        },"),
+    ("P07", "ontologicant-pack", P, "pack lib.rs:168:5 graph: wrong source",
+     "Graph::from_text(t).map_err(LoadError::Graph)?,\n        source: source_of(pack),",
+     'Graph::from_text(t).map_err(LoadError::Graph)?,\n        source: AssertionSource::asserted("pack"),'),
+    ("P08", "ontologicant-pack", P, "pack lib.rs:168:5 graph: reads a constraints-kind pack",
+     "text(pack, KIND_GRAPH, file)?", "text(pack, KIND_CONSTRAINTS, file)?"),
+    ("P09", "ontologicant-pack", P, "pack lib.rs:177:5 identity: reads a graph-kind pack",
+     "text(pack, KIND_IDENTITY, file)?", "text(pack, KIND_GRAPH, file)?"),
+    ("P10", "ontologicant-pack", P, "pack lib.rs:177:5 identity: wrong source",
+     "IdentityIndex::from_text(t).map_err(LoadError::Identity)?,\n        source: source_of(pack),",
+     'IdentityIndex::from_text(t).map_err(LoadError::Identity)?,\n        source: AssertionSource::asserted("pack"),'),
+    ("P11", "ontologicant-pack", P, "pack lib.rs:177:5 identity: reads an empty text instead of the file",
+     "IdentityIndex::from_text(t)", 'IdentityIndex::from_text("")'),
+    ("P12", "ontologicant-pack", P, "pack lib.rs:186:5 open_constraints: ignores the file name",
+     "    constraints(&Pack::open(dir)?, file)", '    constraints(&Pack::open(dir)?, "")'),
+    ("P13", "ontologicant-pack", P, "pack lib.rs:191:5 open_graph: ignores the file name",
+     "    graph(&Pack::open(dir)?, file)", '    graph(&Pack::open(dir)?, "")'),
+    ("P14", "ontologicant-pack", P, "pack lib.rs:196:5 open_identity: ignores the file name",
+     "    identity(&Pack::open(dir)?, file)", '    identity(&Pack::open(dir)?, "")'),
 ]
 
 # A break already known red from the claim census, run first to show the harness can see a red.
@@ -209,7 +258,7 @@ def main():
     if check(commit):
         say("ANCHOR CHECK FAILED: nothing run")
         sys.exit(1)
-    crates = ["ontologicant-kinds", "ontologicant-core", "ontologicant-graph"]
+    crates = ["ontologicant-kinds", "ontologicant-core", "ontologicant-graph", "ant-trace", "ontologicant-pack"]
     say("== CONTROL (clean tree, must be green) ==")
     for c in crates:
         rc, passed, failed, built = test(c, tree, os.path.join(rd, f"control-{c}.log"))
