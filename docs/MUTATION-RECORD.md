@@ -184,3 +184,28 @@ Same tool, flags and rules as the alignment and identity run above (cargo-mutant
 | `ontologicant-constraints` | 58 | 58 | 56 | 0 | 2 | 0 |
 
 56 + 0 + 2 + 0 = 58; `outcomes.json` agrees (56 CaughtMutant, 2 Unviable, 1 Success for the baseline). Nothing was missed, so there is no test to add and nothing to reason about. The two unviable did not compile, so no test ran against them: `lib.rs:150:9` `ConstraintSet::constraints` replaced by `Vec::leak(vec![Default::default()])` (no `Default` for `Constraint`) and `lib.rs:511:5` `end_reason` replaced by `Default::default()` (no `Default` for `Reason`). The tests added today for this crate (`json_names_every_kind_in_kebab_case_and_round_trips_all_seven`, `from_text_rejects_a_wrong_field_count_for_every_kind_and_names_the_one_based_line`, the cardinality test) were in the tree for this run.
+
+### cargo-mutants on kinds (2026-12-25, `census-breaks` at `3d64378`)
+
+Same tool, flags and rules as the runs above (cargo-mutants 27.1.0, rustc 1.100.1, clean tree: `git status --porcelain` empty, own `CARGO_TARGET_DIR`, one ordinary build-slot ticket submitted 21:30:06Z, slot 21:55:15Z, finished 22:00:09Z; `cargo mutants -p ontologicant-kinds --all-features --no-shuffle -j 2 --timeout-multiplier 3`). Control: `--list` found 91 (exit 0). The unmutated baseline passed first (4 s build + 3 s test), so it never hung.
+
+| Crate | Listed | Tested | Caught | Missed | Unviable | Timeouts |
+|---|---|---|---|---|---|---|
+| `ontologicant-kinds` | 91 | 91 | 58 | 2 | 31 | 0 |
+
+58 + 2 + 31 + 0 = 91; `outcomes.json` agrees (58 CaughtMutant, 2 MissedMutant, 31 Unviable, 1 Success for the baseline). The 31 unviable are whole-function replacements by `Default::default()`-style values that do not compile (no `Default` for the return types), so no test ran against them: `Mereology::{from_graph, parts, wholes, violations}`, `Order::{find_cycle, nodes, parents, children, ancestors, descendants, roots, path}`, `reach`, `Taxonomy::{from_graph, ancestors, descendants, lowest_common_ancestors}` and five replacements each of `Taxonomy::is_a` and `Closure::explain` (the `Verdict` constructors), `Vocabulary::{decls, closure}` and `Closure::{pairs, derivation}`. The full list is in the run's `unviable.txt`; nothing in them was tested by this tool, which is the same limit as for the other crates.
+
+The two missed, both **reasoned equivalent, not proven by a test**:
+- `mereology.rs:25:9`, `Axioms::none` replaced by `Default::default()`. The function body already is `Self::default()`, and `Axioms` derives `Default`, so the mutant is the same code with another spelling.
+- `vocab.rs:79:23`, `<` to `<=` in `Vocabulary::closure` (`if e.step < slot.step { *slot = e; }`). The slot is the edge already stored for the same `(from, to)` pair, and `Step` derives `Eq` and `Ord`, so `e.step == slot.step` means the two edges are equal (same `from`, `to`, `step`); with `<=` the slot is overwritten by an equal value. No result changes. Killing it would need two different edges with equal steps for one pair, which cannot occur.
+
+### cargo-mutants on core and graph (2026-12-25, `census-breaks` at `3d64378`)
+
+Same tool, flags and rules (cargo-mutants 27.1.0, rustc 1.100.1, clean tree: `git status --porcelain` empty, own `CARGO_TARGET_DIR`, one ordinary build-slot ticket for both crates in turn, submitted 22:00:33Z, slot 22:07:06Z, finished 22:12:25Z; `cargo mutants -p <crate> --all-features --no-shuffle -j 2 --timeout-multiplier 3`). Control: `--list` found 5 and 70 (exit 0). Unmutated baselines passed first (core 17 s build + 1 s test, graph 15 s build + 3 s test), so neither hung.
+
+| Crate | Listed | Tested | Caught | Missed | Unviable | Timeouts |
+|---|---|---|---|---|---|---|
+| `ontologicant-core` | 5 | 5 | 3 | 0 | 2 | 0 |
+| `ontologicant-graph` | 70 | 70 | 59 | 0 | 11 | 0 |
+
+3 + 0 + 2 + 0 = 5 and 59 + 0 + 11 + 0 = 70; `outcomes.json` agrees for both. Nothing missed, so there is no test to add. Core lists only 5 because its id types come from one macro that cargo-mutants does not mutate and most of the crate is plain data; the unviable two are `AssertionSource::asserted` and `derived` replaced by `Default::default()` (no `Default`). Graph's 11 unviable are whole-function replacements that do not compile, so no test ran against them: `Graph::{relation, entities (twice), relations, relations_of_type, remove_relation, remove_entity, to_petgraph}` and `GraphStore for Graph` `{add_entity, add_relation, neighbours}` (full list in each run's `unviable.txt`). The same limit as for the other crates: those whole-function bodies were not mutation-tested by this tool.
