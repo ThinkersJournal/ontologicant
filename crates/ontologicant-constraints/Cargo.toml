@@ -12,9 +12,9 @@ categories.workspace = true
 readme = "../../README.md"
 
 [dependencies]
-ontologicant-core = { version = "=0.1.0", path = "../ontologicant-core" }
-ontologicant-graph = { version = "=0.1.0", path = "../ontologicant-graph" }
-ontologicant-kinds = { version = "=0.1.0", path = "../ontologicant-kinds" }
+ontologicant-core = { version = "=0.1.1", path = "../ontologicant-core" }
+ontologicant-graph = { version = "=0.1.1", path = "../ontologicant-graph" }
+ontologicant-kinds = { version = "=0.1.1", path = "../ontologicant-kinds" }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
 
