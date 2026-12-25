@@ -15,7 +15,7 @@ Comprehensive tool libraries covering the whole field of ontology and ontologica
 
 ## A first program
 
-Nothing is published yet, so depend on the crates by path while you try them (from this repository's checkout that is enough; if you use the packaged `.crate` archives instead, also add a `[patch.crates-io]` path entry for every ontologicant crate you use, because they pin each other by exact version; once the crates are on crates.io you need neither the path nor the patch, only ordinary version dependencies). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them. The crates are the directories under `crates/` of this repository; in your own `Cargo.toml`, with the checkout at `<checkout>`:
+Nothing is published yet, so depend on the crates by path while you try them (from this repository's checkout that is enough; if you use the packaged `.crate` archives instead, also add a `[patch.crates-io]` path entry for every ontologicant crate you use, because they pin each other by exact version; once the crates are on crates.io you need neither the path nor the patch, only ordinary version dependencies). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them. Even with path dependencies, cargo still reads the crates.io index, because `ontologicant-core` depends on `semanticant-core` from there (and the pack crate also on `semanticant-pack`). The crates are the directories under `crates/` of this repository; in your own `Cargo.toml`, with the checkout at `<checkout>`:
 
 ```toml
 [dependencies]

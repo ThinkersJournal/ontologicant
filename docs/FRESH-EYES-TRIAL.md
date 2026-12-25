@@ -160,3 +160,13 @@ A fresh Sonnet reader, README only, path dependency on an archive of the crate w
 **Guesses the reader logged (4, none changed an outcome):** that `ByteRange` prints with `{:?}` (the README says it is `Debug` but not `Display`); that `InvalidRange` can be printed with `{}` and `{:?}` (the README lists both traits but not the message); that `TryFrom` is in the prelude (true from edition 2021; the README does not name an edition); and it did not check the Rust 1.88 claim.  
 
 **Gaps named:** the `InvalidRange` Display text is not in the README (now added: the message for `new(5, 2)`); no `and_then` or error-handling example (prose only); the path placeholder is not a real path; whether `Verdict`/`Reason` implement `Display` is not stated. It could not check the Rust 1.88 claim, `semanticant` 0.2.0 or the cited commit from the README alone. Nothing in the README was wrong.
+
+## Trial 17: reader on the root README and examples/README.md (2026-12-24, tree a0fc529, unpublished, path dependencies)
+
+A fresh Sonnet reader was given only `README.md` and `examples/README.md` of a `git archive` of the tree, and wrote one new program using five crates (core, graph, kinds, identity, alignment): a taxonomy question in one graph, then `propose` and `accept` across two graphs, then `to_text`. Report as returned by the reader, not re-run by me:
+
+- Compile errors: 0, warnings: 0, built and ran first try. Slot wait 1267 s.
+- Output ended with the 12-field `accept` line and `Feline == feline: true`.
+- Files opened: the two READMEs only.
+- Guesses, one line each, none changed the outcome: import path of `AssertionSource` (README allows either); import path of `Graph`/`RelationType`; `CorrespondenceId` implements `Display` (README shows `c0` but not the trait); `.unwrap()` on `from_graph`, `propose`, `accept`; the `side` closure copied from the README; `Ref.entity` taken from `add_entity`; expected one proposal; expected a score such as 0.9 (README does not say how a name match scores); whether kinds and alignment share core types.
+- Gap seen: cargo fetched `semanticant-core` 0.1.2 from crates.io while building; neither README says a build needs the registry index. Not yet fixed.

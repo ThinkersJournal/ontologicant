@@ -1,0 +1,3 @@
+proposals: 1; same before: false
+same after apply: true
+same after undo: false; log length: 2

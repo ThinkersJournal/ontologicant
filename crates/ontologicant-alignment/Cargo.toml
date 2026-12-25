@@ -18,6 +18,10 @@ ontologicant-identity = { version = "=0.1.1", path = "../ontologicant-identity" 
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
 
+[dev-dependencies]
+ontologicant-kinds = { version = "=0.1.1", path = "../ontologicant-kinds" }
+ontologicant-constraints = { version = "=0.1.1", path = "../ontologicant-constraints" }
+
 [features]
 # `Alignment::to_json` / `from_json`
 json = ["dep:serde", "dep:serde_json"]

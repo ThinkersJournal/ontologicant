@@ -117,3 +117,45 @@ fn a_violation_and_a_reason_have_exactly_the_fields_the_readme_names() {
     assert!(span.is_none());
     assert!(note.contains("e0"));
 }
+
+#[test]
+fn cardinality_bounds_are_inclusive_on_both_sides_and_one_outside_fails() {
+    // min 2, max 3, every entity: the subject with n outgoing `eats` edges is a violation exactly when n < 2 or n > 3.
+    // The target entities have no outgoing edges, so they are violations too and are ignored by looking at the subject.
+    let mut seen = Vec::new();
+    for n in 1..=4usize {
+        let mut g = Graph::new();
+        let subject = g.add_entity("subject");
+        for i in 0..n {
+            let target = g.add_entity(&format!("t{i}"));
+            g.add_relation(
+                subject,
+                RelationType::new("eats"),
+                target,
+                AssertionSource::asserted("t"),
+            )
+            .unwrap();
+        }
+        let mut set = ConstraintSet::new();
+        set.add(Constraint::Cardinality {
+            rtype: RelationType::new("eats"),
+            min: 2,
+            max: Some(3),
+            of: None,
+        });
+        let report = set.check(&g, &RelationType::new("is-a")).unwrap();
+        let hit = report.violations.iter().find(|v| v.entities[0] == subject);
+        if let Some(v) = hit {
+            assert_eq!(
+                v.reasons[0].note,
+                format!("e0 has {n} \"eats\" relation(s), allowed 2..=3")
+            );
+        }
+        seen.push((n, hit.is_some()));
+    }
+    assert_eq!(
+        seen,
+        [(1, true), (2, false), (3, false), (4, true)],
+        "1 is below min, 2 and 3 are the bounds, 4 is above max"
+    );
+}

@@ -1,0 +1,2 @@
+consistent: false
+[constraints.disjoint] e2 is of kind e0 and of kind e1, which are declared disjoint

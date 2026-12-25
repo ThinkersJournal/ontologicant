@@ -137,3 +137,27 @@ Baseline exit 0 on a scratch copy of the tracked files. Each break below was app
 | core `json` widened to include serde_json | exit 1, "core json feature is exactly dep:serde" missing |
 | graph names `ant-trace` | exit 1, "names ant-trace" |
 | graph's core pin made a plain "0.1.0" | exit 1, "not an exact pin" |
+
+## Examples, docs.rs check and the end-to-end flow test: hand breaks (2026-12-24, branch `examples-docs`)
+
+Hand breaks of one line in a scratch copy of the committed tree (`git archive`, own `CARGO_TARGET_DIR`, sources touched after copying). Controls passed first: `scripts/check-examples.sh` "all 6 examples match their expected output"; `scripts/check-docs.sh` "docs of 8 crates build with no warnings"; `readme_flow` ok. A first run of the four flow breaks had a failing control (the test related two entities of one graph, which `accept` refuses with `SameGraph`: a mistake in the test, the README rule being right) and is not counted; the table below is the rerun on the fixed test.
+
+| Break | Result |
+|---|---|
+| core `ids`: parse `e4` instead of `e3` | exit 1, `ids` output differs |
+| graph `text_form`: label `cat` to `kat` | exit 1, `text_form` differs |
+| identity `merge_undo`: alias `Cat` to `Dog` | exit 101 (no proposal, the example panics) |
+| constraints `disjoint`: tom no longer a dog | exit 1, `disjoint` differs |
+| alignment `equivalent`: the retract line removed | exit 1, `equivalent` differs |
+| pack `load_graph`: version `1.2.3` to `1.2.4` | exit 1, `load_graph` differs |
+| a broken intra-doc link ``[`NoSuchThing`]`` in the core crate docs | `check-docs.sh` exit 1, `error: unresolved link to NoSuchThing` for both feature sets |
+| flow: the alignment accept dropped | panic at `assert!(alignment.equivalent(..))` |
+| flow: the identity `apply` dropped | panic at `assert!(ix.same(..))` |
+| flow: the Disjoint accept dropped | panic at the `disjoint` assert |
+| flow: the retract dropped | panic at `assert!(!alignment.equivalent(..))` |
+
+The docs check found one real fault before any break: the graph crate docs linked ``[`Graph::to_json`]`` and ``[`Graph::from_json`]``, which exist only with the `json` feature, so the links were broken with default features (fixed: plain code spans).
+
+### README facts about features and dependencies (2026-12-24, `scripts/check-readme-facts.sh`)
+
+Control: exits 0 on the committed tree, and its positive controls find `json`, `to_json` and a sibling dependency in the graph crate. Hand breaks, each restored with `git checkout`: a `json` feature added to kinds (exit 1), to pack (exit 1); `pub fn to_json` added to core (exit 1); core's `json` feature widened to also pull `serde_json` (exit 1); graph depending on `ant-trace` (exit 1). Not run in CI yet.

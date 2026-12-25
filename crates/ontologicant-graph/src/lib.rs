@@ -6,7 +6,7 @@
 //! * [`GraphStore`] is the trait other stores can implement; [`Graph`] is the in-memory reference store.
 //!
 //! # JSON (feature `json`)
-//! [`Graph::to_json`] / [`Graph::from_json`] carry the same information as the text form, as
+//! `Graph::to_json` / `Graph::from_json` (they exist only with the `json` feature, so these are not links) carry the same information as the text form, as
 //! `{"version":1,"next_entity":n,"next_relation":n,"entities":[{"id":0,"label":".."}],"relations":[{"id","from","rtype","to","assertion":{"source","origin":"Asserted"|"Derived"}}]}`,
 //! checked by the same invariants (unique ids, declared endpoints, ids below the counters).
 //!
