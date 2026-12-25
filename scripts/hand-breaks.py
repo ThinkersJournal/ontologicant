@@ -234,7 +234,7 @@ def main():
         open(path, "wb").write(text.replace(o, n).encode("utf-8"))
         rc, passed, failed, built = test(crate, tree, os.path.join(rd, f"{i}.log"))
         open(path, "wb").write(orig)
-        st = subprocess.run(["git", "status", "--porcelain"], cwd=tree, capture_output=True, text=True).stdout.strip()
+        st = "" if subprocess.run(["git", "diff", "--quiet"], cwd=tree).returncode == 0 else "tree differs from the commit"
         if rc == 0:
             res = "SURVIVES"
         elif not built or (rc != 0 and not failed):
