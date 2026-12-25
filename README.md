@@ -23,7 +23,7 @@ ontologicant-graph = "0.1.1"
 ontologicant-kinds = "0.1.1"
 ```
 
-Put the program below inside `fn main() { ... }` of a new binary crate (`cargo new`); it prints one line, shown after it.
+Put the program below inside `fn main() { ... }` of a new binary crate (`cargo new`); it prints one line, shown after it. The programs further down need more crates, all at the same `0.1.1`: identity, `ontologicant-identity`; alignment, `ontologicant-core`, `ontologicant-graph`, `ontologicant-identity` and `ontologicant-alignment`; constraints, `ontologicant-constraints`, `ontologicant-graph` and `ontologicant-kinds`; pack, `ontologicant-pack` with `semanticant-core` and `semanticant-pack` (see its bullet). Each program's `use` lines show which crates it takes.
 
 
 ```rust
@@ -68,7 +68,7 @@ ix.apply(&proposals[0], AssertionSource::asserted("reviewer")).unwrap();
 assert!(ix.same(a, b));
 ```
 
-- `ontologicant-alignment`: `propose(Side, Side, &NormalisedMatcher) -> Result<Vec<Correspondence>, _>`, then `Alignment::new()`, `accept(&correspondence, source) -> Result<..>` and `equivalent(&Ref, &Ref)`. A `Side` is `Side { name: &GraphName, graph: &Graph, identity: None }` (`identity` is an `Option<&IdentityIndex>`); `GraphName::new("a")` returns a `Result`; a `Ref` is `Ref { graph: GraphName, entity: EntityId }`. Add `ontologicant-graph`, `ontologicant-identity` and `ontologicant-core` (for `AssertionSource`) as dependencies:
+- `ontologicant-alignment`: `propose(Side, Side, &NormalisedMatcher) -> Result<Vec<Correspondence>, _>`, then `Alignment::new()`, `accept(&correspondence, source) -> Result<CorrespondenceId, AlignError>` (the program below keeps only the `unwrap()`, not the id) and `equivalent(&Ref, &Ref)`. A `Side` is `Side { name: &GraphName, graph: &Graph, identity: None }` (`identity` is an `Option<&IdentityIndex>`); `GraphName::new("a")` returns a `Result`; a `Ref` is `Ref { graph: GraphName, entity: EntityId }`. Add `ontologicant-graph`, `ontologicant-identity` and `ontologicant-core` (for `AssertionSource`) as dependencies:
 
 ```rust
 use ontologicant_alignment::{propose, Alignment, GraphName, Ref, Side};
