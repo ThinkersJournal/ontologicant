@@ -50,6 +50,26 @@ breakcase() { # id, file, old, new, then cargo args for the red run
   restore "$f"
 }
 
+if [ -n "$BATCH2" ]; then
+  say "== BATCH 2: control, then known-bads =="
+  run_tests b2base -p ontologicant-alignment || { say "CONTROL RED: stopping"; exit 1; }
+  say "  control line: $(grep -E '^test claims::a_structural_proposal_pairs_the_neighbours_of_an_anchor_and_scores_them \.\.\. ' "$R/b2base.log" | tr -d '\r')"
+  bash scripts/check-example.sh > "$R/b2ex0.log" 2>&1; say "  check-example.sh control: exit=$? : $(tr -d '\r' < "$R/b2ex0.log" | tr '\n' ' ')"
+  A=crates/ontologicant-alignment/src/lib.rs
+  breakcase K4 $A '            if shared > 0 {' '            if shared > 1 {' -p ontologicant-alignment
+  breakcase K5 $A 'shared as f64 / (ln.len() + rn.len() - shared) as f64' 'shared as f64 / (ln.len() + rn.len()) as f64' -p ontologicant-alignment
+  Q=crates/ontologicant-kinds/examples/quickstart.rs
+  keep $Q
+  if edit $Q 'AssertionSource::asserted("example")' 'AssertionSource::asserted("exampl")'; then
+    bash scripts/check-example.sh > "$R/b2exK3.log" 2>&1; say "  K3 quickstart source name changed (output unchanged): check-example.sh exit=$? (1 = red): $(tr -d '\r' < "$R/b2exK3.log" | head -c 200 | tr '\n' ' ')"
+  else say "  K3 anchor failed"; fi
+  restore $Q
+  bash scripts/check-example.sh > "$R/b2ex9.log" 2>&1; say "  check-example.sh restored control: exit=$?"
+  run_tests b2after -p ontologicant-alignment; say "  restored control exit=$?"
+  say "finished=$(date -u +%FT%TZ)"
+  exit 0
+fi
+
 if [ -n "$TESTS" ]; then
   # Tests written for weak rows of docs/README-CLAIMS.md: green control, then one known-bad each, red by name.
   say "== NEW TESTS: control, then known-bads =="
