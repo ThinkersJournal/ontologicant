@@ -23,7 +23,7 @@ ontologicant-graph = "0.1.1"
 ontologicant-kinds = "0.1.1"
 ```
 
-Put the program below inside `fn main() { ... }` of a new binary crate (`cargo new`); it prints one line, shown after it. The programs further down need more crates, all at the same `0.1.1`: identity, `ontologicant-identity`; alignment, `ontologicant-core`, `ontologicant-graph`, `ontologicant-identity` and `ontologicant-alignment`; constraints, `ontologicant-constraints`, `ontologicant-graph` and `ontologicant-kinds`; pack, `ontologicant-pack`, `ontologicant-core`, `ontologicant-graph`, `semanticant-core` and `semanticant-pack` (the last two at `0.1.2`; see its bullet). Each program's `use` lines show which crates it takes.
+Put the program below inside `fn main() { ... }` of a new binary crate (`cargo new`) (a program that already has its own `fn main`, like the pack one further down, goes in as it is); it prints one line, shown after it. The programs further down need more crates, all at the same `0.1.1`: identity, `ontologicant-identity`; alignment, `ontologicant-core`, `ontologicant-graph`, `ontologicant-identity` and `ontologicant-alignment`; constraints, `ontologicant-constraints`, `ontologicant-graph` and `ontologicant-kinds`; pack, `ontologicant-pack`, `ontologicant-core`, `ontologicant-graph`, `semanticant-core` and `semanticant-pack` (the last two at `0.1.2`; see its bullet). Each program's `use` lines show which crates it takes.
 
 
 ```rust

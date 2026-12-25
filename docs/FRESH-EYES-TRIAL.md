@@ -190,3 +190,21 @@ A fresh Sonnet (model pinned) given only a copy of `README.md` at 69b0165, empty
 - The `fn main` sentence: the reader wrapped the block in `fn main` as the sentence says (agent's report).
 - Gap named, not fixed: the dependency block under "A first program" lists graph and kinds only, so a reader who wants alignment has to find the alignment bullet further down for the other crates (mild snag, no error). Also `accept` returning `Result<CorrespondenceId, _>` is stated in prose but the alignment code block ignores the return value.
 - Covers: core, graph, identity, alignment (with trial 18: graph, kinds). Not covered by any reader: constraints, pack, `ant-trace`.
+
+## Trial 20: constraints, pack and `ant-trace` from crates.io (2026-12-25, README of eab5bd0 plus the `ant-trace` README): FAIL on the pack part
+
+A fresh Sonnet (model pinned) given only the root README and `crates/ant-trace/README.md`, one program meant to use `ontologicant-constraints`, `ontologicant-pack` and `ant-trace`. Report is the agent's own (not re-run).
+
+- Resolved from crates.io at 0.1.1: `ant-trace`, core, graph, kinds, identity, constraints, pack; `semanticant-core` and `semanticant-pack` 0.1.2 (agent's report of cargo's lines).
+- Constraints: done from the README alone, one violation reported. `ant-trace`: done from its README alone (`Reason`, `ByteRange`, `Verdict` printed).
+- **Pack: not done.** The README named `Pack::from_parts` and `graph(&pack, "file")` with no signature, no `Manifest` or `FileEntry` or provenance, and no versions for `semanticant-core` or `semanticant-pack` (the reader wrote `"*"`; cargo took 0.1.2). Four compile errors, all in the pack attempt (`from_parts` takes two arguments and returns a `Result`; `Manifest` has fields `files`, `kind`, `lang`, `schema`, `provenance` and others). The reader fell back to a line that only type-checks `graph` and said so.
+- Fix: the pack bullet now holds the `load_graph` example (compiled as a `readme-check` doctest) and the 0.1.2 versions. Verified by trial 21, below.
+
+## Trial 21: pack only, README with the pack example (2026-12-25, README of d5bd638)
+
+A fresh Sonnet (model pinned), root README only, task: build a pack in memory holding a graph with "dog" and "animal", load it back, print the entity count and the assertion source; expected output written before running. I read its `Cargo.toml`, `Cargo.lock` and `main.rs` afterwards (not re-run).
+
+- Dependency lines as the README gives them: `ontologicant-pack`, `-core`, `-graph` at `"0.1.1"`; `semanticant-core` and `semanticant-pack` at `"0.1.2"`. Everything from crates.io; no `ant-trace`.
+- 0 compile errors, 0 warnings, first run. Output `entities: 2`, `source: pack:demo@1.2.3`, the same as predicted and as the README's.
+- Limit of the check: the program prints no labels, so renaming "cat" to "dog" changes neither line; the output does not show that the loaded data is the data written.
+- Gap named: line 26 said every program goes inside `fn main`, while the pack program carries its own. Fixed after the trial (one parenthesis); no reader has re-read it.
