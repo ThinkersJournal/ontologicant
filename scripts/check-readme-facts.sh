@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Checks three README sentences about features and dependencies by reading the tracked manifests and sources.
 # Every check has a positive control: the same grep must find the thing in a crate where it is present.
 set -euo pipefail

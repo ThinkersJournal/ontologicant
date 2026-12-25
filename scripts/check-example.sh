@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Runs the quickstart example and checks its printed output equals the block the README shows
 # (the first ```text block after the line "Output of the example:").
 set -euo pipefail
