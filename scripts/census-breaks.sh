@@ -10,6 +10,8 @@ OUT="$R/RESULT.txt"; : > "$OUT"
 say() { echo "$*" | tee -a "$OUT"; }
 say "commit=$(git rev-parse "$COMMIT") started=$(date -u +%FT%TZ) rustc=$(rustc --version)"
 cd "$SC" || exit 2
+# git archive stamps files with the commit time, older than the reused target dir: touch every file so cargo rebuilds
+find . -type f -exec touch {} +
 git init -q . && git add -A >/dev/null 2>&1 || say "scratch git init failed"
 
 edit() { # file old new : assert exactly one anchor, then replace
