@@ -1,0 +1,120 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Hand-break census for docs/README-CLAIMS.md: runs in a scratch copy of a commit, never in the checkout.
+# Usage: scripts/census-breaks.sh <commit> <result-dir>   (run under build-slot; writes <result-dir>/RESULT.txt)
+COMMIT=${1:?commit}; R=${2:?result dir}
+mkdir -p "$R"; SC="$R/tree"; rm -rf "${SC:?}"; mkdir -p "$SC"
+git archive "$COMMIT" | tar -x -C "$SC" || { echo "archive failed"; exit 2; }
+export CARGO_TARGET_DIR="$R/target"
+OUT="$R/RESULT.txt"; : > "$OUT"
+say() { echo "$*" | tee -a "$OUT"; }
+say "commit=$(git rev-parse "$COMMIT") started=$(date -u +%FT%TZ) rustc=$(rustc --version)"
+cd "$SC" || exit 2
+git init -q . && git add -A >/dev/null 2>&1 || say "scratch git init failed"
+
+edit() { # file old new : assert exactly one anchor, then replace
+python -I - "$1" "$2" "$3" <<'P'
+import sys
+p, old, new = sys.argv[1:4]
+s = open(p, encoding='utf-8', newline='').read()
+if '\r\n' in s:
+    old = old.replace('\n', '\r\n'); new = new.replace('\n', '\r\n')
+n = s.count(old)
+if n != 1:
+    print("ANCHOR COUNT", n, "for", old); sys.exit(3)
+open(p, 'w', encoding='utf-8', newline='').write(s.replace(old, new))
+P
+}
+
+run_tests() { # label, then cargo args; prints exit and failing test names
+  local label=$1; shift
+  cargo test --locked --all-features --no-fail-fast "$@" > "$R/$label.log" 2>&1
+  local rc=$?
+  say "  [$label] exit=$rc passed_lines=$(grep -c '^test .* ok$' "$R/$label.log") failed_lines=$(grep -c '^test .* FAILED$' "$R/$label.log")"
+  grep -E '^test .* FAILED$' "$R/$label.log" | sed 's/^/    RED: /' | tee -a "$OUT"
+  return $rc
+}
+
+restore() { cp "$R/orig/$(echo "$1" | tr '/' '_')" "$1"; }
+keep() { mkdir -p "$R/orig"; cp "$1" "$R/orig/$(echo "$1" | tr '/' '_')"; }
+
+breakcase() { # id, file, old, new, then cargo args for the red run
+  local id=$1 f=$2 old=$3 new=$4; shift 4
+  keep "$f"
+  say "BREAK $id: $f"
+  if ! edit "$f" "$old" "$new"; then say "  ANCHOR FAILED (not applied); break $id invalid"; restore "$f"; return; fi
+  say "  applied: $(diff <(cat "$R/orig/$(echo "$f" | tr '/' '_')") "$f" | grep -c '^[<>]') changed diff lines"
+  run_tests "break$id" "$@"; say "  break $id result: exit=$? (nonzero = red)"
+  restore "$f"
+}
+
+say "== BASELINE (clean control, must be 0) =="
+run_tests base_kinds -p ontologicant-kinds; b1=$?
+run_tests base_constraints -p ontologicant-constraints; b2=$?
+run_tests base_alignment -p ontologicant-alignment; b3=$?
+run_tests base_core_graph -p ontologicant-core -p ontologicant-graph; b4=$?
+say "baseline exits: kinds=$b1 constraints=$b2 alignment=$b3 core_graph=$b4"
+if [ $b1 -ne 0 ] || [ $b2 -ne 0 ] || [ $b3 -ne 0 ] || [ $b4 -ne 0 ]; then say "BASELINE NOT GREEN: breaks not run"; exit 1; fi
+
+say "== FIVE CLAIM BREAKS =="
+if [ -z "$REST" ]; then
+breakcase 1 crates/ontologicant-kinds/src/taxonomy.rs 'format!("{a} is below {b} via {}", chain.join(" -> "))' 'format!("{a} below {b} via {}", chain.join(" -> "))' -p ontologicant-kinds
+breakcase 2 crates/ontologicant-constraints/src/lib.rs 'which are declared disjoint' 'which are disjoint' -p ontologicant-constraints
+fi
+breakcase 3 crates/ontologicant-alignment/src/lib.rs '        reached.contains(b)
+    }
+
+    /// Whether `a` is strictly broader' '        reached.contains(b) || a == b
+    }
+
+    /// Whether `a` is strictly broader' -p ontologicant-alignment
+breakcase 4 crates/ontologicant-kinds/src/mereology.rs '    pub fn none() -> Self {
+        Self::default()' '    pub fn none() -> Self {
+        Self::default().with(Axiom::WeakSupplementation)' -p ontologicant-kinds
+breakcase 5 crates/ontologicant-core/src/lib.rs '    EntityId,
+    "e"' '    EntityId,
+    "E"' -p ontologicant-core -p ontologicant-graph -p ontologicant-kinds
+
+say "== EXAMPLE SCRIPT under breaks 1 and 2 (check-examples.sh must exit 1) =="
+for spec in "1|crates/ontologicant-kinds/src/taxonomy.rs|format!(\"{a} is below {b} via {}\", chain.join(\" -> \"))|format!(\"{a} below {b} via {}\", chain.join(\" -> \"))" "2|crates/ontologicant-constraints/src/lib.rs|which are declared disjoint|which are disjoint"; do
+  IFS='|' read -r id f old new <<<"$spec"
+  keep "$f"; if edit "$f" "$old" "$new"; then
+    bash scripts/check-examples.sh > "$R/ex$id.log" 2>&1; say "  check-examples under break $id: exit=$? (1 = red)"
+  else say "  anchor failed for break $id example run"; fi
+  restore "$f"
+done
+bash scripts/check-examples.sh > "$R/ex0.log" 2>&1; say "  check-examples restored control: exit=$? (0 = green)"
+
+if [ -z "$REST" ]; then
+say "== CARDINALITY (item 70) =="
+run_tests card_base -p ontologicant-constraints --test claims cardinality_bounds_are_inclusive_on_both_sides_and_one_outside_fails; say "  green baseline exit above"
+F=crates/ontologicant-constraints/src/lib.rs
+breakcase C1 $F 'n < u64::from(min)' 'n <= u64::from(min)' -p ontologicant-constraints --test claims cardinality_bounds_are_inclusive_on_both_sides_and_one_outside_fails
+breakcase C2 $F 'n > u64::from(m)' 'n >= u64::from(m)' -p ontologicant-constraints --test claims cardinality_bounds_are_inclusive_on_both_sides_and_one_outside_fails
+
+say "== COMPILE_FAIL CODE ENFORCEMENT (stable rustdoc) =="
+CF="$R/cf"; rm -rf "${CF:?}"; mkdir -p "$CF/src"
+cat > "$CF/Cargo.toml" <<'T'
+[package]
+name = "cf"
+version = "0.0.0"
+edition = "2024"
+T
+cat > "$CF/src/lib.rs" <<'T'
+//! ```compile_fail,E0596
+//! let v = vec![1]; v.push(2);
+//! ```
+//! ```compile_fail,E0599
+//! struct S; S.nothing();
+//! ```
+//! ```compile_fail,E0596
+//! let x: u8 = undefined_name;
+//! ```
+//! ```compile_fail,E0599
+//! let x: u8 = "text";
+//! ```
+T
+( cd "$CF" && cargo test --doc > "$R/cf.log" 2>&1; say "  cf doctests exit=$? ; lines: $(grep -E '^test .* (ok|FAILED)$' "$R/cf.log" | sed 's/^/\n    /' | tr -d '\r')" )
+say "  expected if codes ARE enforced: the two real-code doctests ok, the two wrong-code doctests FAILED; if all four ok, stable rustdoc does not enforce the code"
+fi
+say "finished=$(date -u +%FT%TZ)"
