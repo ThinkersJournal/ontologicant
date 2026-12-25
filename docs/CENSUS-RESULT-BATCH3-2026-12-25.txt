@@ -1,0 +1,24 @@
+commit=bd2157a055f0317aae1c24cb1fef773687175a90 started=2026-12-25T20:10:08Z rustc=rustc 1.100.1 (20ddd0171 2026-11-25)
+== BATCH 3: control, then known-bads ==
+  [b3base_identity] exit=0 passed_lines=36 failed_lines=0
+  [b3base_alignment] exit=0 passed_lines=58 failed_lines=0
+  control line: test the_readme_signatures_for_apply_undo_same_and_propose_merges_are_the_real_ones ... ok
+  control line: test json_signatures_and_one_entry_per_correspondence_retracted_ones_kept ... ok
+BREAK K6: crates/ontologicant-identity/src/lib.rs
+  applied: 2 changed diff lines
+  [breakK6] exit=101 passed_lines=0 failed_lines=0
+  break K6 result: exit=101 (nonzero = red)
+  K6 compiler lines: error[E0308]: mismatched types|   --> crates\ontologicant-identity\tests\claims.rs:19:30|   --> crates\ontologicant-identity\src\lib.rs:406:12|error[E0308]: mismatched types|  --> crates\ontologicant-identity\tests\claims.rs:33:9|error: could not compile `ontologicant-identity` (test "claims") due to 2 previous errors|
+BREAK K7: crates/ontologicant-alignment/src/lib.rs
+  applied: 1 changed diff lines
+  [breakK7] exit=101 passed_lines=0 failed_lines=4
+    RED: test json_signatures_and_one_entry_per_correspondence_retracted_ones_kept ... FAILED
+    RED: test json_has_a_documented_shape ... FAILED
+    RED: test json_is_validated_like_the_text_form ... FAILED
+    RED: test json_round_trips_and_agrees_with_the_text_form ... FAILED
+  break K7 result: exit=101 (nonzero = red)
+  [b3after_identity] exit=0 passed_lines=36 failed_lines=0
+  restored identity control exit=0
+  [b3after_alignment] exit=0 passed_lines=58 failed_lines=0
+  restored alignment control exit=0
+finished=2026-12-25T20:12:05Z
