@@ -128,6 +128,32 @@ pub struct Correspondence {
 }
 
 /// One side of a comparison: a named graph, plus optional aliases for its entities.
+///
+/// A side holds the graph by shared reference, so nothing reached through it can change the graph. This is what the
+/// README means by "neither graph was changed". Reading through a side compiles:
+///
+/// ```
+/// use ontologicant_alignment::{GraphName, Side};
+/// use ontologicant_graph::{Graph, GraphStore};
+///
+/// let mut g = Graph::new();
+/// g.add_entity("x");
+/// let n = GraphName::new("a").unwrap();
+/// let side = Side { name: &n, graph: &g, identity: None };
+/// assert_eq!(side.graph.label(ontologicant_graph::EntityId(0)).unwrap(), "x");
+/// ```
+///
+/// and changing the graph through it does not:
+///
+/// ```compile_fail
+/// use ontologicant_alignment::{GraphName, Side};
+/// use ontologicant_graph::{Graph, GraphStore};
+///
+/// let g = Graph::new();
+/// let n = GraphName::new("a").unwrap();
+/// let side = Side { name: &n, graph: &g, identity: None };
+/// side.graph.add_entity("x");
+/// ```
 #[derive(Clone, Copy, Debug)]
 pub struct Side<'a> {
     /// The graph's name.
@@ -453,6 +479,25 @@ impl Alignment {
     }
 
     /// Retract an accepted correspondence. The log keeps it, marked retracted.
+    ///
+    /// ```
+    /// use ontologicant_alignment::{propose, Alignment, GraphName, Ref, Side};
+    /// use ontologicant_core::AssertionSource;
+    /// use ontologicant_graph::{Graph, GraphStore};
+    /// use ontologicant_identity::NormalisedMatcher;
+    ///
+    /// let (mut a, mut b) = (Graph::new(), Graph::new());
+    /// let (ea, eb) = (a.add_entity("Cat"), b.add_entity("cat"));
+    /// let (na, nb) = (GraphName::new("a").unwrap(), GraphName::new("b").unwrap());
+    /// let side = |name, graph| Side { name, graph, identity: None };
+    /// let proposals = propose(side(&na, &a), side(&nb, &b), &NormalisedMatcher).unwrap();
+    /// let mut alignment = Alignment::new();
+    /// let id = alignment.accept(&proposals[0], AssertionSource::asserted("reviewer")).unwrap();
+    /// let (ra, rb) = (Ref { graph: na, entity: ea }, Ref { graph: nb, entity: eb });
+    /// assert!(alignment.equivalent(&ra, &rb));
+    /// alignment.retract(id).unwrap();
+    /// assert!(!alignment.equivalent(&ra, &rb)); // retracted: no longer live
+    /// ```
     pub fn retract(&mut self, id: CorrespondenceId) -> Result<(), AlignError> {
         let e = self
             .log

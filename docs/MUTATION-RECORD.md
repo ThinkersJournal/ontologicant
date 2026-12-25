@@ -42,11 +42,98 @@ Per-crate mutant counts at this head, from `--list`: ant-trace 16, core 5, graph
 - Three enum-variant tests (core `Origin`, identity `OpKind` log, kinds declared-only `Property`) pass on the real code and each fails under a one-line edit (`derived` sets Asserted; `split` logs Merge; `declare` stores Reflexive for Irreflexive).
 - Per-crate runs at main e6ac15f (detached worktree, `cargo mutants -p <crate> --all-features --no-shuffle -j 2 --timeout-multiplier 3`; each tested count equals its `--list` count, 0 timeouts):
   - `ontologicant-graph`: 70 listed, 70 tested: 59 caught, 0 missed, 11 unviable.
-  - `ontologicant-kinds`: 91 listed, 91 tested: 58 caught, 2 missed, 31 unviable. The 2 missed are two of the three named equivalents above (`mereology.rs` 24:9 `Axioms::none`, `vocab.rs` 79:23 `<` to `<=`).
-  - `ontologicant-identity`: 97 listed, 97 tested: 81 caught, 1 missed, 15 unviable. The missed one is the named equivalent 417:34.
+  - `ontologicant-kinds`: 91 listed, 91 tested: 58 caught, 2 missed, 31 unviable. The 2 missed are two of the three named equivalents above (equivalent by reasoning, not proven) (`mereology.rs` 24:9 `Axioms::none`, `vocab.rs` 79:23 `<` to `<=`).
+  - `ontologicant-identity`: 97 listed, 97 tested: 81 caught, 1 missed, 15 unviable. The missed one is the named equivalent 417:34 (equivalent by reasoning, not proven).
   - `ontologicant-constraints`: 58 listed, 58 tested: 56 caught, 0 missed, 2 unviable.
   - `ontologicant-alignment`: 92 listed, 92 tested: 82 caught, 0 missed, 10 unviable.
   No new survivor: the three misses are the same three reasoned-equivalent mutants as before, not proved equivalent. Unviable mutants did not compile, so no test ran against them.
 
 ## `ontologicant-alignment` after Narrower, Broader and Disjoint (2026-12-23)
 `cargo mutants -p ontologicant-alignment --all-features --no-shuffle -j 2 --timeout-multiplier 3` on branch `relations-row5` at its code commit (ca6a9db minus later docs-only commits; the library source is unchanged since): 124 listed by `--list`, 124 tested; **112 caught, 0 missed, 12 unviable, 0 timeouts**. The 12 unviable did not compile, so no test ran against them: `Relation::from_word`, `propose`, `propose_structural` (and its `adjacency`), `Alignment::log`, `live`, `accept`, `push`, `equivalents` and `class` replaced by `Default::default()`-style bodies, plus one `&&` to `||` in `propose` that does not compile. After the code, seven one-line hand breaks of the new logic (inverse dropped, `Broader` read as `Narrower`, `Disjoint` not symmetric, `equivalents` reading every relation, no cycle check, disjointness inherited upwards, the text form losing the relation) each failed at least one named test in `tests/relations.rs`, with an unchanged baseline passing.
+
+## Claim tests: README sentences that had no failing test (2026-12-24)
+An audit of the README (outside the relations section) found 12 behaviour sentences with no test that fails when they are false. Thirteen tests were added in `tests/claims.rs` of six crates (core 2, kinds 2, constraints 1, identity 1, alignment 3, ant-trace 4). All pass on the real code. Each was then run against one hand-made source break in a scratch copy of the tree (the repository tree is not touched), and the named test failed while the others in that crate's file passed:
+- core `lib.rs`: the id parser adds one: `an_entity_id_parses_back_from_its_printed_form`.
+- kinds `taxonomy.rs`: the is-a reason reads "under" instead of "is below": `the_is_a_reason_note_names_the_chain_with_ids_not_labels`.
+- kinds `mereology.rs`: weak supplementation reads direct parts only: `weak_supplementation_reports_an_indirect_proper_part_too`.
+- constraints `lib.rs`: the two classes swap places in the disjointness reason: `a_disjointness_reason_names_the_offender_and_the_two_classes_by_id`.
+- identity `lib.rs`: `apply` merges the wrong pair: `apply_returns_the_op_id_that_undo_then_takes_back`.
+- alignment `lib.rs`: structural proposals say `Narrower`: `structural_proposals_are_equivalent`.
+- ant-trace `reason.rs`: `and_then` puts the new reasons first: `map_and_and_then_keep_reasons_in_the_order_they_were_added`; `range.rs`: `start >= end` is refused: `an_empty_range_is_valid_and_is_not_bound_to_any_text`.
+Not broken by an edit: `proposing_and_accepting_changes_neither_graph` and `merging_in_an_identity_index_never_changes_a_graph`, because `propose`, `accept` and `merge` take no mutable graph, so the type system already forbids the change; the tests record the sentence, they are not evidence against a mutant. Also not tested: that the identity crate needs no graph crate (a dependency fact; the identity test crate cannot import the graph crate, which the first compile of a draft test showed).
+
+## Quickstart example: hand breaks (2026-12-24, on da7bada)
+
+`scripts/check-example.sh` run on a scratch copy of the committed tree, with the example edited by hand (hand breaks, not a mutation tool). The control (unedited) exits 0 with "example output matches README". Each break exits non-zero:
+
+| Break of the example | Exit | What failed |
+|---|---|---|
+| drop the second relation (cat is-a animal) | 101 | `assert!(verdict.value)` panics |
+| reverse the first relation | 101 | the same assert |
+| ask `is_a(animal, tabby)` | 101 | the same assert |
+| bind the entities in the other order | 1 | printed `e2 is below e0 via e2 -> e1 -> e0`, README says `e0 ... e2` |
+| change the print format to `({}) {}` | 1 | the printed line differs from the README block |
+
+Also, changing one character of the README block (`e2` to `e3`) with the example untouched exits 1 and prints both outputs (run on 096aa72). An earlier run of this table had its control fail, because the script called the WSL `bash` launcher; the table above is the rerun with Git's bash and a passing control.
+
+## Claim tests, second batch: hand breaks (2026-12-24, on da7bada plus the new test files)
+
+Ten hand breaks (an edit of one source line in a scratch copy, own `CARGO_TARGET_DIR`; not a mutation tool), each run against the test file that should catch it. The controls (nothing edited) passed: `claims_accept` 9 of 9. Every break failed its named test and nothing else:
+
+| Break | Failed test |
+|---|---|
+| alignment `accept`: SameGraph check off | `a_thing_against_itself_is_a_same_graph_error`, `two_things_of_one_graph_relate_through_a_stand_in_in_another` |
+| duplicate check in one direction only | `narrower_then_the_reverse_narrower_is_already_accepted_not_a_cycle` |
+| new id counts live entries only | `a_pair_accepted_again_after_retraction_gets_a_new_id` |
+| `retracted` written as `gone` in the text form | `the_text_form_has_no_header_one_line_per_entry_and_keeps_retracted_lines` |
+| reason joined as `rule=note` | the same text-form test |
+| `disjoint`: right side not inherited | `disjoint_is_inherited_by_anything_narrower_than_the_right_side_too` |
+| `equivalents` reversed | `equivalents_are_sorted_whatever_order_they_were_accepted_in` |
+| ant-trace `Verdict::new` starts with a reason | `a_new_verdict_starts_with_no_reasons` (and `map_and_and_then_keep_reasons_in_the_order_they_were_added`) |
+| ant-trace `TryFrom` swaps its arguments | `try_from_a_reversed_pair_gives_the_same_error_as_new` |
+| graph stores every relation as asserted | `relations_yield_id_from_rtype_to_and_the_source_they_were_asserted_with` |
+
+Two runs of this table were not valid and are not counted: one had two anchors that matched twice and so applied nothing, and one had a control that failed because cargo reused a stale build (a copy with old file times). Both are the reason the final run touches every source after copying and prints each control. Not covered by a test (named, not hidden): a `compile_fail` for passing a std `Range` or tuple to `Reason::at`; `e<n>` reason text for the cardinality, functional, inverse-functional, irreflexive, domain/range, extensionality and no-chain reasons; the README's `GraphStore`-must-be-imported sentence.
+
+## Doctests and the last claim tests: hand breaks (2026-12-24)
+
+Which tree: 0fc18ce (the head before this commit) plus the source and test changes committed in the commit that holds this record; the copies were taken from that working tree, and the only change after the runs is this record and the trial 16 guess count. Hand breaks of one source line in a scratch copy with its own `CARGO_TARGET_DIR`, every source file touched after copying so cargo rebuilds. Controls passed first.
+
+Doctests (`cargo test --doc`), control 18 ok:
+
+| Break | Failed doctest |
+|---|---|
+| graph `to_text` header `ontologicant-graph 1` to `9` | `Graph::to_text` (and the crate example) |
+| `Taxonomy::is_a`: no chain answers true | `Taxonomy::is_a` |
+| `IdentityIndex::undo` does not record the undo | `IdentityIndex::undo` (and the crate example) |
+| `Alignment::retract` does not retract | `Alignment::retract` |
+| `ConstraintSet::to_text` appends a tab | `ConstraintSet::to_text` |
+| `ByteRange` given `From<Range<usize>>` and `From<(i32, i32)>` | both `compile_fail` blocks on `Reason::at` (the compiling control above them passes unbroken) |
+| `Graph` given an inherent `add_entity` | the `compile_fail` block on `Graph` (GraphStore must be imported) |
+
+`every_kind_of_violation_writes_its_reason_with_ids_never_labels` (constraints; all six constraint kinds, offender id present, no entity label): control 2 of 2 tests ok; writing the id with `{e:?}` in the irreflexive, cardinality, functional/inverse-functional or domain/range reason each failed this test and no other.
+
+Last three (same method, on 0fc18ce plus e948ebd's content plus the three new tests committed in the commit holding this paragraph; controls: constraints 3 of 3 ok, kinds claims 4 of 4 ok):
+
+- `the_no_chain_reason_names_both_ends_by_id_not_label`: writing `{a:?}` in the no-chain reason fails it, and only it.
+- `the_extensionality_reason_names_both_wholes_by_id_not_label`: writing `{a:?}` in the Extensionality reason fails it, and only it.
+- `a_violation_and_a_reason_have_exactly_the_fields_the_readme_names` (an exhaustive struct pattern, for the README's "reason text is free text, the only structured thing is a violation's `entities`"): adding a `pub structured: bool` field to `Violation` (and its one construction site, so the library itself still compiles) makes the test binary fail to compile. Observed on a rerun of that break (control 3 of 3 ok first): `error[E0027]: pattern does not mention field `structured`` at `crates/ontologicant-constraints/tests/claims.rs:109`, then `could not compile `ontologicant-constraints` (test "claims") due to 1 previous error`; the library itself built.
+
+Every one of the six constraint reason sites (cardinality, irreflexive, functional, inverse-functional, domain, range) went through one test; the break table above broke four source sites. The functional and inverse-functional reasons share one site (`{what}`), as do domain and range, so no reason kind's text is unbroken, but the sites inside the shared formatters were broken once each, not once per kind.
+
+## ontologicant-alignment, rerun after the relations and claim tests (2026-12-24)
+
+`cargo mutants -p ontologicant-alignment --all-features --no-shuffle -j 2 --timeout-multiplier 3` (own `CARGO_TARGET_DIR`, via the build slot), started 2026-12-24T12:47Z on the `claim-tests` worktree, whose head at that time was 20654ab (clean tree; the commit time of 20654ab is 12:14Z). `cargo mutants --list` beforehand: 124; the run printed `Found 124 mutants to test` and `124 mutants tested in 7m: 112 caught, 12 unviable`: **124 listed, 124 tested, 112 caught, 0 missed, 12 unviable, 0 timeouts** (`outcomes.json`: missed 0, timeout 0). The unmutated baseline passed first (18 s build, 4 s test). The library source of this crate differs from 1908e51 only in `///` doc comments (checked: no non-doc line differs in `git diff 1908e51 20654ab`), and from the run recorded for #15 (92 then 124 listed, 0 missed) by those doc comments and by tests only. The 12 unviable mutants (`unviable.txt`): 11 whole-function replacements that do not compile (no `Default` for the return type), and one operator mutant that does not compile either, `lib.rs:194:25` replace `&&` with `||` in `propose` (a type error). That one is unviable, not caught; no test was run against it.
+
+## README facts script (scripts/check-readme-facts.sh) at the claim-tests tree
+
+Baseline exit 0 on a scratch copy of the tracked files. Each break below was applied once (file compared against its backup, so it did apply), then the script run: all six exit 1 with the named message; restored tree exits 0.
+
+| Break | Result |
+|---|---|
+| `json` feature added to kinds | exit 1, "kinds has a json feature" |
+| `json` feature added to pack | exit 1, "pack has a json feature" |
+| `pub fn to_json` added to core | exit 1, "core has to_json/from_json" |
+| core `json` widened to include serde_json | exit 1, "core json feature is exactly dep:serde" missing |
+| graph names `ant-trace` | exit 1, "names ant-trace" |
+| graph's core pin made a plain "0.1.0" | exit 1, "not an exact pin" |

@@ -389,6 +389,20 @@ impl IdentityIndex {
     }
 
     /// Cancel an earlier merge or split. The log keeps both; later ops are replayed on top.
+    ///
+    /// ```
+    /// use ontologicant_identity::{AssertionSource, EntityId, IdentityIndex, NormalisedMatcher};
+    ///
+    /// let (a, b) = (EntityId(0), EntityId(1));
+    /// let mut ix = IdentityIndex::new();
+    /// ix.add_alias(a, "Cat", AssertionSource::asserted("example"));
+    /// ix.add_alias(b, "cat", AssertionSource::asserted("example"));
+    /// let proposals = ix.propose_merges(&NormalisedMatcher);
+    /// let merged = ix.apply(&proposals[0], AssertionSource::asserted("reviewer")).unwrap();
+    /// assert!(ix.same(a, b));
+    /// ix.undo(merged, "wrong merge", AssertionSource::asserted("reviewer")).unwrap();
+    /// assert!(!ix.same(a, b)); // undone; the log still holds both steps
+    /// ```
     pub fn undo(
         &mut self,
         target: OpId,

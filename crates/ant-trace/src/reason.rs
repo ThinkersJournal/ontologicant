@@ -27,6 +27,26 @@ impl Reason {
         }
     }
     /// A reason about a range of the text.
+    ///
+    /// The range must already be a [`ByteRange`] (or a type with its own `From<..> for ByteRange`). This compiles:
+    ///
+    /// ```
+    /// use ant_trace::{ByteRange, Reason};
+    /// let r = Reason::at("rule", ByteRange::new(0, 3).unwrap(), "note");
+    /// assert_eq!(r.span, Some(ByteRange::new(0, 3).unwrap()));
+    /// ```
+    ///
+    /// and a std range or a tuple does not:
+    ///
+    /// ```compile_fail
+    /// use ant_trace::Reason;
+    /// let _ = Reason::at("rule", 0..3, "note");
+    /// ```
+    ///
+    /// ```compile_fail
+    /// use ant_trace::Reason;
+    /// let _ = Reason::at("rule", (0, 3), "note");
+    /// ```
     pub fn at(rule: &'static str, span: impl Into<ByteRange>, note: impl Into<String>) -> Self {
         Self {
             rule,

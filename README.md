@@ -41,7 +41,13 @@ for reason in &verdict.reasons {
 }
 ```
 
-`Taxonomy::from_graph` returns an error naming the cycle if the relation has one. To turn an id in a reason back into a name, call `graph.label(id)`. `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at these versions `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs.
+`Taxonomy::from_graph` returns an error naming the cycle if the relation has one. To turn an id in a reason back into a name, call `graph.label(id)`. `GraphStore` must be imported or `add_entity` and `add_relation` are not in scope. A `Verdict` has `value` and `reasons`; at these versions `Verdict` and `Reason` come from `semanticant-core` (re-exported as `ontologicant_core::{Verdict, Reason}`, so you need no extra dependency to read them). `ant-trace` has its own `Reason`, `Verdict` and `ByteRange` that these crates do not use yet; do not mix the two sets of types in one program. See `UPGRADING.md`. The runnable version is the crate-level example in `crates/ontologicant-kinds/src/lib.rs`, which `cargo test --doc` runs. The same program is `crates/ontologicant-kinds/examples/quickstart.rs`; CI runs it with `cargo run -p ontologicant-kinds --example quickstart` and checks that it prints exactly this.
+
+Output of the example:
+
+```text
+[kinds.taxonomy.is-a-chain] e0 is below e2 via e0 -> e1 -> e2
+```
 
 Where to start in the other crates (each has a runnable crate-level example at the top of its `src/lib.rs`, run by `cargo test --doc`):
 
@@ -192,9 +198,9 @@ let (tabby, cat) = (g.add_entity("tabby"), g.add_entity("cat"));
 assert_eq!(with_names(&g, &format!("{tabby} is below {cat}, ok")), "tabby is below cat, ok");
 ```
 
-`identity` works on ids only: merging in an `IdentityIndex` never changes a graph. The `readme-check` doctest compiles every block here.
+`identity` works on ids only: no `IdentityIndex` method takes a graph, so merging in one cannot change a graph. An alignment `Side` holds its graph as `&Graph`, so a graph cannot be changed through it (a `compile_fail` doctest on `Side` shows that). The `readme-check` doctest compiles every block here.
 
-The spec is `docs/SPEC-STEP1.md`. The core, graph, identity, constraints and alignment crates have an optional `json` feature (`to_json` / `from_json`) that round-trips and validates like the text forms; kinds and pack have none. The graph, kinds, identity, constraints, pack and alignment crates have a crate-level example that runs as a doc test; the code sketches in the spec are design pseudo-code, not compiled.
+The spec is `docs/SPEC-STEP1.md`. The graph, identity, constraints and alignment crates have an optional `json` feature (`to_json` / `from_json`) that round-trips and validates like the text forms. The core crate's `json` feature only adds `serde` derives to the shared types (it has no `to_json`); kinds and pack have no `json` feature. The graph, kinds, identity, constraints, pack and alignment crates have a crate-level example that runs as a doc test; the code sketches in the spec are design pseudo-code, not compiled.
 
 Part of the field-library layer of the AnalysAnt family: these libraries are toolsets that AnalysAnt's lenses (and other projects, such as
 SageAnt) use as dependencies. The standing rule (CireSnave, 2026-11-18): if a project needs a tool that falls in this field, the tool is

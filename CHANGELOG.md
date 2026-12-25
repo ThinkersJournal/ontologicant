@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 - 2026-12-25 (allocated by pm-assist; tests, doc examples and CI steps, not breaking)
+
+- Tests and doc examples for README claims, two CI steps that check the README's feature, dependency and quickstart facts, and the mutation and trial records. No change to behaviour.
+
 ## 0.1.0 - 2026-12-24 (allocated by pm-assist; BREAKING)
 
 - **Breaking:** `Entry` gains a public `relation`; `AlignError` gains `NarrowerCycle`; `Relation` is `non_exhaustive`.
