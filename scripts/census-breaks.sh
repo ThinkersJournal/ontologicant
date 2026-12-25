@@ -50,6 +50,37 @@ breakcase() { # id, file, old, new, then cargo args for the red run
   restore "$f"
 }
 
+if [ -n "$NARROW" ]; then
+  # Narrow variants of break 3 (one comparison, not a blunt a == b), and the examples under breaks 1 and 2.
+  say "== NARROW BREAK 3 CANDIDATES (control first) =="
+  run_tests nbase_alignment -p ontologicant-alignment || { say "CONTROL RED: stopping"; exit 1; }
+  A=crates/ontologicant-alignment/src/lib.rs
+  OLD='        reached.contains(b)
+    }
+
+    /// Whether `a` is strictly broader'
+  breakcase N1 $A "$OLD" '        reached.contains(b) || self.equivalents(a).contains(b)
+    }
+
+    /// Whether `a` is strictly broader' -p ontologicant-alignment
+  breakcase N3 $A "$OLD" '        reached.contains(b) || (a == b && reached.is_empty())
+    }
+
+    /// Whether `a` is strictly broader' -p ontologicant-alignment
+  say "== EXAMPLES (control must be 0 and include is_a_reason; breaks 1 and 2 must exit 1) =="
+  bash scripts/check-examples.sh > "$R/nex0.log" 2>&1; say "  check-examples control: exit=$? : $(tr -d '\r' < "$R/nex0.log" | tr '\n' ' ')"
+  for spec in "1|crates/ontologicant-kinds/src/taxonomy.rs|format!(\"{a} is below {b} via {}\", chain.join(\" -> \"))|format!(\"{a} below {b} via {}\", chain.join(\" -> \"))" "2|crates/ontologicant-constraints/src/lib.rs|which are declared disjoint|which are disjoint"; do
+    IFS='|' read -r id f old new <<<"$spec"
+    keep "$f"; if edit "$f" "$old" "$new"; then
+      bash scripts/check-examples.sh > "$R/nex$id.log" 2>&1; say "  check-examples under break $id: exit=$? (1 = red); differing: $(grep -o 'example [a-z_]*: output differs' "$R/nex$id.log" | tr '\n' ' ')"
+    else say "  anchor failed for break $id"; fi
+    restore "$f"
+  done
+  bash scripts/check-examples.sh > "$R/nex9.log" 2>&1; say "  check-examples restored control: exit=$?"
+  say "finished=$(date -u +%FT%TZ)"
+  exit 0
+fi
+
 say "== BASELINE (clean control, must be 0) =="
 run_tests base_kinds -p ontologicant-kinds; b1=$?
 run_tests base_constraints -p ontologicant-constraints; b2=$?
