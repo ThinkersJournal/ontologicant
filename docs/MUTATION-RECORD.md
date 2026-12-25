@@ -228,3 +228,9 @@ Run at `bc9286c`, clean tree, cargo-mutants 27.1.0, rustc 1.100.1, `-p ant-trace
 - Caught: `ByteRange::start` and `ByteRange::end` replaced by 0 and by 1, and `InvalidRange`'s `Display::fmt` replaced by an empty `Ok`.
 - Unviable (not tested by this tool): `ByteRange::try_from`, `Reason::at`, `Verdict::because`, and `Verdict::map` and `Verdict::and_then` with four replacements each. They go in the hand-break list with the other unviable mutants.
 - Nothing was missed, so no test was added.
+
+## ontologicant-pack (cargo-mutants, 2026-12-25)
+
+Run at `09cd7f7`, clean tree, same tool and flags as the others, 23:43:12Z to 23:44:08Z. `--list` found 30 mutants; the unmutated baseline passed in 13 s build + 2 s test and never hung. Result: 30 tested, 4 caught, 0 missed, 26 unviable, 0 timeouts (4 + 0 + 26 + 0 = 30; `outcomes.json` agrees). It matches the earlier run of the same crate (30, 4, 26); this one has a sha and a clean tree beside it.
+
+- The 26 unviable are whole-function replacements by `Loaded::new()`-style values and `Default::default()`: `From<PackError> for LoadError`, `source_of`, and the three loaders and three `open_*` wrappers (four replacements each). They are in the hand-break list with the `ant-trace` ones.
