@@ -14,7 +14,8 @@ fn main() {
     );
     let isa = RelationType::new("is-a");
     let src = AssertionSource::asserted("example");
-    g.add_relation(tabby, isa.clone(), cat, src.clone()).unwrap();
+    g.add_relation(tabby, isa.clone(), cat, src.clone())
+        .unwrap();
     g.add_relation(cat, isa.clone(), animal, src).unwrap();
     let tax = Taxonomy::from_graph(&g, &isa).unwrap();
     for (a, b) in [(tabby, animal), (animal, tabby)] {
