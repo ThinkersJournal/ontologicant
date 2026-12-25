@@ -20,3 +20,19 @@ fn apply_returns_the_op_id_that_undo_then_takes_back() {
     assert_ne!(op, undone);
     assert!(!id.same(EntityId(1), EntityId(2)));
 }
+
+#[test]
+fn the_readme_signatures_for_apply_undo_same_and_propose_merges_are_the_real_ones() {
+    // The README's identity bullet states these signatures in prose, which nothing compiles; this does.
+    let _apply: fn(
+        &mut IdentityIndex,
+        &MergeProposal,
+        AssertionSource,
+    ) -> Result<OpId, IdentityError> = IdentityIndex::apply;
+    let _undo: fn(&mut IdentityIndex, OpId, &str, AssertionSource) -> Result<OpId, IdentityError> =
+        IdentityIndex::undo;
+    let _same: fn(&IdentityIndex, EntityId, EntityId) -> bool = IdentityIndex::same;
+    let _propose: fn(&IdentityIndex, &dyn Matcher) -> Vec<MergeProposal> =
+        IdentityIndex::propose_merges;
+    let _unit: &dyn Matcher = &NormalisedMatcher; // a unit struct: written `&NormalisedMatcher`
+}
