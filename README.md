@@ -53,7 +53,7 @@ Output of the example:
 
 Where to start in the other crates (each has a runnable crate-level example at the top of its `src/lib.rs`, run by `cargo test --doc`):
 
-- `ontologicant-identity`: `IdentityIndex::new()`, `add_alias(EntityId, &str, AssertionSource)`, `propose_merges(&NormalisedMatcher) -> Vec<MergeProposal>`, `apply(&proposal, source) -> Result<OpId, IdentityError>`, `merge(a, b, why: &str, source) -> Result<OpId, IdentityError>` (declares two entities the same directly, with no proposal, for names that do not match; `AlreadySame` if they already are), `undo(op: OpId, why: &str, source) -> Result<OpId, IdentityError>` (pass the `OpId` that `apply` returned), `same(a, b)`. `NormalisedMatcher` is a unit struct (write `&NormalisedMatcher`). Proposing changes nothing; applying is a separate logged step. An `EntityId` is `EntityId(0)`, `EntityId(1)`, ... (re-exported by the identity crate with `AssertionSource`), or one you got from `Graph::add_entity`; the identity crate does not need the graph crate:
+- `ontologicant-identity`: `IdentityIndex::new()`, `add_alias(EntityId, &str, AssertionSource)`, `propose_merges(&NormalisedMatcher) -> Vec<MergeProposal>`, `apply(&proposal, source) -> Result<OpId, IdentityError>`, `merge(a, b, why: &str, source) -> Result<OpId, IdentityError>` (declares two entities the same directly, with no proposal, for names that do not match; `AlreadySame` if they already are), `undo(op: OpId, why: &str, source) -> Result<OpId, IdentityError>` (pass the `OpId` that `apply` or `merge` returned; an op can be undone once, and an undo cannot be undone), `same(a, b)`. `NormalisedMatcher` is a unit struct (write `&NormalisedMatcher`). Proposing changes nothing; applying is a separate logged step. An `EntityId` is `EntityId(0)`, `EntityId(1)`, ... (re-exported by the identity crate with `AssertionSource`), or one you got from `Graph::add_entity`; the identity crate does not need the graph crate:
 
 ```rust
 use ontologicant_identity::{AssertionSource, EntityId, IdentityIndex, NormalisedMatcher};
@@ -68,6 +68,19 @@ let op = ix.apply(&proposals[0], AssertionSource::asserted("reviewer")).unwrap()
 assert!(ix.same(a, b));
 ix.undo(op, "not the same cat", AssertionSource::asserted("reviewer")).unwrap();
 assert!(!ix.same(a, b)); // undone; the log still holds both steps
+```
+
+Two entities whose names do not match are merged directly. `merge` needs no `add_alias` first and its `OpId` is undone the same way:
+
+```rust
+use ontologicant_identity::{AssertionSource, EntityId, IdentityIndex};
+
+let (tabby, kitty) = (EntityId(0), EntityId(1));
+let mut ix = IdentityIndex::new();
+let op = ix.merge(tabby, kitty, "same cat", AssertionSource::asserted("reviewer")).unwrap();
+assert!(ix.same(tabby, kitty));
+ix.undo(op, "mistake", AssertionSource::asserted("reviewer")).unwrap();
+assert!(!ix.same(tabby, kitty));
 ```
 
 - `ontologicant-alignment`: `propose(Side, Side, &NormalisedMatcher) -> Result<Vec<Correspondence>, _>`, then `Alignment::new()`, `accept(&correspondence, source) -> Result<CorrespondenceId, AlignError>` (the program below keeps only the `unwrap()`, not the id) and `equivalent(&Ref, &Ref)`. A `Side` is `Side { name: &GraphName, graph: &Graph, identity: None }` (`identity` is an `Option<&IdentityIndex>`); `GraphName::new("a")` returns a `Result`; a `Ref` is `Ref { graph: GraphName, entity: EntityId }`. Add `ontologicant-graph`, `ontologicant-identity` and `ontologicant-core` (for `AssertionSource`) as dependencies:
@@ -181,7 +194,7 @@ fn main() {
 }
 ```
 
-Loading from a directory: `ontologicant_pack::open_graph(dir: &Path, "g.txt") -> Result<Loaded<Graph>, LoadError>` gives the same `Loaded` (value and source) as `graph(&pack, ...)`; `open_constraints` and `open_identity` do the same for the other two kinds. The pack's `kind` must be the one the loader reads: `"graph"` (`KIND_GRAPH`), `"constraints"` (`KIND_CONSTRAINTS`) or `"identity"` (`KIND_IDENTITY`). `dir` holds a file named `pack.toml` and every file it lists (a missing file or a symlink is refused). The files are checked against the manifest's SHA-256 values, so a file changed after the manifest was written fails with `LoadError::Pack(PackError::ChecksumMismatch ..)`. `sha256` is the lowercase hex SHA-256 of the file's bytes (the program's `sha256_hex(body.as_bytes())`, 64 characters); `lang`, and `url` and `retrieved` under `[provenance]`, are optional. A manifest for the graph above:
+Loading from a directory (the dependencies are the in-memory program's): to make the directory, write `g.to_text()` (the program's `body`) to `g.txt`, take `sha256_hex` of those same bytes for the manifest, and save the manifest as `pack.toml` beside it. `ontologicant_pack::open_graph(dir: &Path, "g.txt") -> Result<Loaded<Graph>, LoadError>` gives the same `Loaded` (value and source) as `graph(&pack, ...)`; `open_constraints` and `open_identity` do the same for the other two kinds. The pack's `kind` must be the one the loader reads: `"graph"` (`KIND_GRAPH`), `"constraints"` (`KIND_CONSTRAINTS`) or `"identity"` (`KIND_IDENTITY`). `dir` holds a file named `pack.toml` and every file it lists (a missing file or a symlink is refused). The files are checked against the manifest's SHA-256 values, so a file changed after the manifest was written fails with `LoadError::Pack(PackError::ChecksumMismatch ..)`. `sha256` is the lowercase hex SHA-256 of the file's bytes (the program's `sha256_hex(body.as_bytes())`, 64 characters); `lang`, and `url` and `retrieved` under `[provenance]`, are optional. A manifest for the graph above:
 
 ```toml
 schema = 1
