@@ -234,3 +234,13 @@ Run at `bc9286c`, clean tree, cargo-mutants 27.1.0, rustc 1.100.1, `-p ant-trace
 Run at `09cd7f7`, clean tree, same tool and flags as the others, 23:43:12Z to 23:44:08Z. `--list` found 30 mutants; the unmutated baseline passed in 13 s build + 2 s test and never hung. Result: 30 tested, 4 caught, 0 missed, 26 unviable, 0 timeouts (4 + 0 + 26 + 0 = 30; `outcomes.json` agrees). It matches the earlier run of the same crate (30, 4, 26); this one has a sha and a clean tree beside it.
 
 - The 26 unviable are whole-function replacements by `Loaded::new()`-style values and `Default::default()`: `From<PackError> for LoadError`, `source_of`, and the three loaders and three `open_*` wrappers (four replacements each). They are in the hand-break list with the `ant-trace` ones.
+
+## Hand breaks for the ant-trace and pack unviable mutants, 2026-12-25 and 2026-12-26
+
+Same script and method as above, `scripts/hand-breaks.py` with `HB_ONLY` choosing the breaks: 7 for the 11 unviable `ant-trace` mutants (A01 to A07) and 14 for the 26 unviable `ontologicant-pack` mutants (P01 to P14). Where one function has four unviable replacements (`Verdict::map`, `Verdict::and_then`, each loader), I chose two or three wrong values that cover what the four vary, so this is not one break per mutant.
+
+- Run at `a5963c6` (read 2026-12-26 00:12Z): control green for five crates (kinds 35, core 5, graph 33, ant-trace 19, pack 12 passed); known-bad red by name; 66 of 66 anchors exactly once; 20 of 21 red by name (A01 to A04, A06, A07, P01 to P14), 1 survived, 0 failed to build, 0 not applied.
+- Survived: A05 (`Verdict::map` returns its reasons reversed). The only `map` test used one reason, so no order could show. Added `map_keeps_three_reasons_in_the_order_they_were_added`.
+- Run at `0e62122` (only the known-bad and A05, control first, read 2026-12-26 00:27Z): control green (ant-trace 20, pack 12); A05 red by exactly the new test.
+- Restore read after both runs: `git diff --quiet` in the scratch tree exit 0.
+- Limits: each break is one wrong value I chose; red by name shows only that the tests can see that wrong value. The 2 kinds mutants cargo-mutants missed stay reasoned equivalent.
