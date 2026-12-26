@@ -208,3 +208,22 @@ A fresh Sonnet (model pinned), root README only, task: build a pack in memory ho
 - 0 compile errors, 0 warnings, first run. Output `entities: 2`, `source: pack:demo@1.2.3`, the same as predicted and as the README's.
 - Limit of the check: the program prints no labels, so renaming "cat" to "dog" changes neither line; the output does not show that the loaded data is the data written.
 - Gap named: line 26 said every program goes inside `fn main`, while the pack program carries its own. Fixed after the trial (one parenthesis); no reader has re-read it.
+
+## Trials 22 to 29: eight rounds on the root README and `examples/README.md` (2026-12-26), stopped by rule
+
+Eight rounds, each a fresh Sonnet (model pinned) given only a copy of `README.md` and `examples/README.md` in an empty folder, read-only: it ran nothing and compiled nothing, so every count is a lead from reading, not a measurement. Each reported gap was then checked by me against the code or the text before it was counted. Rounds 1 to 4 used four goals, rounds 5 and 6 five (the fifth: check a constraint and read the report), round 7 a different five (merge and undo, make and load a pack directory, a constraint report, run an example and compare it, the first program), round 8 the same prompt as round 6.
+
+| Round | Tree | Reader's count | Verified | What was fixed |
+|---|---|---|---|---|
+| 1 | `census-breaks-records` before `517aa26` (commit ids in this column are that branch's) | 4 | 3 | `undo` example, loading a pack from a directory, the clone command |
+| 2 | after `517aa26` | 2 | 2 | `merge` named, a pack directory and its `pack.toml` shown |
+| 3 | after `ed6dcdf` | 3 | 3 | `merge` program, how to make a pack directory, examples need no feature flag |
+| 4 | after `c8ea492` | 1 | 1 | the examples README counts (seven `.expected` of eight examples) |
+| 5 | after `00f656c` | 2 | 2 | the wrap-in-`fn main` rule, a whole make-and-load program |
+| 6 | `3be4913` | 0 | 0 | nothing |
+| 7 | `census-stack` `69f17b9b` | 0, three leads | 0 gaps, 1 lead real | the make-and-load program now says it prints `entities: 2` |
+| 8 | `census-stack-r2` `940c836f` | 3 | 0 | nothing |
+
+Round 8's three reported gaps, each checked: (1) "examples need a checkout": the root README only says CI runs the quickstart, and `examples/README.md` gives the clone URL, which the reader found for its goal 4; not a gap. (2) "`semanticant` 0.1.2 against 0.1.1": the published `ontologicant-core` 0.1.1 requires `semanticant-core` 0.1.2 in its `Cargo.toml`, so one version and one set of types; not a gap. (3) "the dependencies are the in-memory program's": the pack dependencies are listed at `README.md` lines 26 and 148 and the reader said copying them works; not a gap.
+
+Stopped by rule: verified 0 on a like-for-like repeat (rounds 6 and 8, same prompt), with round 7's leads closed. Verified gaps by round: 3, 2, 3, 1, 2, 0, 0, 0. This is one kind of reader on one kind of task; it says nothing about code that no goal exercised, and nothing was compiled by the readers. The compiled check is `readme-check` (9 doctests at `69f17b9b`). The raw reader reports are kept outside the repository.
