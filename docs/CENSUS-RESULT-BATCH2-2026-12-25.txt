@@ -1,0 +1,25 @@
+commit=7064efc69cc52d221e4c9569e0cd5dd0d57ac391 started=2026-12-25T20:04:53Z rustc=rustc 1.100.1 (20ddd0171 2026-11-25)
+== BATCH 2: control, then known-bads ==
+  [b2base] exit=0 passed_lines=57 failed_lines=0
+  control line: test claims::a_structural_proposal_pairs_the_neighbours_of_an_anchor_and_scores_them ... ok
+  check-example.sh control: exit=0 : example program and output match README 
+BREAK K4: crates/ontologicant-alignment/src/lib.rs
+  applied: 2 changed diff lines
+  [breakK4] exit=101 passed_lines=52 failed_lines=5
+    RED: test structural_ignores_names_and_refuses_same_graph ... FAILED
+    RED: test structural_needs_anchors_and_counts_shared_neighbours ... FAILED
+    RED: test claims::structural_proposals_are_equivalent ... FAILED
+    RED: test claims::a_structural_proposal_pairs_the_neighbours_of_an_anchor_and_scores_them ... FAILED
+    RED: test structural_scoring_holds_its_measured_floor ... FAILED
+  break K4 result: exit=101 (nonzero = red)
+BREAK K5: crates/ontologicant-alignment/src/lib.rs
+  applied: 2 changed diff lines
+  [breakK5] exit=101 passed_lines=55 failed_lines=2
+    RED: test structural_needs_anchors_and_counts_shared_neighbours ... FAILED
+    RED: test claims::a_structural_proposal_pairs_the_neighbours_of_an_anchor_and_scores_them ... FAILED
+  break K5 result: exit=101 (nonzero = red)
+  K3 quickstart source name changed (output unchanged): check-example.sh exit=1 (1 = red): README program differs from crates/ontologicant-kinds/examples/quickstart.rs README: useontologicant_graph::{AssertionSource,Graph,GraphStore,RelationType};useontologicant_kinds::Taxonomy;letmutg=Grap
+  check-example.sh restored control: exit=0
+  [b2after] exit=0 passed_lines=57 failed_lines=0
+  restored control exit=0
+finished=2026-12-25T20:06:35Z
