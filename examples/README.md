@@ -12,6 +12,7 @@ Each crate that has a program to show keeps it in its own `examples/` folder, so
 | `ontologicant-alignment` | `equivalent` | Propose, accept and retract a correspondence between two graphs. |
 | `ontologicant-pack` | `load_graph` | Build a verified graph pack in memory and load a graph from it. |
 | `ontologicant-kinds` | `quickstart` | The root README's first program (see below). |
+| `ontologicant-kinds` | `is_a_reason` | An is-a answer, true and false, with its reason text (ids, never labels). |
 
 ## Run one
 
