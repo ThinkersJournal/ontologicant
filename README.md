@@ -53,7 +53,7 @@ Output of the example:
 
 Where to start in the other crates (each has a runnable crate-level example at the top of its `src/lib.rs`, run by `cargo test --doc`):
 
-- `ontologicant-identity`: `IdentityIndex::new()`, `add_alias(EntityId, &str, AssertionSource)`, `propose_merges(&NormalisedMatcher) -> Vec<MergeProposal>`, `apply(&proposal, source) -> Result<OpId, IdentityError>`, `undo(op: OpId, why: &str, source) -> Result<OpId, IdentityError>` (pass the `OpId` that `apply` returned), `same(a, b)`. `NormalisedMatcher` is a unit struct (write `&NormalisedMatcher`). Proposing changes nothing; applying is a separate logged step. An `EntityId` is `EntityId(0)`, `EntityId(1)`, ... (re-exported by the identity crate with `AssertionSource`), or one you got from `Graph::add_entity`; the identity crate does not need the graph crate:
+- `ontologicant-identity`: `IdentityIndex::new()`, `add_alias(EntityId, &str, AssertionSource)`, `propose_merges(&NormalisedMatcher) -> Vec<MergeProposal>`, `apply(&proposal, source) -> Result<OpId, IdentityError>`, `merge(a, b, why: &str, source) -> Result<OpId, IdentityError>` (declares two entities the same directly, with no proposal, for names that do not match; `AlreadySame` if they already are), `undo(op: OpId, why: &str, source) -> Result<OpId, IdentityError>` (pass the `OpId` that `apply` returned), `same(a, b)`. `NormalisedMatcher` is a unit struct (write `&NormalisedMatcher`). Proposing changes nothing; applying is a separate logged step. An `EntityId` is `EntityId(0)`, `EntityId(1)`, ... (re-exported by the identity crate with `AssertionSource`), or one you got from `Graph::add_entity`; the identity crate does not need the graph crate:
 
 ```rust
 use ontologicant_identity::{AssertionSource, EntityId, IdentityIndex, NormalisedMatcher};
@@ -132,7 +132,7 @@ assert!(!alignment.equivalent(&tabby, &cat)); // narrower is not equivalent
 ```
 
 - `ontologicant-constraints`: `ConstraintSet::add(Constraint::Disjoint { a, b })` then `check(&graph, &relation_type)`; the report lists each violation with reasons.
-- `ontologicant-pack`: loads a verified SemanticAnt data pack (`Pack::from_parts`, then `graph(&pack, "file")`). Add `ontologicant-core`, `ontologicant-graph`, `semanticant-core = "0.1.2"` and `semanticant-pack = "0.1.2"` as dependencies (the pack's manifest and file-hash types live in those two). A pack is a manifest (`name`, `version`, `kind`, `schema`, `lang`, `provenance`, and `files`, each with a name and the SHA-256 of its bytes) plus the files' bytes by name; `Pack::from_parts` checks them and returns a `Result`. To load from a directory instead, `open_graph(dir, "file")` (and `open_constraints`, `open_identity`) opens the pack in `dir`: a `pack.toml` manifest (the fields above, a `[provenance]` table, and one `[[files]]` entry per file with its `name` and `sha256`) beside the files it lists. It checks the files against the manifest's SHA-256 values and then reads the named file; a file changed after the manifest was written fails with `LoadError::Pack(PackError::ChecksumMismatch ..)`. The program below builds one in memory holding a graph's text form, loads the graph back, and prints `entities: 2` then `source: pack:demo@1.2.3` (`graph` returns the graph with its assertion source):
+- `ontologicant-pack`: loads a verified SemanticAnt data pack (`Pack::from_parts`, then `graph(&pack, "file")`). Add `ontologicant-core`, `ontologicant-graph`, `semanticant-core = "0.1.2"` and `semanticant-pack = "0.1.2"` as dependencies (the pack's manifest and file-hash types live in those two). A pack is a manifest (`name`, `version`, `kind`, `schema`, `lang`, `provenance`, and `files`, each with a name and the SHA-256 of its bytes) plus the files' bytes by name; `Pack::from_parts` checks them and returns a `Result`. To load from a directory instead, see after the program. The program below builds one in memory holding a graph's text form, loads the graph back, and prints `entities: 2` then `source: pack:demo@1.2.3` (`graph` returns the graph with its assertion source):
 
 ```rust
 use ontologicant_core::{AssertionSource, RelationType};
@@ -179,6 +179,24 @@ fn main() {
     println!("entities: {}", loaded.value.entities().count());
     println!("source: {}", loaded.source.source);
 }
+```
+
+Loading from a directory: `ontologicant_pack::open_graph(dir: &Path, "g.txt") -> Result<Loaded<Graph>, LoadError>` gives the same `Loaded` (value and source) as `graph(&pack, ...)`; `open_constraints` and `open_identity` do the same for the other two kinds. The pack's `kind` must be the one the loader reads: `"graph"` (`KIND_GRAPH`), `"constraints"` (`KIND_CONSTRAINTS`) or `"identity"` (`KIND_IDENTITY`). `dir` holds a file named `pack.toml` and every file it lists (a missing file or a symlink is refused). The files are checked against the manifest's SHA-256 values, so a file changed after the manifest was written fails with `LoadError::Pack(PackError::ChecksumMismatch ..)`. `sha256` is the lowercase hex SHA-256 of the file's bytes (the program's `sha256_hex(body.as_bytes())`, 64 characters); `lang`, and `url` and `retrieved` under `[provenance]`, are optional. A manifest for the graph above:
+
+```toml
+schema = 1
+name = "demo"
+version = "1.2.3"
+kind = "graph"
+
+[provenance]
+source = "hand-written"
+licence = "MIT OR Apache-2.0"
+credit = "example"
+
+[[files]]
+name = "g.txt"
+sha256 = "<64 lowercase hex characters>"
 ```
 
 `AssertionSource`, `EntityId` and the other ids are defined in `ontologicant-core`; the graph and identity crates re-export what their own API uses, so either import path works.
