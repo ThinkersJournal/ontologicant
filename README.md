@@ -23,7 +23,7 @@ ontologicant-graph = "0.1.1"
 ontologicant-kinds = "0.1.1"
 ```
 
-Put the program below inside `fn main() { ... }` of a new binary crate (`cargo new`) (a program that already has its own `fn main`, like the pack one further down, goes in as it is); it prints one line, shown after it. The programs further down need more crates, all at the same `0.1.1`: identity, `ontologicant-identity`; alignment, `ontologicant-core`, `ontologicant-graph`, `ontologicant-identity` and `ontologicant-alignment`; constraints, `ontologicant-constraints`, `ontologicant-graph` and `ontologicant-kinds`; pack, `ontologicant-pack`, `ontologicant-core`, `ontologicant-graph`, `semanticant-core` and `semanticant-pack` (the last two at `0.1.2`; see its bullet). Each program's `use` lines show which crates it takes.
+Put the program below inside `fn main() { ... }` of a new binary crate (`cargo new`); every program further down that shows no `fn main` of its own goes inside one the same way, and one that has its own (like the pack ones) goes in as it is. To try several, give each its own file under `src/bin/` and run it with `cargo run --bin <name>`; it prints one line, shown after it. The programs further down need more crates, all at the same `0.1.1`: identity, `ontologicant-identity`; alignment, `ontologicant-core`, `ontologicant-graph`, `ontologicant-identity` and `ontologicant-alignment`; constraints, `ontologicant-constraints`, `ontologicant-graph` and `ontologicant-kinds`; pack, `ontologicant-pack`, `ontologicant-core`, `ontologicant-graph`, `semanticant-core` and `semanticant-pack` (the last two at `0.1.2`; see its bullet). Each program's `use` lines show which crates it takes.
 
 
 ```rust
@@ -210,6 +210,45 @@ credit = "example"
 [[files]]
 name = "g.txt"
 sha256 = "<64 lowercase hex characters>"
+```
+
+The whole route in one program (the same graph, the manifest from `format!` with the real hash, then `open_graph`; `LoadError` and `PackError`, the error types, are also exported by `ontologicant_pack`):
+
+```rust
+use ontologicant_core::{AssertionSource, RelationType};
+use ontologicant_graph::{Graph, GraphStore};
+use ontologicant_pack::open_graph;
+use semanticant_pack::sha256_hex;
+
+fn main() {
+    let mut g = Graph::new();
+    let cat = g.add_entity("cat");
+    let animal = g.add_entity("animal");
+    g.add_relation(
+        cat,
+        RelationType::new("is-a"),
+        animal,
+        AssertionSource::asserted("example"),
+    )
+    .unwrap();
+    let body = g.to_text();
+
+    let dir = std::env::temp_dir().join(format!("ontologicant-readme-pack-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("g.txt"), &body).unwrap();
+    let manifest = format!(
+        "schema = 1\nname = \"demo\"\nversion = \"1.2.3\"\nkind = \"graph\"\n\n\
+         [provenance]\nsource = \"hand-written\"\nlicence = \"MIT OR Apache-2.0\"\ncredit = \"example\"\n\n\
+         [[files]]\nname = \"g.txt\"\nsha256 = \"{}\"\n",
+        sha256_hex(body.as_bytes())
+    );
+    std::fs::write(dir.join("pack.toml"), manifest).unwrap();
+
+    let loaded = open_graph(&dir, "g.txt").unwrap();
+    assert_eq!(loaded.value.to_text(), body);
+    println!("entities: {}", loaded.value.entities().count());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
 ```
 
 `AssertionSource`, `EntityId` and the other ids are defined in `ontologicant-core`; the graph and identity crates re-export what their own API uses, so either import path works.
