@@ -161,3 +161,86 @@ The docs check found one real fault before any break: the graph crate docs linke
 ### README facts about features and dependencies (2026-12-24, `scripts/check-readme-facts.sh`)
 
 Control: exits 0 on the committed tree, and its positive controls find `json`, `to_json` and a sibling dependency in the graph crate. Hand breaks, each restored with `git checkout`: a `json` feature added to kinds (exit 1), to pack (exit 1); `pub fn to_json` added to core (exit 1); core's `json` feature widened to also pull `serde_json` (exit 1); graph depending on `ant-trace` (exit 1). Not run in CI yet.
+
+### cargo-mutants on alignment and identity (2026-12-25, `census-breaks` at `8c57220`)
+
+Tool: cargo-mutants 27.1.0, rustc 1.100.1. Run in the `ontologicant-wt-census` worktree, clean tree (`git status --porcelain` empty), own `CARGO_TARGET_DIR`, one ordinary build-slot ticket (submitted 20:13:31Z, slot 20:23:39Z, finished 20:40:21Z). Command per crate: `cargo mutants -p <crate> --all-features --no-shuffle -j 2 --timeout-multiplier 3`. Control first: `cargo mutants -p <crate> --list` found a non-zero count (124 and 97), exit 0. The unmutated baseline passed first in both (alignment 21 s build + 4 s test, identity 15 s build + 2 s test), so it never hung and a timeout would count as caught; there were none.
+
+| Crate | Listed | Tested | Caught | Missed | Unviable | Timeouts |
+|---|---|---|---|---|---|---|
+| `ontologicant-alignment` | 124 | 124 | 112 | 0 | 12 | 0 |
+| `ontologicant-identity` | 97 | 97 | 81 | 1 | 15 | 0 |
+
+Totals add up: 112 + 0 + 12 + 0 = 124 and 81 + 1 + 15 + 0 = 97, and `outcomes.json` for each crate agrees (alignment: 112 CaughtMutant, 12 Unviable, 1 Success for the baseline; identity: 81, 15, 1 MissedMutant, 1 Success). The unviable ones did not compile, so no test ran against them. The numbers equal the earlier runs (alignment 124/112/12 at `20654ab`, identity 97/81/1/15), although the tests grew since.
+
+The one missed mutant: `crates/ontologicant-identity/src/lib.rs:431:34`, replace `+` with `*` in `IdentityIndex::propose_merges` (`holders[i + 1..]` becomes `holders[i * 1..]`, the same line as the earlier 417:34 after unrelated edits above it). **Reasoned equivalent, not proven by a test:** the only change is that the inner loop also visits `a` itself, and the first statement inside it is `if self.same(a, b) { continue; }`, where `same(a, a)` is true for every `a`, so the extra pair is skipped before the matcher is called; no result, order or matcher call changes. A test that kills it would have to count matcher calls, and none happen for that pair. Not a gap in a README claim.
+
+### cargo-mutants on constraints (2026-12-25, `census-breaks` at `4be1b3a`)
+
+Same tool, flags and rules as the alignment and identity run above (cargo-mutants 27.1.0, rustc 1.100.1, clean tree: `git status --porcelain` empty, own `CARGO_TARGET_DIR`, one ordinary build-slot ticket submitted 20:41:21Z, slot 21:24:09Z, finished 21:29:14Z; `cargo mutants -p ontologicant-constraints --all-features --no-shuffle -j 2 --timeout-multiplier 3`). Control: `--list` found 58 (exit 0). The unmutated baseline passed first (23 s build + 3 s test), so it never hung.
+
+| Crate | Listed | Tested | Caught | Missed | Unviable | Timeouts |
+|---|---|---|---|---|---|---|
+| `ontologicant-constraints` | 58 | 58 | 56 | 0 | 2 | 0 |
+
+56 + 0 + 2 + 0 = 58; `outcomes.json` agrees (56 CaughtMutant, 2 Unviable, 1 Success for the baseline). Nothing was missed, so there is no test to add and nothing to reason about. The two unviable did not compile, so no test ran against them: `lib.rs:150:9` `ConstraintSet::constraints` replaced by `Vec::leak(vec![Default::default()])` (no `Default` for `Constraint`) and `lib.rs:511:5` `end_reason` replaced by `Default::default()` (no `Default` for `Reason`). The tests added today for this crate (`json_names_every_kind_in_kebab_case_and_round_trips_all_seven`, `from_text_rejects_a_wrong_field_count_for_every_kind_and_names_the_one_based_line`, the cardinality test) were in the tree for this run.
+
+### cargo-mutants on kinds (2026-12-25, `census-breaks` at `3d64378`)
+
+Same tool, flags and rules as the runs above (cargo-mutants 27.1.0, rustc 1.100.1, clean tree: `git status --porcelain` empty, own `CARGO_TARGET_DIR`, one ordinary build-slot ticket submitted 21:30:06Z, slot 21:55:15Z, finished 22:00:09Z; `cargo mutants -p ontologicant-kinds --all-features --no-shuffle -j 2 --timeout-multiplier 3`). Control: `--list` found 91 (exit 0). The unmutated baseline passed first (4 s build + 3 s test), so it never hung.
+
+| Crate | Listed | Tested | Caught | Missed | Unviable | Timeouts |
+|---|---|---|---|---|---|---|
+| `ontologicant-kinds` | 91 | 91 | 58 | 2 | 31 | 0 |
+
+58 + 2 + 31 + 0 = 91; `outcomes.json` agrees (58 CaughtMutant, 2 MissedMutant, 31 Unviable, 1 Success for the baseline). The 31 unviable are whole-function replacements by `Default::default()`-style values that do not compile (no `Default` for the return types), so no test ran against them: `Mereology::{from_graph, parts, wholes, violations}`, `Order::{find_cycle, nodes, parents, children, ancestors, descendants, roots, path}`, `reach`, `Taxonomy::{from_graph, ancestors, descendants, lowest_common_ancestors}` and five replacements each of `Taxonomy::is_a` and `Closure::explain` (the `Verdict` constructors), `Vocabulary::{decls, closure}` and `Closure::{pairs, derivation}`. The full list is in the run's `unviable.txt`; nothing in them was tested by this tool, which is the same limit as for the other crates.
+
+The two missed, both **reasoned equivalent, not proven by a test**:
+- `mereology.rs:25:9`, `Axioms::none` replaced by `Default::default()`. The function body already is `Self::default()`, and `Axioms` derives `Default`, so the mutant is the same code with another spelling.
+- `vocab.rs:79:23`, `<` to `<=` in `Vocabulary::closure` (`if e.step < slot.step { *slot = e; }`). The slot is the edge already stored for the same `(from, to)` pair, and `Step` derives `Eq` and `Ord`, so `e.step == slot.step` means the two edges are equal (same `from`, `to`, `step`); with `<=` the slot is overwritten by an equal value. No result changes. Killing it would need two different edges with equal steps for one pair, which cannot occur.
+
+### cargo-mutants on core and graph (2026-12-25, `census-breaks` at `3d64378`)
+
+Same tool, flags and rules (cargo-mutants 27.1.0, rustc 1.100.1, clean tree: `git status --porcelain` empty, own `CARGO_TARGET_DIR`, one ordinary build-slot ticket for both crates in turn, submitted 22:00:33Z, slot 22:07:06Z, finished 22:12:25Z; `cargo mutants -p <crate> --all-features --no-shuffle -j 2 --timeout-multiplier 3`). Control: `--list` found 5 and 70 (exit 0). Unmutated baselines passed first (core 17 s build + 1 s test, graph 15 s build + 3 s test), so neither hung.
+
+| Crate | Listed | Tested | Caught | Missed | Unviable | Timeouts |
+|---|---|---|---|---|---|---|
+| `ontologicant-core` | 5 | 5 | 3 | 0 | 2 | 0 |
+| `ontologicant-graph` | 70 | 70 | 59 | 0 | 11 | 0 |
+
+3 + 0 + 2 + 0 = 5 and 59 + 0 + 11 + 0 = 70; `outcomes.json` agrees for both. Nothing missed, so there is no test to add. Core lists only 5, at `lib.rs` lines 62, 79, 106 and 113: none lies inside the `id_type!` macro that defines the id types, so this run says nothing about the `e<n>` printing and parsing (hand break 5 above covers that); the unviable two are `AssertionSource::asserted` and `derived` replaced by `Default::default()` (no `Default`). Graph's 11 unviable are whole-function replacements that do not compile, so no test ran against them: `Graph::{relation, entities (twice), relations, relations_of_type, remove_relation, remove_entity, to_petgraph}` and `GraphStore for Graph` `{add_entity, add_relation, neighbours}` (full list in each run's `unviable.txt`). The same limit as for the other crates: those whole-function bodies were not mutation-tested by this tool.
+
+## Hand breaks for the unviable mutants (kinds, core, graph), 2026-12-25
+
+cargo-mutants lists whole-function replacements it cannot compile as "unviable" (kinds 31, core 2, graph 11 = 44) and never runs a test against them. `scripts/hand-breaks.py` tries each by hand with a compiling wrong value of my choosing: one edit at an anchor that occurs exactly once, the crate's own tests, then the file is restored. It runs in a scratch copy of the commit with its own target directory, and the clean control must be green first.
+
+- Run 1 at `416c08a`: control green (kinds 35, core 5, graph 31 tests passed); 45 of 45 anchors exactly once; the known-bad (the is-a reason text loses the word `is`) red by name; 42 of the 44 red by name, 2 survived, 0 failed to build, 0 not applied.
+- Red: all 31 kinds breaks (K01 to K31: constructors that drop the order, getters that read the other direction, `Verdict` constructors with the other variant or no reasons, a changed rule id, a closure that returns nothing); core C01 and C02 (`constructors_set_the_origin`); graph G02 to G05 and G07 to G11.
+- Survived: G01 (`Graph::relation` falls back to some other relation for an unknown id) and G06 (`remove_relation` returns the relation with `from` and `to` swapped). Each got a test, `relation_of_an_unknown_id_is_an_error_even_when_other_relations_exist` and `remove_relation_returns_the_relation_as_it_was_stored`.
+- Run 2 at `d3e9c59` (only the known-bad, G01 and G06, graph control first): control green (kinds 35, core 5, graph 33); the known-bad, G01 and G06 each red, G01 and G06 by exactly the new test and no other.
+- Mistake of mine: run 1 printed `restored_clean=NO` on every line because the script ran `git status --porcelain` after `git add -A`, which lists staged files. The script now uses `git diff --quiet`. The restore was read after both runs: `git diff --quiet` in the scratch tree exited 0, and exited 1 after touching a file.
+- Limits: each break is one wrong value I chose, not every possible one; a red by name shows the tests can see that wrong value, nothing more. The 2 kinds mutants cargo-mutants missed (`Axioms::none`, `Vocabulary::closure` `<` to `<=`) are still only reasoned equivalent.
+
+## ant-trace (cargo-mutants, 2026-12-25)
+
+Run at `bc9286c`, clean tree, cargo-mutants 27.1.0, rustc 1.100.1, `-p ant-trace --all-features --no-shuffle -j 2 --timeout-multiplier 3`, own target directory, 23:38:53Z to 23:39:19Z. `--list` found 16 mutants (the control: more than zero); the unmutated baseline passed in 2 s build + 2 s test and never hung. Result: 16 tested, 5 caught, 0 missed, 11 unviable, 0 timeouts (5 + 0 + 11 + 0 = 16; `outcomes.json` agrees).
+
+- Caught: `ByteRange::start` and `ByteRange::end` replaced by 0 and by 1, and `InvalidRange`'s `Display::fmt` replaced by an empty `Ok`.
+- Unviable (not tested by this tool): `ByteRange::try_from`, `Reason::at`, `Verdict::because`, and `Verdict::map` and `Verdict::and_then` with four replacements each. They go in the hand-break list with the other unviable mutants.
+- Nothing was missed, so no test was added.
+
+## ontologicant-pack (cargo-mutants, 2026-12-25)
+
+Run at `09cd7f7`, clean tree, same tool and flags as the others, 23:43:12Z to 23:44:08Z. `--list` found 30 mutants; the unmutated baseline passed in 13 s build + 2 s test and never hung. Result: 30 tested, 4 caught, 0 missed, 26 unviable, 0 timeouts (4 + 0 + 26 + 0 = 30; `outcomes.json` agrees). It matches the earlier run of the same crate (30, 4, 26); this one has a sha and a clean tree beside it.
+
+- The 26 unviable are whole-function replacements by `Loaded::new()`-style values and `Default::default()`: `From<PackError> for LoadError`, `source_of`, and the three loaders and three `open_*` wrappers (four replacements each). They are in the hand-break list with the `ant-trace` ones.
+
+## Hand breaks for the ant-trace and pack unviable mutants, 2026-12-25 and 2026-12-26
+
+Same script and method as above, `scripts/hand-breaks.py` with `HB_ONLY` choosing the breaks: 7 for the 11 unviable `ant-trace` mutants (A01 to A07) and 14 for the 26 unviable `ontologicant-pack` mutants (P01 to P14). Where one function has four unviable replacements (`Verdict::map`, `Verdict::and_then`, each loader), I chose two or three wrong values that cover what the four vary, so this is not one break per mutant.
+
+- Run at `a5963c6` (read 2026-12-26 00:12Z): control green for five crates (kinds 35, core 5, graph 33, ant-trace 19, pack 12 passed); known-bad red by name; 66 of 66 anchors exactly once; 20 of 21 red by name (A01 to A04, A06, A07, P01 to P14), 1 survived, 0 failed to build, 0 not applied.
+- Survived: A05 (`Verdict::map` returns its reasons reversed). The only `map` test used one reason, so no order could show. Added `map_keeps_three_reasons_in_the_order_they_were_added`.
+- Run at `0e62122` (only the known-bad and A05, control first, read 2026-12-26 00:27Z): control green (ant-trace 20, pack 12); A05 red by exactly the new test.
+- Restore read after both runs: `git diff --quiet` in the scratch tree exit 0.
+- Limits: each break is one wrong value I chose; red by name shows only that the tests can see that wrong value. The 2 kinds mutants cargo-mutants missed stay reasoned equivalent.
