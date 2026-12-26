@@ -12,15 +12,15 @@ categories.workspace = true
 readme = "../../README.md"
 
 [dependencies]
-ontologicant-core = { version = "=0.1.1", path = "../ontologicant-core" }
-ontologicant-graph = { version = "=0.1.1", path = "../ontologicant-graph" }
-ontologicant-identity = { version = "=0.1.1", path = "../ontologicant-identity" }
+ontologicant-core = { version = "=0.1.2", path = "../ontologicant-core" }
+ontologicant-graph = { version = "=0.1.2", path = "../ontologicant-graph" }
+ontologicant-identity = { version = "=0.1.2", path = "../ontologicant-identity" }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
 
 [dev-dependencies]
-ontologicant-kinds = { version = "=0.1.1", path = "../ontologicant-kinds" }
-ontologicant-constraints = { version = "=0.1.1", path = "../ontologicant-constraints" }
+ontologicant-kinds = { version = "=0.1.2", path = "../ontologicant-kinds" }
+ontologicant-constraints = { version = "=0.1.2", path = "../ontologicant-constraints" }
 
 [features]
 # `Alignment::to_json` / `from_json`
