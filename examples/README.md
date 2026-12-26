@@ -20,7 +20,7 @@ Each crate that has a program to show keeps it in its own `examples/` folder, so
 cargo run -p ontologicant-graph --example text_form
 ```
 
-Features: the checker runs every example with `--all-features`.
+Features: none of the seven examples calls a feature-gated API (`json`, `petgraph`), so the plain command above needs no flag; the checker runs them all with `--all-features`.
 
 ## What `.expected` means
 
