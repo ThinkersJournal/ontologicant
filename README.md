@@ -64,8 +64,10 @@ ix.add_alias(a, "Cat", AssertionSource::asserted("example"));
 ix.add_alias(b, "cat", AssertionSource::asserted("example"));
 let proposals = ix.propose_merges(&NormalisedMatcher);
 assert_eq!(proposals.len(), 1); // proposing changed nothing
-ix.apply(&proposals[0], AssertionSource::asserted("reviewer")).unwrap();
+let op = ix.apply(&proposals[0], AssertionSource::asserted("reviewer")).unwrap();
 assert!(ix.same(a, b));
+ix.undo(op, "not the same cat", AssertionSource::asserted("reviewer")).unwrap();
+assert!(!ix.same(a, b)); // undone; the log still holds both steps
 ```
 
 - `ontologicant-alignment`: `propose(Side, Side, &NormalisedMatcher) -> Result<Vec<Correspondence>, _>`, then `Alignment::new()`, `accept(&correspondence, source) -> Result<CorrespondenceId, AlignError>` (the program below keeps only the `unwrap()`, not the id) and `equivalent(&Ref, &Ref)`. A `Side` is `Side { name: &GraphName, graph: &Graph, identity: None }` (`identity` is an `Option<&IdentityIndex>`); `GraphName::new("a")` returns a `Result`; a `Ref` is `Ref { graph: GraphName, entity: EntityId }`. Add `ontologicant-graph`, `ontologicant-identity` and `ontologicant-core` (for `AssertionSource`) as dependencies:
@@ -130,7 +132,7 @@ assert!(!alignment.equivalent(&tabby, &cat)); // narrower is not equivalent
 ```
 
 - `ontologicant-constraints`: `ConstraintSet::add(Constraint::Disjoint { a, b })` then `check(&graph, &relation_type)`; the report lists each violation with reasons.
-- `ontologicant-pack`: loads a verified SemanticAnt data pack (`Pack::from_parts`, then `graph(&pack, "file")`). Add `ontologicant-core`, `ontologicant-graph`, `semanticant-core = "0.1.2"` and `semanticant-pack = "0.1.2"` as dependencies (the pack's manifest and file-hash types live in those two). A pack is a manifest (`name`, `version`, `kind`, `schema`, `lang`, `provenance`, and `files`, each with a name and the SHA-256 of its bytes) plus the files' bytes by name; `Pack::from_parts` checks them and returns a `Result`. This program builds one in memory holding a graph's text form, loads the graph back, and prints `entities: 2` then `source: pack:demo@1.2.3` (`graph` returns the graph with its assertion source):
+- `ontologicant-pack`: loads a verified SemanticAnt data pack (`Pack::from_parts`, then `graph(&pack, "file")`). Add `ontologicant-core`, `ontologicant-graph`, `semanticant-core = "0.1.2"` and `semanticant-pack = "0.1.2"` as dependencies (the pack's manifest and file-hash types live in those two). A pack is a manifest (`name`, `version`, `kind`, `schema`, `lang`, `provenance`, and `files`, each with a name and the SHA-256 of its bytes) plus the files' bytes by name; `Pack::from_parts` checks them and returns a `Result`. To load from a directory instead, `open_graph(dir, "file")` (and `open_constraints`, `open_identity`) opens the pack in `dir`: a `pack.toml` manifest (the fields above, a `[provenance]` table, and one `[[files]]` entry per file with its `name` and `sha256`) beside the files it lists. It checks the files against the manifest's SHA-256 values and then reads the named file; a file changed after the manifest was written fails with `LoadError::Pack(PackError::ChecksumMismatch ..)`. The program below builds one in memory holding a graph's text form, loads the graph back, and prints `entities: 2` then `source: pack:demo@1.2.3` (`graph` returns the graph with its assertion source):
 
 ```rust
 use ontologicant_core::{AssertionSource, RelationType};
