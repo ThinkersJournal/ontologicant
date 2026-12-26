@@ -20,11 +20,11 @@ Each crate that has a program to show keeps it in its own `examples/` folder, so
 cargo run -p ontologicant-graph --example text_form
 ```
 
-Features: none of the seven examples calls a feature-gated API (`json`, `petgraph`), so the plain command above needs no flag; the checker runs them all with `--all-features`.
+Features: none of the eight examples calls a feature-gated API (`json`, `petgraph`), so the plain command above needs no flag; the checker runs them all with `--all-features`.
 
 ## What `.expected` means
 
-Next to six of the examples sits a file with the same name and the ending `.expected`, for example
+Next to seven of the eight examples sits a file with the same name and the ending `.expected`, for example
 `crates/ontologicant-graph/examples/text_form.expected`. It holds exactly what the program should print. If your
 output differs, either the code changed behaviour or the example did, and one of them is wrong.
 
