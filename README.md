@@ -212,7 +212,7 @@ name = "g.txt"
 sha256 = "<64 lowercase hex characters>"
 ```
 
-The whole route in one program (the same graph, the manifest from `format!` with the real hash, then `open_graph`; `LoadError` and `PackError`, the error types, are also exported by `ontologicant_pack`):
+The whole route in one program (the same graph, the manifest from `format!` with the real hash, then `open_graph`; it prints `entities: 2`; `LoadError` and `PackError`, the error types, are also exported by `ontologicant_pack`):
 
 ```rust
 use ontologicant_core::{AssertionSource, RelationType};
