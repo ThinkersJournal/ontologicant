@@ -31,6 +31,6 @@ for m in $(git ls-files 'crates/ontologicant-*/Cargo.toml'); do
     case "$line" in *'version = "='*) ;; *) echo "not an exact pin: $m: $line" >&2; fail=1;; esac
   done < <(grep -E '^ontologicant-[a-z]+ *=' "$m" || true)
 done
-[ "$n" -ge 14 ] || { echo "only $n sibling dependency lines found, expected 14" >&2; fail=1; }
+[ "$n" -ge 16 ] || { echo "only $n sibling dependency lines found, expected 16" >&2; fail=1; }
 [ "$fail" -eq 0 ] && echo "readme feature and dependency facts hold"
 exit "$fail"

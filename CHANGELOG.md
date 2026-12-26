@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 - 2026-12-26 (allocated by pm-assist; examples, docs and tests, not breaking)
+
+- Examples, README claim checks and tests; no behaviour change. See the pull request for the list.
+
 ## 0.1.1 - 2026-12-25 (allocated by pm-assist; tests, doc examples and CI steps, not breaking)
 
 - Tests and doc examples for README claims, two CI steps that check the README's feature, dependency and quickstart facts, and the mutation and trial records. No change to behaviour.

@@ -32,9 +32,15 @@ jobs:
       - run: cargo test --locked --workspace --no-fail-fast
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --locked --workspace --all-features --no-fail-fast
+      - name: every example prints what its .expected file says
+        shell: bash
+        run: bash scripts/check-examples.sh
       - name: README feature and dependency facts hold
         shell: bash
         run: bash scripts/check-readme-facts.sh
+      - name: docs build for every crate with no rustdoc warnings
+        shell: bash
+        run: bash scripts/check-docs.sh
       - name: quickstart example output matches the README
         shell: bash
         run: bash scripts/check-example.sh

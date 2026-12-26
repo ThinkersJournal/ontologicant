@@ -1,0 +1,7 @@
+ontologicant-graph 1
+N	2	1
+E	0	cat
+E	1	animal
+R	0	0	1	A	is-a	example
+same text after reading back: true
+entities: 2

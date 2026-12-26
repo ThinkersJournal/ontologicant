@@ -2,7 +2,7 @@
 
 Comprehensive tool libraries covering the whole field of ontology and ontological analysis.
 
-**Status: early.** Seven crates and the shared `ant-trace` crate are built and tested, none published yet (the PM read crates.io on 2026-12-20: none of the eight names exists, so there is no reserved placeholder either):
+**Status: early.** Seven crates and the shared `ant-trace` crate are built and tested, all eight published on crates.io at 0.1.1 (read 2026-12-25):
 
 - `ant-trace`: the reason trace (`Reason`, `Verdict` and `ByteRange`) shared by the Ant projects.
 - `ontologicant-core`: stable ids, relation types, assertion sources.
@@ -15,13 +15,15 @@ Comprehensive tool libraries covering the whole field of ontology and ontologica
 
 ## A first program
 
-Nothing is published yet, so depend on the crates by path while you try them (from this repository's checkout that is enough; if you use the packaged `.crate` archives instead, also add a `[patch.crates-io]` path entry for every ontologicant crate you use, because they pin each other by exact version; once the crates are on crates.io you need neither the path nor the patch, only ordinary version dependencies). You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them. The crates are the directories under `crates/` of this repository; in your own `Cargo.toml`, with the checkout at `<checkout>`:
+Depend on the crates from crates.io; they pin each other by exact version, so use the same version for every ontologicant crate you add. You need `ontologicant-graph` and `ontologicant-kinds`; `ontologicant-core` comes in with them (and itself depends on `semanticant-core` from crates.io; the pack crate also on `semanticant-pack`). In your own `Cargo.toml`:
 
 ```toml
 [dependencies]
-ontologicant-graph = { path = "<checkout>/crates/ontologicant-graph" }
-ontologicant-kinds = { path = "<checkout>/crates/ontologicant-kinds" }
+ontologicant-graph = "0.1.1"
+ontologicant-kinds = "0.1.1"
 ```
+
+Put the program below inside `fn main() { ... }` of a new binary crate (`cargo new`) (a program that already has its own `fn main`, like the pack one further down, goes in as it is); it prints one line, shown after it. The programs further down need more crates, all at the same `0.1.1`: identity, `ontologicant-identity`; alignment, `ontologicant-core`, `ontologicant-graph`, `ontologicant-identity` and `ontologicant-alignment`; constraints, `ontologicant-constraints`, `ontologicant-graph` and `ontologicant-kinds`; pack, `ontologicant-pack`, `ontologicant-core`, `ontologicant-graph`, `semanticant-core` and `semanticant-pack` (the last two at `0.1.2`; see its bullet). Each program's `use` lines show which crates it takes.
 
 
 ```rust
@@ -66,7 +68,7 @@ ix.apply(&proposals[0], AssertionSource::asserted("reviewer")).unwrap();
 assert!(ix.same(a, b));
 ```
 
-- `ontologicant-alignment`: `propose(Side, Side, &NormalisedMatcher) -> Result<Vec<Correspondence>, _>`, then `Alignment::new()`, `accept(&correspondence, source) -> Result<..>` and `equivalent(&Ref, &Ref)`. A `Side` is `Side { name: &GraphName, graph: &Graph, identity: None }` (`identity` is an `Option<&IdentityIndex>`); `GraphName::new("a")` returns a `Result`; a `Ref` is `Ref { graph: GraphName, entity: EntityId }`. Add `ontologicant-graph`, `ontologicant-identity` and `ontologicant-core` (for `AssertionSource`) as dependencies:
+- `ontologicant-alignment`: `propose(Side, Side, &NormalisedMatcher) -> Result<Vec<Correspondence>, _>`, then `Alignment::new()`, `accept(&correspondence, source) -> Result<CorrespondenceId, AlignError>` (the program below keeps only the `unwrap()`, not the id) and `equivalent(&Ref, &Ref)`. A `Side` is `Side { name: &GraphName, graph: &Graph, identity: None }` (`identity` is an `Option<&IdentityIndex>`); `GraphName::new("a")` returns a `Result`; a `Ref` is `Ref { graph: GraphName, entity: EntityId }`. Add `ontologicant-graph`, `ontologicant-identity` and `ontologicant-core` (for `AssertionSource`) as dependencies:
 
 ```rust
 use ontologicant_alignment::{propose, Alignment, GraphName, Ref, Side};
@@ -128,7 +130,54 @@ assert!(!alignment.equivalent(&tabby, &cat)); // narrower is not equivalent
 ```
 
 - `ontologicant-constraints`: `ConstraintSet::add(Constraint::Disjoint { a, b })` then `check(&graph, &relation_type)`; the report lists each violation with reasons.
-- `ontologicant-pack`: loads a verified SemanticAnt data pack (`Pack::from_parts`, then `graph(&pack, "file")`). Its example also uses `semanticant-core` and `semanticant-pack`, so add both as dependencies.
+- `ontologicant-pack`: loads a verified SemanticAnt data pack (`Pack::from_parts`, then `graph(&pack, "file")`). Add `ontologicant-core`, `ontologicant-graph`, `semanticant-core = "0.1.2"` and `semanticant-pack = "0.1.2"` as dependencies (the pack's manifest and file-hash types live in those two). A pack is a manifest (`name`, `version`, `kind`, `schema`, `lang`, `provenance`, and `files`, each with a name and the SHA-256 of its bytes) plus the files' bytes by name; `Pack::from_parts` checks them and returns a `Result`. This program builds one in memory holding a graph's text form, loads the graph back, and prints `entities: 2` then `source: pack:demo@1.2.3` (`graph` returns the graph with its assertion source):
+
+```rust
+use ontologicant_core::{AssertionSource, RelationType};
+use ontologicant_graph::{Graph, GraphStore};
+use ontologicant_pack::{KIND_GRAPH, Pack, graph};
+use semanticant_core::Provenance;
+use semanticant_core::pack::{FileEntry, Manifest, Sha256Hex};
+use semanticant_pack::sha256_hex;
+use std::collections::HashMap;
+
+fn main() {
+    let mut g = Graph::new();
+    let cat = g.add_entity("cat");
+    let animal = g.add_entity("animal");
+    g.add_relation(
+        cat,
+        RelationType::new("is-a"),
+        animal,
+        AssertionSource::asserted("example"),
+    )
+    .unwrap();
+    let body = g.to_text();
+    let manifest = Manifest {
+        name: "demo".into(),
+        version: "1.2.3".into(),
+        kind: KIND_GRAPH.into(),
+        schema: 1,
+        lang: None,
+        provenance: Provenance {
+            source: "hand-written".into(),
+            licence: "MIT OR Apache-2.0".into(),
+            credit: "example".into(),
+            url: None,
+            retrieved: None,
+        },
+        files: vec![FileEntry {
+            name: "g.txt".into(),
+            sha256: Sha256Hex::parse(&sha256_hex(body.as_bytes())).unwrap(),
+        }],
+    };
+    let files = HashMap::from([("g.txt".to_owned(), body.into_bytes())]);
+    let pack = Pack::from_parts(manifest, files).unwrap();
+    let loaded = graph(&pack, "g.txt").unwrap();
+    println!("entities: {}", loaded.value.entities().count());
+    println!("source: {}", loaded.source.source);
+}
+```
 
 `AssertionSource`, `EntityId` and the other ids are defined in `ontologicant-core`; the graph and identity crates re-export what their own API uses, so either import path works.
 

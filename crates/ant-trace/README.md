@@ -28,13 +28,13 @@ that crate's `Span`. A type is added here only when two field libraries use it (
 
 Who uses it: the next semanticant release (0.2.0, not released yet) is meant to re-export it; nothing re-exports it today. No other crate in the OntologicAnt workspace depends on `ant-trace` yet; they pick it up through semanticant once they move to that release.
 
-Not published yet: crates.io had no crate of this name when last read (2026-12-24). Until it is, depend on it by path from a checkout of `https://github.com/ThinkersJournal/ontologicant`: the crate is the directory `crates/ant-trace` of that checkout, its version is the workspace version (0.1.0) and it needs Rust 1.88 or newer. In your `Cargo.toml`, with the checkout at `<checkout>`:
+Published on crates.io at 0.1.1 (read 2026-12-25); its version is the workspace version and it needs Rust 1.88 or newer. In your `Cargo.toml`:
 
 ```toml
 [dependencies]
-ant-trace = { path = "<checkout>/crates/ant-trace" }
+ant-trace = "0.1.1"
 ```
 
-The design note is `docs/ANT-TRACE-DESIGN-NOTE.md` in that checkout.
+The design note is `docs/ANT-TRACE-DESIGN-NOTE.md` in the OntologicAnt repository.
 
 Licensed under either of Apache-2.0 or MIT, at your option.

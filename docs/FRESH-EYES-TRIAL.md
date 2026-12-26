@@ -160,3 +160,51 @@ A fresh Sonnet reader, README only, path dependency on an archive of the crate w
 **Guesses the reader logged (4, none changed an outcome):** that `ByteRange` prints with `{:?}` (the README says it is `Debug` but not `Display`); that `InvalidRange` can be printed with `{}` and `{:?}` (the README lists both traits but not the message); that `TryFrom` is in the prelude (true from edition 2021; the README does not name an edition); and it did not check the Rust 1.88 claim.  
 
 **Gaps named:** the `InvalidRange` Display text is not in the README (now added: the message for `new(5, 2)`); no `and_then` or error-handling example (prose only); the path placeholder is not a real path; whether `Verdict`/`Reason` implement `Display` is not stated. It could not check the Rust 1.88 claim, `semanticant` 0.2.0 or the cited commit from the README alone. Nothing in the README was wrong.
+
+## Trial 17: reader on the root README and examples/README.md (2026-12-24, tree a0fc529, unpublished, path dependencies)
+
+A fresh Sonnet reader was given only `README.md` and `examples/README.md` of a `git archive` of the tree, and wrote one new program using five crates (core, graph, kinds, identity, alignment): a taxonomy question in one graph, then `propose` and `accept` across two graphs, then `to_text`. Report as returned by the reader, not re-run by me:
+
+- Compile errors: 0, warnings: 0, built and ran first try. Slot wait 1267 s.
+- Output ended with the 12-field `accept` line and `Feline == feline: true`.
+- Files opened: the two READMEs only.
+- Guesses, one line each, none changed the outcome: import path of `AssertionSource` (README allows either); import path of `Graph`/`RelationType`; `CorrespondenceId` implements `Display` (README shows `c0` but not the trait); `.unwrap()` on `from_graph`, `propose`, `accept`; the `side` closure copied from the README; `Ref.entity` taken from `add_entity`; expected one proposal; expected a score such as 0.9 (README does not say how a name match scores); whether kinds and alignment share core types.
+- Gap seen: cargo fetched `semanticant-core` 0.1.2 from crates.io while building; neither README says a build needs the registry index. Not yet fixed.
+
+## Trial 18: the README's crates.io dependency lines (2026-12-25, crates.io 0.1.1, README of 9f36558)
+
+A fresh Sonnet (model pinned) given only a copy of `README.md`, in an empty scratch dir, `cargo new trial`, the two dependency lines copied verbatim, the README's first program as `main.rs`, one `cargo run` through build-slot with its own target dir. Report is the agent's own; I read its `Cargo.toml`, `Cargo.lock` and `main.rs` afterwards (not re-run).
+
+- Resolved from crates.io: `ontologicant-core` 0.1.1, `ontologicant-graph` 0.1.1, `ontologicant-kinds` 0.1.1, plus `semanticant-core` 0.1.2 (my read of its `Cargo.lock`). `ant-trace` did not appear; the first program does not use it.
+- Compile errors: 0. Built and ran first try (slot wait 95 s, build 6.78 s). Output `[kinds.taxonomy.is-a-chain] e0 is below e2 via e0 -> e1 -> e2`, equal to the README's line (agent's comparison).
+- Files opened: `README-given.md` only (its report; not independently checked).
+- Gap named: the README never said the program belongs inside `fn main`. The reader wrapped it and changed nothing else. Fixed in the same PR by one sentence after the dependency block; no reader has re-read the fixed text.
+- Not covered: only the graph and kinds crates were added; core, identity, constraints, alignment, pack and `ant-trace` were not resolved by a reader.
+
+## Trial 19: core and alignment from crates.io, on the README with the fn main sentence (2026-12-25, README of 69b0165)
+
+A fresh Sonnet (model pinned) given only a copy of `README.md` at 69b0165, empty scratch dir, `cargo new trial`, task: use `ontologicant-core` and `ontologicant-alignment` to propose, accept, check and retract one correspondence. One `cargo run` through build-slot, own target dir. Report is the agent's own; I read its `Cargo.toml`, `Cargo.lock` and `main.rs` afterwards (not re-run).
+
+- Dependencies it used: `ontologicant-core`, `-graph`, `-identity`, `-alignment`, each `"0.1.1"`; it added graph and identity because the README's alignment bullet names them. `Cargo.lock` (my read): those four at 0.1.1 plus `semanticant-core` 0.1.2; no `ant-trace`.
+- Compile errors: 0; built and ran first try. Output (agent's report): `propose: 1 correspondence(s)`, `accept: id c0`, `equivalent after accept: true`, `retract: ok`, `equivalent after retract: false`.
+- The `fn main` sentence: the reader wrapped the block in `fn main` as the sentence says (agent's report).
+- Gap named, not fixed: the dependency block under "A first program" lists graph and kinds only, so a reader who wants alignment has to find the alignment bullet further down for the other crates (mild snag, no error). Also `accept` returning `Result<CorrespondenceId, _>` is stated in prose but the alignment code block ignores the return value.
+- Covers: core, graph, identity, alignment (with trial 18: graph, kinds). Not covered by any reader: constraints, pack, `ant-trace`.
+
+## Trial 20: constraints, pack and `ant-trace` from crates.io (2026-12-25, README of eab5bd0 plus the `ant-trace` README): FAIL on the pack part
+
+A fresh Sonnet (model pinned) given only the root README and `crates/ant-trace/README.md`, one program meant to use `ontologicant-constraints`, `ontologicant-pack` and `ant-trace`. Report is the agent's own (not re-run).
+
+- Resolved from crates.io at 0.1.1: `ant-trace`, core, graph, kinds, identity, constraints, pack; `semanticant-core` and `semanticant-pack` 0.1.2 (agent's report of cargo's lines).
+- Constraints: done from the README alone, one violation reported. `ant-trace`: done from its README alone (`Reason`, `ByteRange`, `Verdict` printed).
+- **Pack: not done.** The README named `Pack::from_parts` and `graph(&pack, "file")` with no signature, no `Manifest` or `FileEntry` or provenance, and no versions for `semanticant-core` or `semanticant-pack` (the reader wrote `"*"`; cargo took 0.1.2). Four compile errors, all in the pack attempt (`from_parts` takes two arguments and returns a `Result`; `Manifest` has fields `files`, `kind`, `lang`, `schema`, `provenance` and others). The reader fell back to a line that only type-checks `graph` and said so.
+- Fix: the pack bullet now holds the `load_graph` example (compiled as a `readme-check` doctest) and the 0.1.2 versions. Verified by trial 21, below.
+
+## Trial 21: pack only, README with the pack example (2026-12-25, README of d5bd638)
+
+A fresh Sonnet (model pinned), root README only, task: build a pack in memory holding a graph with "dog" and "animal", load it back, print the entity count and the assertion source; expected output written before running. I read its `Cargo.toml`, `Cargo.lock` and `main.rs` afterwards (not re-run).
+
+- Dependency lines as the README gives them: `ontologicant-pack`, `-core`, `-graph` at `"0.1.1"`; `semanticant-core` and `semanticant-pack` at `"0.1.2"`. Everything from crates.io; no `ant-trace`.
+- 0 compile errors, 0 warnings, first run. Output `entities: 2`, `source: pack:demo@1.2.3`, the same as predicted and as the README's.
+- Limit of the check: the program prints no labels, so renaming "cat" to "dog" changes neither line; the output does not show that the loaded data is the data written.
+- Gap named: line 26 said every program goes inside `fn main`, while the pack program carries its own. Fixed after the trial (one parenthesis); no reader has re-read it.
