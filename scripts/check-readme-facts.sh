@@ -65,6 +65,40 @@ for c in semanticant-core semanticant-pack; do
   v=$(git show :crates/ontologicant-pack/Cargo.toml | sed -n "s/^$c *= *\"\([0-9.]*\)\".*/\1/p" | head -1)
   case "$packline" in *"$c = \"$v\""*) ;; *) echo "README: the pack line does not give $c = \"$v\" as in Cargo.toml" >&2; fail=1;; esac
 done
+# README: ontologicant-core comes in with graph and kinds (each depends on it)
+for c in graph kinds; do
+  git show ":crates/ontologicant-$c/Cargo.toml" | grep -Eq '^ontologicant-core *=' || { echo "README: ontologicant-core comes in with $c, but $c does not depend on it" >&2; fail=1; }
+done
+# README: "The programs further down need more crates": each program imports exactly the crates its group lists
+need_line=$(printf '%s\n' "$readme" | grep -E 'The programs further down need more crates' | head -1 || true)
+[ -n "$need_line" ] || { echo "README: the 'programs further down need more crates' sentence not found" >&2; fail=1; }
+group_check() {
+  blk=$(fence rust "$2")
+  [ -n "$blk" ] || { echo "README: the $1 program block not found" >&2; fail=1; return; }
+  imp=$(printf '%s\n' "$blk" | grep -oE '^use (ontologicant|semanticant)_[a-z]+' | sed 's/use //; s/_/-/' | sort -u || true)
+  lst=$(printf '%s\n' "$need_line" | grep -oE "(^|[ ;])$1, [^;]*" | grep -oE '(ontologicant|semanticant)-[a-z]+' | sort -u || true)
+  [ -n "$imp" ] && [ "$imp" = "$lst" ] || { echo "README: the $1 program imports [$(echo $imp)] but the sentence lists [$(echo $lst)]" >&2; fail=1; }
+}
+group_check identity 'use ontologicant_identity::{AssertionSource, EntityId, IdentityIndex, NormalisedMatcher};'
+group_check alignment 'use ontologicant_alignment::{propose, Alignment, GraphName, Ref, Side};'
+group_check constraints 'use ontologicant_constraints::{Constraint, ConstraintSet};'
+group_check pack 'use ontologicant_pack::{KIND_GRAPH, Pack, graph};'
+# README: the alignment bullet says to add graph, identity and core
+alline=$(printf '%s\n' "$readme" | grep -E '^- `ontologicant-alignment`: `propose' | head -1 || true)
+[ -n "$alline" ] || { echo "README: the alignment bullet not found" >&2; fail=1; }
+for c in ontologicant-graph ontologicant-identity ontologicant-core; do
+  case "$alline" in *"\`$c\`"*) ;; *) echo "README: the alignment bullet does not list $c" >&2; fail=1;; esac
+done
+# README: every .md file it names in backticks is a tracked file, and UPGRADING.md covers the ant-trace and semanticant-core types
+m=0
+for f in $(printf '%s\n' "$readme" | grep -oE '`[A-Za-z0-9_./-]+\.md`' | tr -d '`' | sort -u || true); do
+  m=$((m+1))
+  git ls-files --error-unmatch -- "$f" >/dev/null 2>&1 || { echo "README names $f but it is not a tracked file" >&2; fail=1; }
+done
+[ "$m" -ge 2 ] || { echo "only $m .md files named in the README, expected 2 (UPGRADING.md and docs/SPEC-STEP1.md)" >&2; fail=1; }
+for w in ant-trace semanticant-core; do
+  git show :UPGRADING.md | grep -q -- "$w" || { echo "README sends the reader to UPGRADING.md for the $w types, which does not mention $w" >&2; fail=1; }
+done
 [ "$n" -ge 16 ] || { echo "only $n sibling dependency lines found, expected 16" >&2; fail=1; }
 [ "$fail" -eq 0 ] && echo "readme feature and dependency facts hold"
 exit "$fail"
