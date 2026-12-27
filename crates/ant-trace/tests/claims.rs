@@ -79,3 +79,24 @@ fn try_from_a_reversed_pair_gives_the_same_error_as_new() {
     let via_pair = ByteRange::try_from((5usize, 2usize)).unwrap_err();
     assert_eq!(via_new.to_string(), via_pair.to_string());
 }
+
+#[test]
+fn map_and_and_then_accept_a_closure_that_can_only_be_called_once() {
+    // README: `map` and `and_then` take `FnOnce`. Moving a captured String out makes the closure FnOnce only.
+    let s = String::from("moved");
+    let v = Verdict::new(1usize).map(move |n| (n, s));
+    assert_eq!(v.value, (1, String::from("moved")));
+    let t = String::from("again");
+    let w = Verdict::new(2usize).and_then(move |n| Verdict::new((n, t)));
+    assert_eq!(w.value, (2, String::from("again")));
+}
+
+#[test]
+fn a_reason_note_may_be_a_string_or_a_str() {
+    // README: `note: impl Into<String>`, for `Reason::new` and `Reason::at`.
+    let r = ByteRange::new(0, 1).unwrap();
+    assert_eq!(Reason::new("r", String::from("owned")).note, "owned");
+    assert_eq!(Reason::new("r", "borrowed").note, "borrowed");
+    assert_eq!(Reason::at("r", r, String::from("owned")).note, "owned");
+    assert_eq!(Reason::at("r", r, "borrowed").note, "borrowed");
+}

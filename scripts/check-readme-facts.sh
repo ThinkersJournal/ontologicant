@@ -99,6 +99,15 @@ done
 for w in ant-trace semanticant-core; do
   git show :UPGRADING.md | grep -q -- "$w" || { echo "README sends the reader to UPGRADING.md for the $w types, which does not mention $w" >&2; fail=1; }
 done
+# ant-trace README: its dependency line is a version the workspace crate satisfies (same 0.minor, patch not above the workspace patch)
+atr=$(git show :crates/ant-trace/README.md)
+atv=$(printf '%s\n' "$atr" | sed -n 's/^ant-trace = "\([0-9][0-9.]*\)"$/\1/p' || true)
+wsv=$(git show :Cargo.toml | sed -n 's/^version = "\([0-9][0-9.]*\)"$/\1/p' | sed -n 1p || true)
+if [ -z "$atv" ] || [ -z "$wsv" ]; then echo "ant-trace README dependency line ($atv) or workspace version ($wsv) not found" >&2; fail=1
+else
+  [ "${atv%.*}" = "${wsv%.*}" ] || { echo "ant-trace README says ant-trace = \"$atv\" but the workspace is $wsv (not the same 0.minor)" >&2; fail=1; }
+  [ "${atv##*.}" -le "${wsv##*.}" ] || { echo "ant-trace README says ant-trace = \"$atv\", above the workspace $wsv" >&2; fail=1; }
+fi
 [ "$n" -ge 16 ] || { echo "only $n sibling dependency lines found, expected 16" >&2; fail=1; }
 [ "$fail" -eq 0 ] && echo "readme feature and dependency facts hold"
 exit "$fail"
