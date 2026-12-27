@@ -231,7 +231,7 @@ Round 9's five reported gaps (three marked unsure by the reader), each checked: 
 
 Each reported gap was checked by the lane, not by a second reader. Stopped by rule: verified 0 on a like-for-like repeat (rounds 6, 8 and 9, same prompt), with round 7's leads closed. Verified gaps by round: 3, 2, 3, 1, 2, 0, 0, 0, 0. This is one kind of reader on one kind of task; it says nothing about code that no goal exercised, and nothing was compiled by the readers. The compiled check is `readme-check` (9 doctests at `69f17b9b`). The raw reader reports are kept outside the repository.
 
-## Trials 31 to 33: the seven crate front pages (the `//!` text docs.rs shows), three rounds (2026-12-27), stopped at round 3, not converged
+## Trials 31 to 34: the seven crate front pages (the `//!` text docs.rs shows), four rounds (2026-12-27), stopped at round 4, not converged
 
 Method: one `general-purpose` reader (Sonnet) per page, shown only that page's text, nothing run, told to list every gap with a kind and a quoted sentence. The seven pages are `ontologicant-core`, `-graph`, `-kinds`, `-identity`, `-constraints`, `-alignment` and `-pack` (`ant-trace` has its own README, trialled in trials 15 to 17). The reader's count is a lead, not a measurement.
 
@@ -240,6 +240,7 @@ Method: one `general-purpose` reader (Sonnet) per page, shown only that page's t
 | 1 | `census-bc2` `4615553` | 8 | 8 | 8 | 9 | 8 | 7 | 7 (suspect, see below) | 55 |
 | 2 | `census-docs` `e3588c5` | 7 | 7 | 5 | 6 | 7 | 6 | 5 (rerun) | 43 |
 | 3 | `census-docs-r2` `3927426` | 6 | 7 | 6 | 6 | 6 | 5 | 5 | 41 |
+| 4 | `census-docs-r2` `1813a6f` | 4 | 6 | 6 | 6 | 5 | 6 | 6 | 39 |
 
 Round 3 by the readers' own kinds: undefined-term 13, unclear-signature 12, no-example 8, other 5, missing-import 3. Alignment rerun of the round-1 page with its whole text: 6.
 
@@ -249,4 +250,10 @@ Round 1, checked against the page text and code: seven real findings, fixed in `
 
 Round 3's 41 leads were read by kind, not one by one against code. They are: a dependency line with no version number (by design: versions are stamped at release and the page says to use one version for every crate); signatures, return types, error types and method lists, which the rustdoc item pages carry and a front page does not repeat; and examples for types the page only lists (`Mereology`, `Vocabulary` and `Closure`, a non-`Equivalent` `Correspondence`, retract and undo, `open_*` loaders). The last group is real depth that the front pages do not give; it is not a failure of the examples that exist, and nothing was added for it.
 
-Result: not a verified 0, and no two equal counts with the same reasons (55, 43, 41), so by the stop rule this is "stopped at round 3, not converged". The last edits were re-read in round 3 (the three round-2 fixes did not come back), but round 3's own leads are not fixed. Each reported gap was checked by the lane, not by a second reader. This is one kind of reader on one kind of page, and nothing was compiled by the readers; the compiled checks are `readme-check`, the crate doctests and `scripts/check-docs.sh`.
+Round 4 (`census-docs-r2` `1813a6f`, after the round-3 depth edits: examples for the types a page only listed, signature and error-type paragraphs): core 4, graph 6, kinds 6, identity 6, constraints 5, pack 6, alignment 6, total 39 (round 3 was 41). By the readers' own kinds: unclear-signature 16, undefined-term 9, missing-import 6, no-example 4, other 4 (round 3: 12, 13, 3, 8, 5). No-example leads halved (8 to 4) and undefined-term fell (13 to 9), but unclear-signature ROSE (12 to 16) and missing-import doubled (3 to 6): the new examples brought gaps of their own, because they use calls the page does not spell out, and the missing-import count is largely the same version-less dependency line, which one reader files under each kind.
+
+Checked against the page text and code, real and fixed in `census-docs-r3`: the pack page said `Pack::open` belongs to `semanticant-pack` while its example imports `Pack` from `ontologicant_pack` (it is a re-export; now said), the pack page did not name the `LoadError` variants or the `KIND_*` constants for the other two kinds, the constraints page's second example uses `ontologicant-kinds` and its dependency line did not list it, the `Cardinality` field types, the kinds page listed axioms and properties without naming them, the alignment page did not say what a `Side` holds or what `accept` returns, the identity page did not say `EntityId` is a tuple struct over `u64` or what `add_alias` returns, and the graph page did not give the types of `add_relation`'s arguments. Those edits are not re-read by a reader.
+
+The rest are the same classes as round 3 and stay recorded, not fixed: no version number in a dependency line (by design); parameter and return types of methods that the item pages carry; and depth (every `Constraint` variant in an example, every `Property`).
+
+Result: stopped at round 4, not converged; `census-docs-r3` edits not re-read (counts 55, 43, 41, 39; no 0; the stop is by the agreed limit of four rounds). Each reported gap was checked by the lane, not by a second reader. One kind of reader on one kind of page; nothing was compiled by the readers. The compiled checks are the crate doctests (all examples above are doctests), `readme-check` and `scripts/check-docs.sh`.

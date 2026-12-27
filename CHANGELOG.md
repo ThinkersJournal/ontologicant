@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs and tests only, no change to behaviour: the crate front pages (docs.rs) gain dependency lines, examples and signatures, the `ontologicant-core` page no longer cites an internal ruling, and the records for the README claims, the reader trials and the mutation runs are brought up to date.
+
 ## 0.1.3 - 2026-12-27 (allocated by pm-assist; tests, scripts, one example and docs, not breaking)
 
 - In 0.1.1 the docs for `Axiom::Extensionality` (in `ontologicant-kinds`) said two different wholes never have exactly the same proper parts; that was incorrect, because things with no parts are not compared. The docs now say so.

@@ -1,6 +1,6 @@
 # ant-trace: design note (draft for comment)
 
-Status: draft 2026-12-17 by the ontologicant lane. Decision it implements: board 690 = "B" (CireSnave, via the PM, 2026-12-17): a tiny `ant-trace` crate that ontologicant, epistemologicant and semanticant depend on, and ontologicant ships as its seven crates. No code is written until this note is merged. Comments to pm-ants.
+Status: draft 2026-12-17 by the ontologicant lane. Decision it implements (CireSnave, via the PM, 2026-12-17): a tiny `ant-trace` crate that ontologicant, epistemologicant and semanticant depend on, and ontologicant ships as its seven crates. No code is written until this note is merged. Comments to pm-ants.
 
 ## What it is for
 Three field projects need the same few things and must not each keep a copy: stable identifiers, a provenance record, and a reason trace. `ant-trace` is the one place they live, so a result from one project can be cited by another without conversion.
@@ -19,7 +19,7 @@ Evidence is the sibling lanes' own reads, relayed by pm-ants and not re-read by 
 | `Span` (text offsets) | `semanticant-core` | semanticant only | Stays; see the span catch |
 | `semanticant_core::Provenance` (a data pack's licence and credit) | `semanticant-core` | semanticant | Stays out; never shares a name with `AssertionSource` |
 
-So at first `ant-trace` holds `Reason` and `Verdict<T>` only. This narrows board 690's "ids, provenance and reason trace" to what the two-library rule admits today; if CireSnave or the PM wants ids in anyway, that is a decision that overrides the stop condition, not something this note assumes.
+So at first `ant-trace` holds `Reason` and `Verdict<T>` only. This narrows the decision's "ids, provenance and reason trace" to what the two-library rule admits today; if CireSnave or the PM wants ids in anyway, that is a decision that overrides the stop condition, not something this note assumes.
 
 ### The span catch (semanticant, `reason.rs:10-11`)
 `Reason` has a field `span: Option<Span>`, and `Span` is a semanticant-only text-offset type, so moving `Reason` as it is would drag `Span` into `ant-trace` and fail the rule. Option A (my choice, and semanticant's and epistemologicant's recommendation): `ant-trace` owns `Reason`/`Verdict` with a plain byte range `(start, end)` in place of `Span`; `Reason::at` takes `impl Into<ByteRange>` so `Span` converts; `semanticant-core` re-exports the identical types. Breaking only for readers of `reason.span` (semanticant 0.1.x to 0.2.0, one PR, mutation-checked). Option B: keep everything where it is and `ant-trace` stays empty. I choose A: it is the only candidate that passes the rule, and B leaves board 690's answer with nothing in the crate. `ByteRange` then enters `ant-trace` as part of `Reason`; its second user is semanticant's `Span` conversion.
