@@ -308,10 +308,18 @@ One read-only reader counted 31 claims in `crates/ant-trace/README.md`, 24 teste
 | 31 | published at 0.1.1 (read 2026-12-25) | none | external state (crates.io), dated read |
 | 31 | its version is the workspace version | none | `version.workspace = true` in its manifest, not asserted by a test |
 
-Spot-check of three of the 24 claims the reader called tested (hand break on a scratch copy, anchor count 1 each, control 22 passed 0 failed before, restored 22 passed 0 failed after), each red by test name:
+Spot-check of 6 of the 24 claims the reader called tested, in two groups of three; the other 18 are the reader's word, unchecked. Group one (hand break on a scratch copy, anchor count 1 each, control 22 passed 0 failed before, restored 22 passed 0 failed after), each red by test name:
 
 | Claim (README line) | Break | Red |
 |---|---|---|
 | `ByteRange::new` fails when `start > end` (22) | `start > end` to `start >= end` | `byte_range_rejects_start_after_end` and `an_empty_range_is_valid_and_is_not_bound_to_any_text` |
 | the message for a reversed range (22) | "start is after end" to "start is before end" | `invalid_range_message_names_both_ends` |
 | `and_then` appends the returned verdict's reasons after the existing ones (20) | the next verdict's reasons spliced in first | `and_then_appends_next_reasons_after_existing` and `map_and_and_then_keep_reasons_in_the_order_they_were_added` |
+
+Group two (a second ticket, same method: scratch copy, anchor count 1 each, control 22 passed 0 failed before and restored 22 passed 0 failed after):
+
+| Claim (README line) | Break | Red |
+|---|---|---|
+| `Reason::at` keeps the range it is given; `Reason::new` has none (21, 23) | `at` stores `None` | `reason_new_has_no_span_and_at_has_one`, `reason_fields_are_public_and_span_is_none_without_a_range`, `a_downstream_type_can_convert_into_a_byte_range_for_reason_at` and the doctest `Reason::at (line 33)` |
+| `ByteRange` is `Copy` (22) | `Copy` dropped from the derive | a compile error in the test targets by design (type-level claim): `E0277 ByteRange: Copy` at `claims.rs:63`/`:66`, `E0382` at `reason_verdict.rs:33` and `claims.rs:101` |
+| `Reason::at` takes a `ByteRange`, not a std `Range<usize>` (21) | `impl From<Range<usize>> for ByteRange` added | the `compile_fail` doctest `Reason::at (line 41)`: "compiled successfully, but it's marked `compile_fail`" |
