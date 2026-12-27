@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-constraints`: what must hold of a graph, checked with reasons.
 //!
+//! In your `Cargo.toml`: `ontologicant-constraints` and `ontologicant-graph` (the graph that is checked). Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
 //! A [`ConstraintSet`] is **data**: a list of [`Constraint`]s that can be built in code, taken from a kinds
 //! [`Vocabulary`] ([`ConstraintSet::from_vocabulary`]) or read from a line-oriented text form. [`ConstraintSet::check`]
-//! runs them over a [`Graph`] and its is-a [`Taxonomy`] and returns a [`Report`]; every [`Violation`] names the
+//! runs them over a [`Graph`] and its is-a [`Taxonomy`] (read from the relation type you pass as `isa`) and returns a [`Report`]; every [`Violation`] names the
 //! constraint, the entities and the reasons. Nothing is repaired and nothing is checked that was not asked for.
 //!
 //! "Of kind `k`" means: the entity is `k` or is below `k` in the taxonomy. Cardinalities count relations, so two parallel

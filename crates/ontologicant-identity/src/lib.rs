@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-identity`: which names and entities are the same thing.
 //!
+//! In your `Cargo.toml`: `ontologicant-identity`. Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
 //! * [`IdentityIndex`] keeps aliases per entity and equivalence classes built by [`IdentityIndex::merge`] and
-//!   [`IdentityIndex::split`]. Every change is an [`Op`] in an **append-only log**; the classes are a replay of the log.
+//!   [`IdentityIndex::split`]. `merge(a, b, why, source)` declares two entities the same with no proposal and
+//!   `split(entity, why, source)` detaches one from its class; both return the new [`OpId`]. Every change is an [`Op`] in an **append-only log**; the classes are a replay of the log.
 //!   [`IdentityIndex::undo`] appends an undo op, it never deletes one, so history and provenance are kept.
 //! * The canonical id of a class is its lowest [`EntityId`], so it is deterministic and survives replay.
 //! * [`Matcher`] is a trait. [`ExactMatcher`] and [`NormalisedMatcher`] ship; fuzzy or model matchers can implement the

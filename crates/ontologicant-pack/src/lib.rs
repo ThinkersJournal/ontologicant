@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-pack`: read OntologicAnt data from a SemanticAnt data pack.
 //!
+//! In your `Cargo.toml`: `ontologicant-pack`, plus `ontologicant-core`, `ontologicant-graph`, `semanticant-core` and `semanticant-pack` for the example below. Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
 //! The pack format and its verification (licence, source and credit required; every listed file's SHA-256 checked;
 //! symlinks refused) belong to `semanticant-pack`; this crate only consumes a [`Pack`] that has already passed that
 //! and turns one listed file into one of our types. Three pack kinds are understood:
@@ -10,6 +12,9 @@
 //! | `constraints` | `ConstraintSet::to_text` | [`ConstraintSet`] |
 //! | `graph` | `Graph::to_text` | [`Graph`] |
 //! | `identity` | `IdentityIndex::to_text` | [`IdentityIndex`] |
+//!
+//! The loaders are [`graph`], [`constraints`] and [`identity`] (from a [`Pack`] in memory; each takes the pack and a file
+//! name) and [`open_graph`], [`open_constraints`] and [`open_identity`] (from a directory holding `pack.toml`).
 //!
 //! Each result comes back in a [`Loaded`] with an [`AssertionSource`] naming the pack (`pack:<name>@<version>`), so
 //! callers can stamp what they assert from it. The pack's licence and credit stay on the pack's manifest

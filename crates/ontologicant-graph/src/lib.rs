@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-graph`: a labelled, directed multigraph of entities with stable ids.
 //!
+//! In your `Cargo.toml`: `ontologicant-graph`. Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
 //! * Ids are never reused, including across [`Graph::to_text`] / [`Graph::from_text`].
 //! * Every listing is in id order, so output is deterministic.
 //! * [`GraphStore`] is the trait other stores can implement; [`Graph`] is the in-memory reference store.
 //!
 //! # JSON (feature `json`)
+//! Turn it on with `ontologicant-graph = { version = "..", features = ["json"] }`.
 //! `Graph::to_json` / `Graph::from_json` (they exist only with the `json` feature, so these are not links) carry the same information as the text form, as
 //! `{"version":1,"next_entity":n,"next_relation":n,"entities":[{"id":0,"label":".."}],"relations":[{"id","from","rtype","to","assertion":{"source","origin":"Asserted"|"Derived"}}]}`,
 //! checked by the same invariants (unique ids, declared endpoints, ids below the counters).

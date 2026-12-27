@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-alignment`: when are entities in two different graphs the same thing?
 //!
-//! Step 2 of the plan, deliberately small (see `docs/STEP2-ALIGNMENT-NOTE.md`), over `(GraphName, EntityId)` pairs.
+//! In your `Cargo.toml`: `ontologicant-alignment`, plus `ontologicant-core`, `ontologicant-graph` and `ontologicant-identity` for the example below. Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
+//! Step 2 of the plan, deliberately small (see [the note](https://github.com/ThinkersJournal/ontologicant/blob/main/docs/STEP2-ALIGNMENT-NOTE.md)), over `(GraphName, EntityId)` pairs.
 //! A correspondence is `Equivalent`, `Narrower`, `Broader` or `Disjoint` ([`Relation`]; section 6 of the note says what
 //! each means). `Narrower(a, b)` and `Broader(b, a)` say the same thing, and `Disjoint` is symmetric.
 //!

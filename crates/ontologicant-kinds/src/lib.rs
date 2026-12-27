@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-kinds`: kinds and relations over an [`ontologicant_graph::Graph`].
 //!
+//! In your `Cargo.toml`: `ontologicant-kinds` and `ontologicant-graph` (the graph the kinds are read from). Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
 //! * [`Order`]: a transitive, acyclic relation (is-a, part-of, any strict order) read from the graph, with cycle detection
 //!   that names the cycle, ancestors, descendants and shortest witness paths.
 //! * [`Taxonomy`]: an [`Order`] over an is-a relation, with `is_a` verdicts and lowest common ancestors.
@@ -8,7 +10,7 @@
 //!   ([`Axioms`]); nothing is checked unless asked for, because mereology is contested.
 //! * [`Vocabulary`] and [`Closure`]: declared relation properties (transitive, symmetric, reflexive, inverse) and the pairs
 //!   they imply, each with the chain of steps that derives it. Functional and inverse-functional are declared here and
-//!   enforced by the constraints crate.
+//!   enforced by the `ontologicant-constraints` crate.
 //!
 //! Relation names are plain strings: nothing here is tied to English or to a particular relation name.
 //!

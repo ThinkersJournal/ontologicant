@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-core`: the small types every OntologicAnt tool crate shares.
 //!
+//! In your `Cargo.toml`: `ontologicant-core`. Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
 //! * [`EntityId`] and [`RelationId`]: stable identifiers. An id is never reused for another thing,
 //!   even after the thing it named is removed.
 //! * [`RelationType`]: the name of a kind of relation. A plain string, never an English enum:
@@ -10,6 +12,20 @@
 //!   (PM ruling, 2026-11-18). Note that `semanticant_core::Provenance` is a different thing: the licence and credit of
 //!   a data pack. [`AssertionSource`] here records where one assertion came from. The two are deliberately never
 //!   re-exported under one name.
+//!
+//! # Example
+//! ```
+//! use ontologicant_core::{AssertionSource, EntityId, Origin, RelationType};
+//!
+//! let e: EntityId = "e3".parse().unwrap(); // ids print and parse as e<n> (relations: r<n>)
+//! assert_eq!(e, EntityId(3));
+//! assert_eq!(e.to_string(), "e3");
+//! let is_a = RelationType::new("is-a"); // a relation type is just its name
+//! assert_eq!(is_a.as_str(), "is-a");
+//! let s = AssertionSource::derived("closure"); // or AssertionSource::asserted(..)
+//! assert_eq!(s.source, "closure");
+//! assert_eq!(s.origin, Origin::Derived);
+//! ```
 #![forbid(unsafe_code)]
 
 use std::fmt;
