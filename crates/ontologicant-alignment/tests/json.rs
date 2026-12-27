@@ -66,3 +66,12 @@ fn json_is_validated_like_the_text_form() {
     }
     assert!(Alignment::from_json(&good).is_ok());
 }
+
+#[test]
+fn json_signatures_and_one_entry_per_correspondence_retracted_ones_kept() {
+    let _to: fn(&Alignment) -> String = Alignment::to_json;
+    let _from: fn(&str) -> Result<Alignment, AlignError> = Alignment::from_json;
+    let v: serde_json::Value = serde_json::from_str(&sample().to_json()).unwrap();
+    // `sample()` accepts one pair, retracts it and accepts the same pair again: two entries, the first retracted.
+    assert_eq!(v["entries"].as_array().unwrap().len(), 2);
+}

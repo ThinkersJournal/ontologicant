@@ -1,0 +1,4 @@
+e0 is-a e2: true
+[kinds.taxonomy.is-a-chain] e0 is below e2 via e0 -> e1 -> e2
+e2 is-a e0: false
+[kinds.taxonomy.no-chain] no chain of is-a edges leads from e2 up to e0

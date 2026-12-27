@@ -163,3 +163,28 @@ fn ids_display_and_parse() {
     assert!("e3".parse::<RelationId>().is_err());
     assert!("e".parse::<EntityId>().is_err());
 }
+
+#[test]
+fn relation_of_an_unknown_id_is_an_error_even_when_other_relations_exist() {
+    let mut g = Graph::new();
+    let (a, b) = (g.add_entity("a"), g.add_entity("b"));
+    let r0 = g.add_relation(a, t("x"), b, p()).unwrap();
+    let r1 = g.add_relation(b, t("x"), a, p()).unwrap();
+    g.remove_relation(r0).unwrap();
+    assert_eq!(g.relation(r0), Err(GraphError::NoSuchRelation(r0)));
+    assert_eq!(g.relation(r1).unwrap().id, r1);
+}
+
+#[test]
+fn remove_relation_returns_the_relation_as_it_was_stored() {
+    let mut g = Graph::new();
+    let (a, b) = (g.add_entity("a"), g.add_entity("b"));
+    let r = g.add_relation(a, t("x"), b, p()).unwrap();
+    let removed = g.remove_relation(r).unwrap();
+    assert_eq!(
+        (removed.id, removed.from, removed.rtype, removed.to),
+        (r, a, t("x"), b)
+    );
+    assert_eq!(removed.assertion, p());
+    assert_eq!(g.remove_relation(r), Err(GraphError::NoSuchRelation(r)));
+}

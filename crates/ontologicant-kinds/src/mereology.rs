@@ -10,7 +10,8 @@ use crate::order::{Cycle, Order};
 pub enum Axiom {
     /// A whole with one proper part has another proper part that does not overlap it.
     WeakSupplementation,
-    /// Two different wholes never have exactly the same proper parts.
+    /// Two different wholes never have exactly the same proper parts (things with no parts are not compared). This is the
+    /// extensionality principle of extensional mereology; it does not check strong supplementation, which is stronger.
     Extensionality,
 }
 

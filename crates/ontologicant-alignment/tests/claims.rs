@@ -90,6 +90,66 @@ mod claims {
     }
 
     #[test]
+    fn a_structural_proposal_pairs_the_neighbours_of_an_anchor_and_scores_them() {
+        // h1 is anchored to H1; x hangs off h1 and X off H1, so x and X are the one proposal, scored by shared neighbours.
+        let mut a = Graph::new();
+        let (ah, ax) = (a.add_entity("h1"), a.add_entity("x"));
+        a.add_relation(
+            ax,
+            ontologicant_core::RelationType::new("r"),
+            ah,
+            AssertionSource::asserted("t"),
+        )
+        .unwrap();
+        let mut b = Graph::new();
+        let (bh, bx) = (b.add_entity("H1"), b.add_entity("X"));
+        b.add_relation(
+            bx,
+            ontologicant_core::RelationType::new("r"),
+            bh,
+            AssertionSource::asserted("t"),
+        )
+        .unwrap();
+        let (na, nb) = (gn("a"), gn("b"));
+        let side = |n, g| Side {
+            name: n,
+            graph: g,
+            identity: None,
+        };
+        let mut al = Alignment::new();
+        let anchor = Correspondence {
+            left: Ref {
+                graph: na.clone(),
+                entity: ah,
+            },
+            right: Ref {
+                graph: nb.clone(),
+                entity: bh,
+            },
+            relation: Relation::Equivalent,
+            score: 1.0,
+            reasons: vec![ontologicant_core::Reason::new("t.anchor", "anchor")],
+        };
+        al.accept(&anchor, AssertionSource::asserted("t")).unwrap();
+        let p = propose_structural(side(&na, &a), side(&nb, &b), &al).unwrap();
+        assert_eq!(
+            p.len(),
+            1,
+            "only x and X: the anchored pair is not proposed again"
+        );
+        assert_eq!((p[0].left.entity, p[0].right.entity), (ax, bx));
+        assert_eq!(
+            (p[0].left.graph.clone(), p[0].right.graph.clone()),
+            (na, nb)
+        );
+        assert_eq!(
+            p[0].score, 1.0,
+            "one shared neighbour out of one on each side"
+        );
+        assert_eq!(p[0].reasons[0].rule, "alignment.structural");
+    }
+
+    #[test]
     fn merging_in_an_identity_index_never_changes_a_graph() {
         use ontologicant_identity::IdentityIndex;
         let mut g = Graph::new();

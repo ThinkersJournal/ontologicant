@@ -308,3 +308,40 @@ fn violations_within_a_constraint_are_in_entity_order_not_relation_order() {
     let order: Vec<EntityId> = r.violations.iter().map(|v| v.entities[0]).collect();
     assert_eq!(order, vec![thing, rex]);
 }
+
+#[test]
+fn from_text_rejects_a_wrong_field_count_for_every_kind_and_names_the_one_based_line() {
+    let mut s = ConstraintSet::new();
+    s.add(Constraint::Disjoint {
+        a: EntityId(1),
+        b: EntityId(2),
+    });
+    s.add(Constraint::Cardinality {
+        rtype: t("c"),
+        min: 0,
+        max: Some(2),
+        of: None,
+    });
+    s.add(Constraint::Domain {
+        rtype: t("d"),
+        kind: EntityId(5),
+    });
+    s.add(Constraint::Range {
+        rtype: t("r"),
+        kind: EntityId(6),
+    });
+    s.add(Constraint::Functional(t("f")));
+    s.add(Constraint::InverseFunctional(t("i")));
+    s.add(Constraint::Irreflexive(t("z")));
+    let text = s.to_text();
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 7, "one line per constraint");
+    assert_eq!(ConstraintSet::from_text(&text).unwrap().to_text(), text);
+    for i in 0..lines.len() {
+        let mut bad: Vec<String> = lines.iter().map(|l| (*l).to_owned()).collect();
+        bad[i].push_str("\textra");
+        let err = ConstraintSet::from_text(&bad.join("\n")).unwrap_err();
+        assert_eq!(err.line, i + 1, "line number for {}", lines[i]);
+        assert_eq!(err.problem, "wrong number of fields", "{}", lines[i]);
+    }
+}

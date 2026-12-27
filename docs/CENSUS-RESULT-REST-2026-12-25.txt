@@ -1,0 +1,78 @@
+commit=bdc683a9b3a852566cbf6c27fb9a6579b9972bd0 started=2026-12-25T19:16:03Z rustc=rustc 1.100.1 (20ddd0171 2026-11-25)
+== BASELINE (clean control, must be 0) ==
+  [base_kinds] exit=0 passed_lines=35 failed_lines=0
+  [base_constraints] exit=0 passed_lines=28 failed_lines=0
+  [base_alignment] exit=0 passed_lines=56 failed_lines=0
+  [base_core_graph] exit=0 passed_lines=36 failed_lines=0
+baseline exits: kinds=0 constraints=0 alignment=0 core_graph=0
+== FIVE CLAIM BREAKS ==
+BREAK 3: crates/ontologicant-alignment/src/lib.rs
+  applied: 2 changed diff lines
+  [break3] exit=101 passed_lines=15 failed_lines=41
+    RED: test duplicates_and_bad_input_are_refused ... FAILED
+    RED: test accept_is_transitive_and_symmetric_and_retractable ... FAILED
+    RED: test text_form_round_trips_including_retracted_and_reaccepted ... FAILED
+    RED: test structural_ignores_names_and_refuses_same_graph ... FAILED
+    RED: test structural_needs_anchors_and_counts_shared_neighbours ... FAILED
+    RED: test claims::proposing_and_accepting_changes_neither_graph ... FAILED
+    RED: test claims::structural_proposals_are_equivalent ... FAILED
+    RED: test two_things_of_one_graph_relate_through_a_stand_in_in_another ... FAILED
+    RED: test an_answer_still_supported_by_another_chain_stays_true_after_a_retraction ... FAILED
+    RED: test a_disjoint_that_contradicts_other_relations_is_accepted_and_both_answer_true ... FAILED
+    RED: test disjoint_is_inherited_by_anything_narrower_than_the_right_side_too ... FAILED
+    RED: test the_text_form_has_no_header_one_line_per_entry_and_keeps_retracted_lines ... FAILED
+    RED: test a_pair_accepted_again_after_retraction_gets_a_new_id ... FAILED
+    RED: test equivalents_are_sorted_whatever_order_they_were_accepted_in ... FAILED
+    RED: test narrower_then_the_reverse_narrower_is_already_accepted_not_a_cycle ... FAILED
+    RED: test json_has_a_documented_shape ... FAILED
+    RED: test json_round_trips_and_agrees_with_the_text_form ... FAILED
+    RED: test json_is_validated_like_the_text_form ... FAILED
+    RED: test from_text_reports_one_based_line_numbers ... FAILED
+    RED: test accept_rejects_zero_score_and_allows_one ... FAILED
+    RED: test accept_duplicate_check_needs_both_ends_of_the_reverse_pair ... FAILED
+    RED: test the_readme_flow_runs_end_to_end ... FAILED
+    RED: test a_line_without_a_relation_field_reads_as_equivalent ... FAILED
+    RED: test a_loaded_narrower_cycle_is_refused_like_accept ... FAILED
+    RED: test narrower_implies_broader_the_other_way_round ... FAILED
+    RED: test a_narrower_cycle_is_refused ... FAILED
+    RED: test narrower_moves_through_equivalence ... FAILED
+    RED: test a_second_relation_for_the_same_pair_is_refused_either_way_round ... FAILED
+    RED: test json_keeps_the_relation_and_a_missing_one_means_equivalent ... FAILED
+    RED: test narrower_is_transitive_across_three_graphs ... FAILED
+    RED: test disjoint_follows_equivalence ... FAILED
+    RED: test a_retracted_relation_is_gone ... FAILED
+    RED: test only_equivalent_makes_things_equivalent ... FAILED
+    RED: test an_equivalent_that_closes_a_narrower_loop_is_refused ... FAILED
+    RED: test nothing_is_narrower_than_itself_or_its_equivalent ... FAILED
+    RED: test broader_accepted_reads_as_narrower_reversed ... FAILED
+    RED: test disjoint_is_inherited_downwards_never_upwards ... FAILED
+    RED: test the_text_form_keeps_each_relation ... FAILED
+    RED: test structural_scoring_holds_its_measured_floor ... FAILED
+    RED: test crates\ontologicant-alignment\src\lib.rs - Alignment::retract (line 483) ... FAILED
+    RED: test crates\ontologicant-alignment\src\lib.rs - (line 17) ... FAILED
+  break 3 result: exit=101 (nonzero = red)
+BREAK 4: crates/ontologicant-kinds/src/mereology.rs
+  applied: 2 changed diff lines
+  [break4] exit=101 passed_lines=31 failed_lines=4
+    RED: test the_extensionality_reason_names_both_wholes_by_id_not_label ... FAILED
+    RED: test extensionality_ignores_atoms ... FAILED
+    RED: test no_axioms_selected_means_nothing_is_checked ... FAILED
+    RED: test default_axioms_check_nothing ... FAILED
+  break 4 result: exit=101 (nonzero = red)
+BREAK 5: crates/ontologicant-core/src/lib.rs
+  applied: 2 changed diff lines
+  [break5] exit=101 passed_lines=63 failed_lines=8
+    RED: test an_entity_id_parses_back_from_its_printed_form ... FAILED
+    RED: test ids_display_and_parse ... FAILED
+    RED: test graph_error_display_is_exact ... FAILED
+    RED: test the_extensionality_reason_names_both_wholes_by_id_not_label ... FAILED
+    RED: test the_no_chain_reason_names_both_ends_by_id_not_label ... FAILED
+    RED: test the_is_a_reason_note_names_the_chain_with_ids_not_labels ... FAILED
+    RED: test cycle_is_refused_and_named ... FAILED
+    RED: test is_a_gives_the_shortest_chain_as_reason_and_a_reason_when_false ... FAILED
+  break 5 result: exit=101 (nonzero = red)
+== EXAMPLE SCRIPT under breaks 1 and 2 (check-examples.sh must exit 1) ==
+  check-examples under break 1: exit=0 (1 = red)
+  check-examples under break 2: exit=1 (1 = red)
+  check-examples restored control: exit=0 (0 = green)
+finished=2026-12-25T19:18:29Z

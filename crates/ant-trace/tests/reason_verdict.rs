@@ -66,3 +66,15 @@ fn and_then_appends_next_reasons_after_existing() {
         ["a", "b"]
     );
 }
+
+#[test]
+fn map_keeps_three_reasons_in_the_order_they_were_added() {
+    let v = Verdict::new(1)
+        .because(Reason::new("a", "x"))
+        .because(Reason::new("b", "y"))
+        .because(Reason::new("c", "z"))
+        .map(|n| n + 1);
+    let rules: Vec<&str> = v.reasons.iter().map(|r| r.rule).collect();
+    assert_eq!(rules, vec!["a", "b", "c"]);
+    assert_eq!(v.value, 2);
+}

@@ -52,3 +52,54 @@ fn from_json_rejects_bad_input() {
     assert!(ConstraintSet::from_json(r#"{"version":1,"constraints":[{"nonsense":1}]}"#).is_err());
     assert!(ConstraintSet::from_json(r#"{"version":1,"constraints":[]}"#).is_ok());
 }
+
+#[test]
+fn json_names_every_kind_in_kebab_case_and_round_trips_all_seven() {
+    let mut s = ConstraintSet::new();
+    s.add(Constraint::Disjoint {
+        a: EntityId(1),
+        b: EntityId(2),
+    });
+    s.add(Constraint::Cardinality {
+        rtype: RelationType::new("c"),
+        min: 0,
+        max: Some(2),
+        of: None,
+    });
+    s.add(Constraint::Domain {
+        rtype: RelationType::new("d"),
+        kind: EntityId(5),
+    });
+    s.add(Constraint::Range {
+        rtype: RelationType::new("r"),
+        kind: EntityId(6),
+    });
+    s.add(Constraint::Functional(RelationType::new("f")));
+    s.add(Constraint::InverseFunctional(RelationType::new("i")));
+    s.add(Constraint::Irreflexive(RelationType::new("z")));
+    let json = s.to_json();
+    let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+    let kinds: Vec<&str> = v["constraints"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c.as_object().unwrap().keys().next().unwrap().as_str())
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            "disjoint",
+            "cardinality",
+            "domain",
+            "range",
+            "functional",
+            "inverse-functional",
+            "irreflexive"
+        ]
+    );
+    assert_eq!(v["constraints"][3]["range"]["kind"], 6);
+    assert_eq!(v["constraints"][5]["inverse-functional"], "i");
+    let back = ConstraintSet::from_json(&json).unwrap();
+    assert_eq!(back.constraints(), s.constraints());
+    assert_eq!(back.to_text(), s.to_text());
+}

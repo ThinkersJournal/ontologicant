@@ -1,0 +1,19 @@
+commit=9b6615b609d5158f26906362e4289633874b069b started=2026-12-25T19:43:47Z rustc=rustc 1.100.1 (20ddd0171 2026-11-25)
+== NEW TESTS: control, then known-bads ==
+  [tbase] exit=0 passed_lines=30 failed_lines=0
+  control line: test json_names_every_kind_in_kebab_case_and_round_trips_all_seven ... ok
+  control line: test from_text_rejects_a_wrong_field_count_for_every_kind_and_names_the_one_based_line ... ok
+BREAK K1: crates/ontologicant-constraints/src/lib.rs
+  applied: 2 changed diff lines
+  [breakK1] exit=101 passed_lines=29 failed_lines=1
+    RED: test json_names_every_kind_in_kebab_case_and_round_trips_all_seven ... FAILED
+  break K1 result: exit=101 (nonzero = red)
+BREAK K2: crates/ontologicant-constraints/src/lib.rs
+  applied: 2 changed diff lines
+  [breakK2] exit=101 passed_lines=28 failed_lines=2
+    RED: test from_text_rejects_a_wrong_field_count_for_every_kind_and_names_the_one_based_line ... FAILED
+    RED: test from_text_reports_one_based_line_numbers ... FAILED
+  break K2 result: exit=101 (nonzero = red)
+  [tcontrol_after] exit=0 passed_lines=30 failed_lines=0
+  restored control exit=0
+finished=2026-12-25T19:44:38Z
