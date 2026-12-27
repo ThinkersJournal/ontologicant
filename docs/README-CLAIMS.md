@@ -275,3 +275,21 @@ Three README sentences had no failing test and now have one, and three had only 
 | The pack line lists every crate its program imports, and the pinned `semanticant-*` versions (148) | `scripts/check-readme-facts.sh`, pack-line check | `semanticant-pack` dropped, and `semanticant-core = "0.1.3"`: exit 1 each |
 
 Still untested: that deleting a crate's own doctest fails nothing (it is a statement about the test suite, not about the code). The count N, M, K above is the 2026-12-24 reading and is not recomputed here; a re-count needs a fresh reader on this tree.
+
+## Nine more README claims, found by a second census (2026-12-27, branch `census-rows3` at `c780064`)
+
+A read-only reader over the README of `census-d29` counted N = 98 claims, 89 on a row and 9 not; those counts are leads, and each of the nine was read against its README line before a check was written. (A tenth item, held back as private, is not recorded here.)
+
+| README sentence (line) | Checked by | Known-bad, red by name |
+|---|---|---|
+| `ontologicant-core` comes in with the graph and kinds crates (18) | `scripts/check-readme-facts.sh`: both manifests depend on it | kinds drops `ontologicant-core`: exit 1, "comes in with kinds, but kinds does not depend on it" |
+| The identity, alignment, constraints and pack programs need the crates the sentence lists (26) | `scripts/check-readme-facts.sh`: each program's `use` lines equal its group's list | identity group lists kinds, alignment group drops core, constraints group drops kinds: exit 1 each, "the <group> program imports [...] but the sentence lists [...]" |
+| The alignment bullet says to add graph, identity and core (86) | `scripts/check-readme-facts.sh` | bullet drops identity: exit 1, "the alignment bullet does not list ontologicant-identity" |
+| `UPGRADING.md` covers the `ant-trace` and `semanticant-core` types (46) | `scripts/check-readme-facts.sh`: the file is tracked and names both | file untracked, then the name `semanticant-core` removed: exit 1 each |
+| The spec is `docs/SPEC-STEP1.md` (324) | `scripts/check-readme-facts.sh`: the file is tracked | file untracked: exit 1, "names docs/SPEC-STEP1.md but it is not a tracked file" |
+| `lang`, `url` and `retrieved` are optional (197) | `pack/tests/readme_pack_claims.rs::lang_url_and_retrieved_are_optional_each_alone_and_together`; the README block (none of the three) is also opened by `readme_pack_toml.rs` | `retrieved` set to `27/12/2026`: red, "retrieved only" |
+| `open_constraints` and `open_identity` read the other two kinds from a directory (197) | already tested: `pack/tests/pack.rs::open_constraints_and_open_identity_read_the_named_file_from_disk` (the row was missing, not the test) | covered by the pack hand mutants in `docs/MUTATION-RECORD.md` |
+| The kind strings are `"graph"`, `"constraints"`, `"identity"` with constants (197) | already tested: `pack/tests/readme_kinds.rs` (the row was missing) | covered by that file's own break in the 2026-12-26 record |
+| The README's `pack.toml` block opens as a graph pack and a changed file is refused (199-213) | already tested: `pack/tests/readme_pack_toml.rs` (the row was missing) | `README_PATH` shows it going red |
+
+The facts-script control exits 0 and each break was applied to a scratch copy of the tracked files with its anchor count 1. A limit on the `lang`, `url` and `retrieved` row: the manifest parser is `semanticant-pack`'s, which this repository cannot change, so the test shows that a manifest without them and a manifest with each of them loads, but it cannot go red when a field becomes required there.
