@@ -16,7 +16,13 @@
 //! The loaders are [`graph`], [`constraints`] and [`identity`] (from a [`Pack`] in memory; each takes the pack and a file
 //! name) and [`open_graph`], [`open_constraints`] and [`open_identity`] (from a directory holding `pack.toml`).
 //!
-//! Each result comes back in a [`Loaded`] with an [`AssertionSource`] naming the pack (`pack:<name>@<version>`), so
+//! Signatures: `graph(pack: &Pack, file: &str) -> Result<Loaded<Graph>, LoadError>` (the same shape for `constraints` and
+//! `identity`), and `open_graph(dir: &Path, file: &str) -> Result<Loaded<Graph>, LoadError>` (the same shape for
+//! `open_constraints` and `open_identity`). [`LoadError`] says whether the pack did not open or verify, its kind is wrong,
+//! the file is not listed, is not UTF-8 text, or does not parse. `Pack::open(dir)` and `Pack::from_parts` belong to
+//! `semanticant-pack`.
+//!
+//! Each result comes back in a [`Loaded`] (fields `value` and `source`) with an [`AssertionSource`] naming the pack (`pack:<name>@<version>`), so
 //! callers can stamp what they assert from it. The pack's licence and credit stay on the pack's manifest
 //! (`semanticant_core::Provenance`); they are deliberately not folded into `AssertionSource`.
 //!
@@ -65,6 +71,34 @@
 //! assert_eq!(loaded.value.entities().count(), 2);
 //! assert_eq!(loaded.source.source, "pack:demo@1.2.3");
 //! assert_eq!(loaded.source.origin, Origin::Asserted);
+//! ```
+//!
+//! The same route from a directory: write the file and a `pack.toml` that lists it with its SHA-256, then `open_graph`:
+//! ```
+//! use ontologicant_core::{AssertionSource, RelationType};
+//! use ontologicant_graph::{Graph, GraphStore};
+//! use ontologicant_pack::open_graph;
+//! use semanticant_pack::sha256_hex;
+//!
+//! let mut g = Graph::new();
+//! let (cat, animal) = (g.add_entity("cat"), g.add_entity("animal"));
+//! g.add_relation(cat, RelationType::new("is-a"), animal, AssertionSource::asserted("example")).unwrap();
+//! let body = g.to_text();
+//!
+//! let dir = std::env::temp_dir().join(format!("ontologicant-pack-doc-{}", std::process::id()));
+//! std::fs::create_dir_all(&dir).unwrap();
+//! std::fs::write(dir.join("g.txt"), &body).unwrap();
+//! let manifest = format!(
+//!     "schema = 1\nname = \"demo\"\nversion = \"1.2.3\"\nkind = \"graph\"\n\n\
+//!      [provenance]\nsource = \"hand-written\"\nlicence = \"MIT OR Apache-2.0\"\ncredit = \"example\"\n\n\
+//!      [[files]]\nname = \"g.txt\"\nsha256 = \"{}\"\n",
+//!     sha256_hex(body.as_bytes())
+//! );
+//! std::fs::write(dir.join("pack.toml"), manifest).unwrap();
+//!
+//! let loaded = open_graph(&dir, "g.txt").unwrap();
+//! assert_eq!(loaded.value.to_text(), body);
+//! std::fs::remove_dir_all(&dir).unwrap();
 //! ```
 
 use ontologicant_constraints::{ConstraintSet, ParseError};

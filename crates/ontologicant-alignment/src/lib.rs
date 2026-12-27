@@ -36,6 +36,29 @@
 //! let (ra, rb) = (Ref { graph: na, entity: ea }, Ref { graph: nb, entity: eb });
 //! assert!(alignment.equivalent(&ra, &rb)); // a and b themselves were never changed
 //! ```
+//!
+//! A correspondence you build yourself (here `Narrower`: everything that is the left entity is also the right one), and a
+//! retraction:
+//! ```
+//! use ontologicant_alignment::{Alignment, Correspondence, GraphName, Ref, Relation};
+//! use ontologicant_core::{AssertionSource, EntityId, Reason};
+//!
+//! let kitten = Ref { graph: GraphName::new("a").unwrap(), entity: EntityId(0) };
+//! let cat = Ref { graph: GraphName::new("b").unwrap(), entity: EntityId(0) };
+//! let c = Correspondence {
+//!     left: kitten.clone(),
+//!     right: cat.clone(),
+//!     relation: Relation::Narrower,
+//!     score: 1.0, // in (0, 1]
+//!     reasons: vec![Reason::new("example", "a reviewer said a kitten is a cat")],
+//! };
+//! let mut alignment = Alignment::new();
+//! let id = alignment.accept(&c, AssertionSource::asserted("reviewer")).unwrap();
+//! assert!(alignment.narrower(&kitten, &cat) && alignment.broader(&cat, &kitten));
+//! alignment.retract(id).unwrap(); // the log keeps the entry, marked retracted
+//! assert!(!alignment.narrower(&kitten, &cat));
+//! assert_eq!(alignment.log().len(), 1);
+//! ```
 
 use ontologicant_core::{AssertionSource, EntityId, Origin, Reason};
 use ontologicant_graph::Graph;

@@ -8,6 +8,12 @@
 //! runs them over a [`Graph`] and its is-a [`Taxonomy`] (read from the relation type you pass as `isa`) and returns a [`Report`]; every [`Violation`] names the
 //! constraint, the entities and the reasons. Nothing is repaired and nothing is checked that was not asked for.
 //!
+//! The constraints are: `Disjoint { a, b }`, `Cardinality { rtype, min, max, of }`, `Domain { rtype, kind }`,
+//! `Range { rtype, kind }`, `Functional(rtype)`, `InverseFunctional(rtype)` and `Irreflexive(rtype)`. `check` returns
+//! `Err(`[`Cycle`](ontologicant_kinds::Cycle)`)` if the is-a relation loops, so it is an error and not a report. The text form is one constraint per
+//! line, for example `disjoint e0 e1` or `functional <relation type>` (see [`ConstraintSet::to_text`]); a [`Report`] holds
+//! `violations`, each with `constraint`, `entities` and `reasons`.
+//!
 //! "Of kind `k`" means: the entity is `k` or is below `k` in the taxonomy. Cardinalities count relations, so two parallel
 //! relations count twice; functional and inverse-functional count *distinct* ends, so a repeated assertion is not a clash.
 //!
@@ -29,6 +35,32 @@
 //! assert!(!report.is_consistent());
 //! assert_eq!(report.violations[0].entities[0], tom); // the offender first
 //! assert!(!report.violations[0].reasons.is_empty()); // and why
+//! ```
+//!
+//! Other constraints, a vocabulary, and the text form:
+//! ```
+//! use ontologicant_constraints::{Constraint, ConstraintSet};
+//! use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};
+//! use ontologicant_kinds::{Property, Vocabulary};
+//!
+//! let mut g = Graph::new();
+//! let (person, anna, x, y) = (g.add_entity("person"), g.add_entity("anna"), g.add_entity("x"), g.add_entity("y"));
+//! let (isa, mother) = (RelationType::new("is-a"), RelationType::new("mother"));
+//! let src = AssertionSource::asserted("example");
+//! g.add_relation(anna, isa.clone(), person, src.clone()).unwrap();
+//! g.add_relation(anna, mother.clone(), x, src.clone()).unwrap();
+//! g.add_relation(anna, mother.clone(), y, src).unwrap(); // two different mothers
+//!
+//! let mut vocab = Vocabulary::new();
+//! vocab.declare(mother.clone(), Property::Functional); // declared in kinds, enforced here
+//! let set = ConstraintSet::from_vocabulary(&vocab);
+//! assert_eq!(set.constraints(), &[Constraint::Functional(mother.clone())]);
+//! assert!(!set.check(&g, &isa).unwrap().is_consistent());
+//!
+//! let mut more = ConstraintSet::new();
+//! more.add(Constraint::Cardinality { rtype: mother, min: 1, max: Some(1), of: Some(person) });
+//! let text = more.to_text(); // one line per constraint
+//! assert_eq!(ConstraintSet::from_text(&text).unwrap(), more);
 //! ```
 #![forbid(unsafe_code)]
 
