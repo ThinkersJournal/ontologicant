@@ -293,3 +293,17 @@ A read-only reader over the README of `census-d29` counted N = 98 claims, 89 on 
 | The README's `pack.toml` block opens as a graph pack and a changed file is refused (199-213) | already tested: `pack/tests/readme_pack_toml.rs` (the row was missing) | `README_PATH` shows it going red |
 
 The facts-script control exits 0 and each break was applied to a scratch copy of the tracked files with its anchor count 1. A limit on the `lang`, `url` and `retrieved` row: the manifest parser is `semanticant-pack`'s, which this repository cannot change, so the test shows that a manifest without them and a manifest with each of them loads, but it cannot go red when a field becomes required there.
+
+## The `ant-trace` README: seven claims no test asserted (2026-12-27, branch `census-at`)
+
+One read-only reader counted 31 claims in `crates/ant-trace/README.md`, 24 tested and 7 not; those are leads, and I read each of the seven against its README line. A red here means the build or test failed under a hand break (anchor count 1, scratch copy, control green before and after); for the four type-signature breaks the test file fails to compile, so the failure is a compile error naming the line, not a test name.
+
+| README line | Claim | Checked by | Known-bad |
+|---|---|---|---|
+| 20 | `map` and `and_then` take `FnOnce` | `claims.rs::map_and_and_then_accept_a_closure_that_can_only_be_called_once` | `map` tightened to `Fn`, and `and_then` tightened to `Fn`: each a compile error "cannot move out of a captured variable in an `Fn` closure" |
+| 21 | `note` is `impl Into<String>` for `Reason::new` and `Reason::at` | `claims.rs::a_reason_note_may_be_a_string_or_a_str` | `new` narrowed to `&str`, and `at` narrowed to `&str`: each a compile error, mismatched types |
+| 35 | the `ant-trace = "0.1.1"` line fits the workspace version | `scripts/check-readme-facts.sh` (same 0.minor, patch not above) | line `"0.2.0"`, line `"0.1.9"`, an unquoted line: exit 1 each, each with its own message |
+| 22 | `InvalidRange` is only ever returned by `new` or the `TryFrom` | none | `InvalidRange` has public fields, so a `compile_fail` doctest would be wrong; stays untested |
+| 29 | nothing re-exports `ant-trace` today | none | external state (the semanticant crates), dated read |
+| 31 | published at 0.1.1 (read 2026-12-25) | none | external state (crates.io), dated read |
+| 31 | its version is the workspace version | none | `version.workspace = true` in its manifest, not asserted by a test |
