@@ -8,8 +8,8 @@
 //! * [`RelationType`]: the name of a kind of relation. A plain string, never an English enum:
 //!   relation vocabularies are data.
 //! * [`AssertionSource`]: where an assertion came from, and whether it was asserted or derived.
-//! * [`Reason`] and [`Verdict`]: re-exported from `semanticant-core`, where every project in the family finds them
-//!   (PM ruling, 2026-11-18). Note that `semanticant_core::Provenance` is a different thing: the licence and credit of
+//! * [`Reason`] and [`Verdict`]: re-exported from `semanticant-core`, where every project in the family finds them.
+//!   Note that `semanticant_core::Provenance` is a different thing: the licence and credit of
 //!   a data pack. [`AssertionSource`] here records where one assertion came from. The two are deliberately never
 //!   re-exported under one name.
 //!

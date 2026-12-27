@@ -21,6 +21,8 @@
 //! E <entity id> <label>
 //! R <relation id> <from> <to> <A|D> <relation type> <source>
 //! ```
+//! `N` holds the next unused entity and relation numbers. In an `R` line, `A` means the relation was asserted and `D`
+//! that it was derived (the same two origins as the JSON `"origin"`).
 //! # Example
 //! ```
 //! use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};

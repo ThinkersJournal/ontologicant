@@ -3,7 +3,7 @@
 //!
 //! In your `Cargo.toml`: `ontologicant-alignment`, plus `ontologicant-core`, `ontologicant-graph` and `ontologicant-identity` for the example below. Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
 //!
-//! Step 2 of the plan, deliberately small (see [the note](https://github.com/ThinkersJournal/ontologicant/blob/main/docs/STEP2-ALIGNMENT-NOTE.md)), over `(GraphName, EntityId)` pairs.
+//! A deliberately small first version of cross-graph alignment (the plan it belongs to is in [the note](https://github.com/ThinkersJournal/ontologicant/blob/main/docs/STEP2-ALIGNMENT-NOTE.md)), over `(GraphName, EntityId)` pairs.
 //! A correspondence is `Equivalent`, `Narrower`, `Broader` or `Disjoint` ([`Relation`]; section 6 of the note says what
 //! each means). `Narrower(a, b)` and `Broader(b, a)` say the same thing, and `Disjoint` is symmetric.
 //!
@@ -13,7 +13,7 @@
 //! * [`Alignment`] is an overlay: accepting a proposal is a separate, logged, undoable step, and neither graph is ever
 //!   mutated. Equivalence is transitive over live (accepted, not retracted) correspondences.
 //!
-//! The graph-name scheme is a plain validated string here, because the addressing SageAnt will eventually fix
+//! The graph-name scheme is a plain validated string here, because the addressing that SageAnt, another project in this family, will eventually fix
 //! (graph id, chunk id, version, content hash) does not exist yet. [`Ref`] is the one place to change.
 
 //! # Example
