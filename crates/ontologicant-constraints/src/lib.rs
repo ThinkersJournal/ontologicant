@@ -10,7 +10,7 @@
 //!
 //! The constraints are: `Disjoint { a, b }`, `Cardinality { rtype, min, max, of }`, `Domain { rtype, kind }`,
 //! `Range { rtype, kind }`, `Functional(rtype)`, `InverseFunctional(rtype)` and `Irreflexive(rtype)`. `check` returns
-//! `Err(`[`Cycle`](ontologicant_kinds::Cycle)`)` if the is-a relation loops, so it is an error and not a report. The text form is one constraint per
+//! `Err(`[`Cycle`]`)` if the is-a relation loops, so it is an error and not a report. The text form is one constraint per
 //! line, for example `disjoint e0 e1` or `functional <relation type>` (see [`ConstraintSet::to_text`]); a [`Report`] holds
 //! `violations`, each with `constraint`, `entities` and `reasons`.
 //!
