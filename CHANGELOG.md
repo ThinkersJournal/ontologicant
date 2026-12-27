@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 - 2026-12-27 (allocated by pm-assist; tests, scripts, one example and docs, not breaking)
 
 - In 0.1.1 the docs for `Axiom::Extensionality` (in `ontologicant-kinds`) said two different wholes never have exactly the same proper parts; that was incorrect, because things with no parts are not compared. The docs now say so.
 
