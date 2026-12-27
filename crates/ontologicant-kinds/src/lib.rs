@@ -16,6 +16,10 @@
 //!   they imply, each with the chain of steps that derives it. Functional and inverse-functional are declared here and
 //!   enforced by the `ontologicant-constraints` crate.
 //!
+//! The axioms you can select are `Axiom::WeakSupplementation` and `Axiom::Extensionality` (`Axioms::none().with(axiom)`).
+//! The declarable properties are `Property::{Transitive, Symmetric, Reflexive, Irreflexive, Functional,
+//! InverseFunctional}`, and `Vocabulary::declare_inverse(a, b)` declares two relation types as inverses.
+//!
 //! Relation names are plain strings: nothing here is tied to English or to a particular relation name.
 //!
 //! # Example

@@ -8,7 +8,8 @@
 //! * [`GraphStore`] is the trait other stores can implement; [`Graph`] is the in-memory reference store. The trait has five
 //!   methods: `add_entity(&mut self, label: &str) -> EntityId`, `add_relation(&mut self, from, rtype, to, assertion) ->
 //!   Result<RelationId, GraphError>`, `neighbours(&self, id, `[`Direction`]`) -> Result<Vec<(RelationId, EntityId)>, GraphError>`,
-//!   `entity_count` and `relation_count`. Import it to call them on a [`Graph`]. [`Graph::to_text`] returns a `String`;
+//!   `entity_count` and `relation_count`. In `add_relation`, `from` and `to` are [`EntityId`]s, `rtype` is a [`RelationType`] and
+//!   `assertion` an [`AssertionSource`]. Import the trait to call these methods on a [`Graph`]. [`Graph::to_text`] returns a `String`;
 //!   [`Graph::from_text`] returns `Result<Graph, GraphError>`, and so does `from_json`, so malformed or inconsistent input is
 //!   an error value, never a panic. Read a graph back with [`Graph::label`], [`Graph::relation`], [`Graph::entities`] and
 //!   [`Graph::relations`].

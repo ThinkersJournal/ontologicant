@@ -8,7 +8,10 @@
 //! runs them over a [`Graph`] and its is-a [`Taxonomy`] (read from the relation type you pass as `isa`) and returns a [`Report`]; every [`Violation`] names the
 //! constraint, the entities and the reasons. Nothing is repaired and nothing is checked that was not asked for.
 //!
-//! The constraints are: `Disjoint { a, b }`, `Cardinality { rtype, min, max, of }`, `Domain { rtype, kind }`,
+//! The second example below also uses `ontologicant-kinds` (for the [`Vocabulary`]), so add that crate too.
+//!
+//! The constraints are: `Disjoint { a, b }`, `Cardinality { rtype, min, max, of }` (`min: u32`, `max: Option<u32>`, `of:
+//! Option<EntityId>`, where `None` means unbounded or every entity), `Domain { rtype, kind }`,
 //! `Range { rtype, kind }`, `Functional(rtype)`, `InverseFunctional(rtype)` and `Irreflexive(rtype)`. `check` returns
 //! `Err(`[`Cycle`]`)` if the is-a relation loops, so it is an error and not a report. The text form is one constraint per
 //! line, for example `disjoint e0 e1` or `functional <relation type>` (see [`ConstraintSet::to_text`]); a [`Report`] holds

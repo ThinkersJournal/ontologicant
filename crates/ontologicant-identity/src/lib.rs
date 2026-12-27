@@ -7,7 +7,8 @@
 //!   [`IdentityIndex::split`]. `merge(a, b, why, source)` declares two entities the same with no proposal and
 //!   `split(entity, why, source)` detaches one from its class; both return the new [`OpId`]. Every change is an [`Op`] in an **append-only log**; the classes are a replay of the log.
 //!   [`IdentityIndex::undo`] appends an undo op, it never deletes one, so history and provenance are kept.
-//! * An alias is a name an entity is known by (`add_alias(entity, name, source)`). `why` is a `&str` and `source` an
+//! * An alias is a name an entity is known by (`add_alias(entity, name, source)`, which returns `false` if that exact name from
+//!   that source is already there). [`EntityId`] is a tuple struct over a `u64` (`EntityId(0)`). `why` is a `&str` and `source` an
 //!   [`AssertionSource`]; `merge`, `split`, `undo` and `apply` return `Result<OpId, IdentityError>`. The log is read with
 //!   [`IdentityIndex::log`] (a slice of [`Op`]).
 //! * The canonical id of a class is its lowest [`EntityId`], so it is deterministic and survives replay.

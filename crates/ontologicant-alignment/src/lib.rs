@@ -10,6 +10,9 @@
 //! * [`propose`] compares the names (label and aliases) of two graphs with an `ontologicant_identity::Matcher` and
 //!   returns [`Correspondence`] proposals with reasons, always `Equivalent`: a name says "same", never "narrower".
 //!   Proposing changes nothing. The other relations come from a caller that builds a [`Correspondence`] and accepts it.
+//! * A [`Side`] is one graph to compare: `name: &GraphName`, `graph: &Graph`, and `identity: Option<&IdentityIndex>` (extra
+//!   names from an identity index, or `None`). [`Alignment::accept`] returns the new [`CorrespondenceId`];
+//!   [`Alignment::retract`] takes it back; [`Alignment::log`] is the list of [`Entry`] values.
 //! * [`Alignment`] is an overlay: accepting a proposal is a separate, logged, undoable step, and neither graph is ever
 //!   mutated. Equivalence is transitive over live (accepted, not retracted) correspondences.
 //!
