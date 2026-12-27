@@ -296,14 +296,22 @@ The facts-script control exits 0 and each break was applied to a scratch copy of
 
 ## The `ant-trace` README: seven claims no test asserted (2026-12-27, branch `census-at`)
 
-One read-only reader counted 31 claims in `crates/ant-trace/README.md`, 24 tested and 7 not; those are leads, and I read each of the seven against its README line. A red here means the build or test failed under a hand break (anchor count 1, scratch copy, control green before and after); for the four type-signature breaks the test file fails to compile, so the failure is a compile error naming the line, not a test name.
+One read-only reader counted 31 claims in `crates/ant-trace/README.md`, 24 tested and 7 not; those are leads, and I read each of the seven against its README line. A red here means the build or test failed under a hand break (anchor count 1, scratch copy, control green before and after). For rows 20 and 21 the red is a compile error in the test target, by design: the claim is a type-level claim (`FnOnce`, `Into<String>`), so a test target that stops compiling when the signature tightens is the check. Four known-bads cover those two rows (two each).
 
 | README line | Claim | Checked by | Known-bad |
 |---|---|---|---|
-| 20 | `map` and `and_then` take `FnOnce` | `claims.rs::map_and_and_then_accept_a_closure_that_can_only_be_called_once` | `map` tightened to `Fn`, and `and_then` tightened to `Fn`: each a compile error "cannot move out of a captured variable in an `Fn` closure" |
-| 21 | `note` is `impl Into<String>` for `Reason::new` and `Reason::at` | `claims.rs::a_reason_note_may_be_a_string_or_a_str` | `new` narrowed to `&str`, and `at` narrowed to `&str`: each a compile error, mismatched types |
+| 20 | `map` and `and_then` take `FnOnce` | `claims.rs::map_and_and_then_accept_a_closure_that_can_only_be_called_once` | `map` tightened to `Fn`: E0507 at `tests/claims.rs:87`; `and_then` tightened to `Fn`: E0507 at `claims.rs:90` ("cannot move out of a captured variable in an `Fn` closure") |
+| 21 | `note` is `impl Into<String>` for `Reason::new` and `Reason::at` | `claims.rs::a_reason_note_may_be_a_string_or_a_str` | `Reason::new` note narrowed to `&str`: E0308 at `claims.rs:98`; `Reason::at` note narrowed to `&str`: E0308 at `claims.rs:100` |
 | 35 | the `ant-trace = "0.1.1"` line fits the workspace version | `scripts/check-readme-facts.sh` (same 0.minor, patch not above) | line `"0.2.0"`, line `"0.1.9"`, an unquoted line: exit 1 each, each with its own message |
 | 22 | `InvalidRange` is only ever returned by `new` or the `TryFrom` | none | `InvalidRange` has public fields, so a `compile_fail` doctest would be wrong; stays untested |
 | 29 | nothing re-exports `ant-trace` today | none | external state (the semanticant crates), dated read |
 | 31 | published at 0.1.1 (read 2026-12-25) | none | external state (crates.io), dated read |
 | 31 | its version is the workspace version | none | `version.workspace = true` in its manifest, not asserted by a test |
+
+Spot-check of three of the 24 claims the reader called tested (hand break on a scratch copy, anchor count 1 each, control 22 passed 0 failed before, restored 22 passed 0 failed after), each red by test name:
+
+| Claim (README line) | Break | Red |
+|---|---|---|
+| `ByteRange::new` fails when `start > end` (22) | `start > end` to `start >= end` | `byte_range_rejects_start_after_end` and `an_empty_range_is_valid_and_is_not_bound_to_any_text` |
+| the message for a reversed range (22) | "start is after end" to "start is before end" | `invalid_range_message_names_both_ends` |
+| `and_then` appends the returned verdict's reasons after the existing ones (20) | the next verdict's reasons spliced in first | `and_then_appends_next_reasons_after_existing` and `map_and_and_then_keep_reasons_in_the_order_they_were_added` |
