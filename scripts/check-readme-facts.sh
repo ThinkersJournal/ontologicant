@@ -31,6 +31,40 @@ for m in $(git ls-files 'crates/ontologicant-*/Cargo.toml'); do
     case "$line" in *'version = "='*) ;; *) echo "not an exact pin: $m: $line" >&2; fail=1;; esac
   done < <(grep -E '^ontologicant-[a-z]+ *=' "$m" || true)
 done
+# README: the semanticant crates are registry dependencies (a version and nothing else), in core and in pack
+s=0
+for m in crates/ontologicant-core/Cargo.toml crates/ontologicant-pack/Cargo.toml; do
+  while IFS= read -r line; do
+    s=$((s+1))
+    case "$line" in
+      *path*|*git*) echo "semanticant dependency is not a registry dependency: $m: $line" >&2; fail=1;;
+      *'= "'[0-9]*'"') ;;
+      *) echo "semanticant dependency is not a plain version: $m: $line" >&2; fail=1;;
+    esac
+  done < <(git show ":$m" | grep -E '^semanticant-[a-z]+ *=' || true)
+done
+[ "$s" -ge 3 ] || { echo "only $s semanticant dependency lines found, expected 3" >&2; fail=1; }
+# README: the crates a program needs are the ones listed. First program: the toml block names exactly the ontologicant crates its
+# code imports (core comes in with them). Pack program: the pack line lists every other crate the program imports, with the pinned versions.
+readme=$(git show :README.md | tr -d '\r')
+fence() { printf '%s\n' "$readme" | awk -v want="$1" -v key="$2" '/^```/ { if (inb) { if (hit) { printf "%s", buf; exit } inb=0; buf=""; hit=0; next } inb=1; hit=0; buf=""; if ($0 ~ "^```" want) { ok=1 } else { ok=0 } next } inb && ok { buf = buf $0 "\n"; if (index($0, key)) hit=1 }'; }
+toml=$(fence toml 'ontologicant-graph')
+first=$(fence rust 'use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};')
+[ -n "$toml" ] && [ -n "$first" ] || { echo "README: first-program toml or rust block not found" >&2; fail=1; }
+used=$(printf '%s\n' "$first" | grep -oE '^use ontologicant_[a-z]+' | sed 's/use ontologicant_/ontologicant-/' | grep -v '^ontologicant-core$' | sort -u)
+listed=$(printf '%s\n' "$toml" | grep -oE '^ontologicant-[a-z]+' | sort -u)
+[ -n "$used" ] && [ "$used" = "$listed" ] || { echo "README: first program imports [$(echo $used)] but its toml block lists [$(echo $listed)]" >&2; fail=1; }
+pack=$(fence rust 'use ontologicant_pack::{KIND_GRAPH, Pack, graph};')
+[ -n "$pack" ] || { echo "README: pack program block not found" >&2; fail=1; }
+packline=$(printf '%s\n' "$readme" | grep -E '^- `ontologicant-pack`:.* Add `' | head -1)
+[ -n "$packline" ] || { echo "README: the pack line (the one that says what to Add) not found" >&2; fail=1; }
+for c in $(printf '%s\n' "$pack" | grep -oE '^use (ontologicant|semanticant)_[a-z]+' | sed 's/use //; s/_/-/' | sort -u | grep -v '^ontologicant-pack$'); do
+  case "$packline" in *"\`$c"*) ;; *) echo "README: the pack program imports $c but the pack line does not list it" >&2; fail=1;; esac
+done
+for c in semanticant-core semanticant-pack; do
+  v=$(git show :crates/ontologicant-pack/Cargo.toml | sed -n "s/^$c *= *\"\([0-9.]*\)\".*/\1/p" | head -1)
+  case "$packline" in *"$c = \"$v\""*) ;; *) echo "README: the pack line does not give $c = \"$v\" as in Cargo.toml" >&2; fail=1;; esac
+done
 [ "$n" -ge 16 ] || { echo "only $n sibling dependency lines found, expected 16" >&2; fail=1; }
 [ "$fail" -eq 0 ] && echo "readme feature and dependency facts hold"
 exit "$fail"

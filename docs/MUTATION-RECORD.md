@@ -244,3 +244,17 @@ Same script and method as above, `scripts/hand-breaks.py` with `HB_ONLY` choosin
 - Run at `0e62122` (only the known-bad and A05, control first, read 2026-12-26 00:27Z): control green (ant-trace 20, pack 12); A05 red by exactly the new test.
 - Restore read after both runs: `git diff --quiet` in the scratch tree exit 0.
 - Limits: each break is one wrong value I chose; red by name shows only that the tests can see that wrong value. The 2 kinds mutants cargo-mutants missed stay reasoned equivalent.
+
+## README facts script: registry dependencies and the crate lists (2026-12-27, branch `census-bc-claims`)
+`scripts/check-readme-facts.sh` now also checks three README sentences that no check covered: the `semanticant-core` and `semanticant-pack` dependencies are plain registry versions (no `path`, no `git`); the first program's toml block names exactly the ontologicant crates its code imports (core comes in with them); the pack line lists every other crate the pack program imports, with the `semanticant-core` and `semanticant-pack` versions that `crates/ontologicant-pack/Cargo.toml` pins. Run on a scratch copy of the tree (the checkout is untouched; the control is the unbroken copy, exit 0, "readme feature and dependency facts hold"):
+
+| Break | Result |
+|---|---|
+| toml block lists `ontologicant-xx` in place of `ontologicant-kinds` | exit 1, "first program imports [...] but its toml block lists [...]" |
+| pack line drops `semanticant-pack = "0.1.2"` | exit 1, "the pack program imports semanticant-pack but the pack line does not list it" |
+| `semanticant-core` in core's manifest made a `path` dependency | exit 1, "not a registry dependency" |
+| pack line says `semanticant-core = "0.1.3"` | exit 1, "does not give semanticant-core = "0.1.2" as in Cargo.toml" |
+| first program imports `ontologicant_identity` that the toml block does not list | exit 1, "first program imports [...] but its toml block lists [...]" |
+
+Each anchor occurred once in its file. The script is wired into CI already.
+
