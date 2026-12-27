@@ -1,15 +1,44 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-core`: the small types every OntologicAnt tool crate shares.
 //!
-//! * [`EntityId`] and [`RelationId`]: stable identifiers. An id is never reused for another thing,
-//!   even after the thing it named is removed.
+//! In your `Cargo.toml`: `ontologicant-core`. Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
+//! * [`EntityId`] and [`RelationId`]: stable identifiers, tuple structs over a `u64` (`EntityId(3)` prints and parses as `e3`,
+//!   `RelationId(3)` as `r3`). An id is never reused for another thing, even after the thing it named is removed.
 //! * [`RelationType`]: the name of a kind of relation. A plain string, never an English enum:
-//!   relation vocabularies are data.
-//! * [`AssertionSource`]: where an assertion came from, and whether it was asserted or derived.
-//! * [`Reason`] and [`Verdict`]: re-exported from `semanticant-core`, where every project in the family finds them
-//!   (PM ruling, 2026-11-18). Note that `semanticant_core::Provenance` is a different thing: the licence and credit of
+//!   relation vocabularies are data. [`RelationType::new`] takes any `impl Into<String>`; it can be compared, ordered, hashed
+//!   and used as a map key.
+//! * [`AssertionSource`]: where an assertion came from (`source`, a free-form name) and whether it was asserted or derived
+//!   (`origin`, an [`Origin`]: `Origin::Asserted` or `Origin::Derived`). [`AssertionSource::asserted`] and
+//!   [`AssertionSource::derived`] each take the source name, any `impl Into<String>`.
+//! * [`Reason`] and [`Verdict`]: re-exported from `semanticant-core`, where every project in the family finds them.
+//!   Note that `semanticant_core::Provenance` is a different thing: the licence and credit of
 //!   a data pack. [`AssertionSource`] here records where one assertion came from. The two are deliberately never
-//!   re-exported under one name.
+//!   re-exported under one name. A [`Verdict`] has a `value` and a list of `reasons`; build one with `Verdict::new(value)` and
+//!   add [`Reason`]s with `.because(Reason::new(rule, detail))` (the second example below).
+//!
+//! # Example
+//! ```
+//! use ontologicant_core::{AssertionSource, EntityId, Origin, RelationType};
+//!
+//! let e: EntityId = "e3".parse().unwrap(); // ids print and parse as e<n> (relations: r<n>)
+//! assert_eq!(e, EntityId(3));
+//! assert_eq!(e.to_string(), "e3");
+//! let is_a = RelationType::new("is-a"); // a relation type is just its name
+//! assert_eq!(is_a.as_str(), "is-a");
+//! let s = AssertionSource::derived("closure"); // or AssertionSource::asserted(..)
+//! assert_eq!(s.source, "closure");
+//! assert_eq!(s.origin, Origin::Derived);
+//! ```
+//!
+//! A verdict and its reason, with no dependency beyond this crate:
+//! ```
+//! use ontologicant_core::{Reason, Verdict};
+//!
+//! let v = Verdict::new(true).because(Reason::new("example.rule", "why it holds"));
+//! assert!(v.value);
+//! assert_eq!(v.reasons[0].rule, "example.rule");
+//! ```
 #![forbid(unsafe_code)]
 
 use std::fmt;

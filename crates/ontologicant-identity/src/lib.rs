@@ -1,11 +1,20 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-identity`: which names and entities are the same thing.
 //!
+//! In your `Cargo.toml`: `ontologicant-identity`. Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
 //! * [`IdentityIndex`] keeps aliases per entity and equivalence classes built by [`IdentityIndex::merge`] and
-//!   [`IdentityIndex::split`]. Every change is an [`Op`] in an **append-only log**; the classes are a replay of the log.
+//!   [`IdentityIndex::split`]. `merge(a, b, why, source)` declares two entities the same with no proposal and
+//!   `split(entity, why, source)` detaches one from its class; both return the new [`OpId`]. Every change is an [`Op`] in an **append-only log**; the classes are a replay of the log.
 //!   [`IdentityIndex::undo`] appends an undo op, it never deletes one, so history and provenance are kept.
+//! * An alias is a name an entity is known by (`add_alias(entity, name, source)`, which returns `false` if that exact name from
+//!   that source is already there). [`EntityId`] is a tuple struct over a `u64` (`EntityId(0)`). `why` is a `&str` and `source` an
+//!   [`AssertionSource`]; `merge`, `split`, `undo` and `apply` return `Result<OpId, IdentityError>`. The log is read with
+//!   [`IdentityIndex::log`] (a slice of [`Op`]).
 //! * The canonical id of a class is its lowest [`EntityId`], so it is deterministic and survives replay.
-//! * [`Matcher`] is a trait. [`ExactMatcher`] and [`NormalisedMatcher`] ship; fuzzy or model matchers can implement the
+//! * [`Matcher`] is a trait with two methods, `name(&self) -> &'static str` and `compare(&self, a: &str, b: &str) ->
+//!   Option<Match>` (a [`Match`] has a `score` in `(0, 1]` and a `note`). [`ExactMatcher`] matches identical text only;
+//!   [`NormalisedMatcher`] also matches text equal after [`normalise`] (lower case, punctuation and spacing folded). Fuzzy or model matchers can implement the
 //!   trait elsewhere. [`IdentityIndex::propose_merges`] only proposes, with scores and reasons; applying a proposal is a
 //!   separate logged step, [`IdentityIndex::apply`].
 //!
@@ -27,6 +36,33 @@
 //! ix.undo(op, "second thoughts", AssertionSource::asserted("reviewer")).unwrap();
 //! assert!(!ix.same(a, b));
 //! assert_eq!(ix.log().len(), 2); // append-only: merge, then undo
+//! ```
+//!
+//! Declaring identity by hand, and a matcher of your own:
+//! ```
+//! use ontologicant_identity::{AssertionSource, EntityId, IdentityIndex, Match, Matcher};
+//!
+//! let (a, b, c) = (EntityId(0), EntityId(1), EntityId(2));
+//! let by = || AssertionSource::asserted("reviewer");
+//! let mut ix = IdentityIndex::new();
+//! ix.merge(a, b, "same person", by()).unwrap(); // Result<OpId, IdentityError>
+//! ix.merge(b, c, "same person", by()).unwrap();
+//! assert_eq!(ix.canonical(c), a); // the lowest id names the class
+//! ix.split(c, "mistake", by()).unwrap(); // c leaves; a and b stay together
+//! assert!(ix.same(a, b) && !ix.same(a, c));
+//! assert_eq!(ix.log().len(), 3);
+//!
+//! struct FirstThree;
+//! impl Matcher for FirstThree {
+//!     fn name(&self) -> &'static str { "first-three" }
+//!     fn compare(&self, a: &str, b: &str) -> Option<Match> {
+//!         (a.len() >= 3 && a.get(..3) == b.get(..3))
+//!             .then(|| Match { score: 0.5, note: "same first three letters".into() })
+//!     }
+//! }
+//! ix.add_alias(a, "catalog", by());
+//! ix.add_alias(c, "category", by());
+//! assert_eq!(ix.propose_merges(&FirstThree).len(), 1); // a and c, proposed, not applied
 //! ```
 //!
 #![forbid(unsafe_code)]

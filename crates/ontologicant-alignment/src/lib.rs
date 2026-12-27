@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-alignment`: when are entities in two different graphs the same thing?
 //!
-//! Step 2 of the plan, deliberately small (see `docs/STEP2-ALIGNMENT-NOTE.md`), over `(GraphName, EntityId)` pairs.
+//! In your `Cargo.toml`: `ontologicant-alignment`, plus `ontologicant-core`, `ontologicant-graph` and `ontologicant-identity` for the example below. Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
+//! A deliberately small first version of cross-graph alignment (the plan it belongs to is in [the note](https://github.com/ThinkersJournal/ontologicant/blob/main/docs/STEP2-ALIGNMENT-NOTE.md)), over `(GraphName, EntityId)` pairs.
 //! A correspondence is `Equivalent`, `Narrower`, `Broader` or `Disjoint` ([`Relation`]; section 6 of the note says what
 //! each means). `Narrower(a, b)` and `Broader(b, a)` say the same thing, and `Disjoint` is symmetric.
 //!
 //! * [`propose`] compares the names (label and aliases) of two graphs with an `ontologicant_identity::Matcher` and
 //!   returns [`Correspondence`] proposals with reasons, always `Equivalent`: a name says "same", never "narrower".
 //!   Proposing changes nothing. The other relations come from a caller that builds a [`Correspondence`] and accepts it.
+//! * A [`Side`] is one graph to compare: `name: &GraphName`, `graph: &Graph`, and `identity: Option<&IdentityIndex>` (extra
+//!   names from an identity index, or `None`). [`Alignment::accept`] returns the new [`CorrespondenceId`];
+//!   [`Alignment::retract`] takes it back; [`Alignment::log`] is the list of [`Entry`] values.
 //! * [`Alignment`] is an overlay: accepting a proposal is a separate, logged, undoable step, and neither graph is ever
 //!   mutated. Equivalence is transitive over live (accepted, not retracted) correspondences.
 //!
-//! The graph-name scheme is a plain validated string here, because the addressing SageAnt will eventually fix
+//! The graph-name scheme is a plain validated string here, because the addressing that SageAnt, another project in this family, will eventually fix
 //! (graph id, chunk id, version, content hash) does not exist yet. [`Ref`] is the one place to change.
 
 //! # Example
@@ -33,6 +38,29 @@
 //! alignment.accept(&proposals[0], AssertionSource::asserted("reviewer")).unwrap();
 //! let (ra, rb) = (Ref { graph: na, entity: ea }, Ref { graph: nb, entity: eb });
 //! assert!(alignment.equivalent(&ra, &rb)); // a and b themselves were never changed
+//! ```
+//!
+//! A correspondence you build yourself (here `Narrower`: everything that is the left entity is also the right one), and a
+//! retraction:
+//! ```
+//! use ontologicant_alignment::{Alignment, Correspondence, GraphName, Ref, Relation};
+//! use ontologicant_core::{AssertionSource, EntityId, Reason};
+//!
+//! let kitten = Ref { graph: GraphName::new("a").unwrap(), entity: EntityId(0) };
+//! let cat = Ref { graph: GraphName::new("b").unwrap(), entity: EntityId(0) };
+//! let c = Correspondence {
+//!     left: kitten.clone(),
+//!     right: cat.clone(),
+//!     relation: Relation::Narrower,
+//!     score: 1.0, // in (0, 1]
+//!     reasons: vec![Reason::new("example", "a reviewer said a kitten is a cat")],
+//! };
+//! let mut alignment = Alignment::new();
+//! let id = alignment.accept(&c, AssertionSource::asserted("reviewer")).unwrap();
+//! assert!(alignment.narrower(&kitten, &cat) && alignment.broader(&cat, &kitten));
+//! alignment.retract(id).unwrap(); // the log keeps the entry, marked retracted
+//! assert!(!alignment.narrower(&kitten, &cat));
+//! assert_eq!(alignment.log().len(), 1);
 //! ```
 
 use ontologicant_core::{AssertionSource, EntityId, Origin, Reason};

@@ -230,3 +230,23 @@ Round 8's three reported gaps, each checked: (1) "examples need a checkout": the
 Round 9's five reported gaps (three marked unsure by the reader), each checked: (1) "exact version" against `"0.1.1"`: the caret version resolves today and trial 18 built from crates.io first try; (2) whether `ontologicant-core` must be added for the first program: trial 18 resolved core with no explicit dependency and built; (3) "each has a crate-level example" without core: the section lists identity, alignment, constraints and pack only, and core's `lib.rs` has no code fence, so nothing sends a reader to one; (4) an example needs a checkout: `examples/README.md` lines 3 and 4 give the clone URL, and the reader called it covered; (5) the constraints bullet shows no imports: the program further down has the `use` lines. None would make a reader fail.
 
 Each reported gap was checked by the lane, not by a second reader. Stopped by rule: verified 0 on a like-for-like repeat (rounds 6, 8 and 9, same prompt), with round 7's leads closed. Verified gaps by round: 3, 2, 3, 1, 2, 0, 0, 0, 0. This is one kind of reader on one kind of task; it says nothing about code that no goal exercised, and nothing was compiled by the readers. The compiled check is `readme-check` (9 doctests at `69f17b9b`). The raw reader reports are kept outside the repository.
+
+## Trials 31 to 33: the seven crate front pages (the `//!` text docs.rs shows), three rounds (2026-12-27), stopped at round 3, not converged
+
+Method: one `general-purpose` reader (Sonnet) per page, shown only that page's text, nothing run, told to list every gap with a kind and a quoted sentence. The seven pages are `ontologicant-core`, `-graph`, `-kinds`, `-identity`, `-constraints`, `-alignment` and `-pack` (`ant-trace` has its own README, trialled in trials 15 to 17). The reader's count is a lead, not a measurement.
+
+| Round | Tree | core | graph | kinds | identity | constraints | pack | alignment | total |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `census-bc2` `4615553` | 8 | 8 | 8 | 9 | 8 | 7 | 7 (suspect, see below) | 55 |
+| 2 | `census-docs` `e3588c5` | 7 | 7 | 5 | 6 | 7 | 6 | 5 (rerun) | 43 |
+| 3 | `census-docs-r2` `3927426` | 6 | 7 | 6 | 6 | 6 | 5 | 5 | 41 |
+
+Round 3 by the readers' own kinds: undefined-term 13, unclear-signature 12, no-example 8, other 5, missing-import 3. Alignment rerun of the round-1 page with its whole text: 6.
+
+A fault of mine, owned: the first alignment reader in round 2 was given a page cut at a blank line, so it never saw the example (its count of 6 is void, rerun above), and the round-1 alignment page was cut the same way, so its 7 is suspect. The other six pages were checked to be whole in round 2 (every `//!` line extracted) and in round 3.
+
+Round 1, checked against the page text and code: seven real findings, fixed in `census-docs` (a dependency line on every page and the sibling crates its example imports, an example for core, the alignment note as a link, the constraints crate named on the kinds page, the pack loaders named, `merge` and `split` shown, the `check` wording). Round 2, checked the same way: three real findings, fixed in `census-docs-r2` (the core page cited an internal ruling and date, which the published 0.1.1 `ontologicant-core` page also carries; the graph text-format letters `N` and `A` or `D` were undefined; the alignment page used "Step 2 of the plan" and "SageAnt" without saying what they are). None of those three came back in round 3.
+
+Round 3's 41 leads were read by kind, not one by one against code. They are: a dependency line with no version number (by design: versions are stamped at release and the page says to use one version for every crate); signatures, return types, error types and method lists, which the rustdoc item pages carry and a front page does not repeat; and examples for types the page only lists (`Mereology`, `Vocabulary` and `Closure`, a non-`Equivalent` `Correspondence`, retract and undo, `open_*` loaders). The last group is real depth that the front pages do not give; it is not a failure of the examples that exist, and nothing was added for it.
+
+Result: not a verified 0, and no two equal counts with the same reasons (55, 43, 41), so by the stop rule this is "stopped at round 3, not converged". The last edits were re-read in round 3 (the three round-2 fixes did not come back), but round 3's own leads are not fixed. Each reported gap was checked by the lane, not by a second reader. This is one kind of reader on one kind of page, and nothing was compiled by the readers; the compiled checks are `readme-check`, the crate doctests and `scripts/check-docs.sh`.

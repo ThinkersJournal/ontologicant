@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `ontologicant-graph`: a labelled, directed multigraph of entities with stable ids.
 //!
+//! In your `Cargo.toml`: `ontologicant-graph`. Give every ontologicant crate the same version: they pin each other exactly (the repository README says how).
+//!
 //! * Ids are never reused, including across [`Graph::to_text`] / [`Graph::from_text`].
 //! * Every listing is in id order, so output is deterministic.
-//! * [`GraphStore`] is the trait other stores can implement; [`Graph`] is the in-memory reference store.
+//! * [`GraphStore`] is the trait other stores can implement; [`Graph`] is the in-memory reference store. The trait has five
+//!   methods: `add_entity(&mut self, label: &str) -> EntityId`, `add_relation(&mut self, from, rtype, to, assertion) ->
+//!   Result<RelationId, GraphError>`, `neighbours(&self, id, `[`Direction`]`) -> Result<Vec<(RelationId, EntityId)>, GraphError>`,
+//!   `entity_count` and `relation_count`. In `add_relation`, `from` and `to` are [`EntityId`]s, `rtype` is a [`RelationType`] and
+//!   `assertion` an [`AssertionSource`]. Import the trait to call these methods on a [`Graph`]. [`Graph::to_text`] returns a `String`;
+//!   [`Graph::from_text`] returns `Result<Graph, GraphError>`, and so does `from_json`, so malformed or inconsistent input is
+//!   an error value, never a panic. Read a graph back with [`Graph::label`], [`Graph::relation`], [`Graph::entities`] and
+//!   [`Graph::relations`].
 //!
 //! # JSON (feature `json`)
+//! Turn it on with `ontologicant-graph = { version = "..", features = ["json"] }`.
 //! `Graph::to_json` / `Graph::from_json` (they exist only with the `json` feature, so these are not links) carry the same information as the text form, as
 //! `{"version":1,"next_entity":n,"next_relation":n,"entities":[{"id":0,"label":".."}],"relations":[{"id","from","rtype","to","assertion":{"source","origin":"Asserted"|"Derived"}}]}`,
 //! checked by the same invariants (unique ids, declared endpoints, ids below the counters).
@@ -18,6 +28,8 @@
 //! E <entity id> <label>
 //! R <relation id> <from> <to> <A|D> <relation type> <source>
 //! ```
+//! `N` holds the next unused entity and relation numbers. In an `R` line, `A` means the relation was asserted and `D`
+//! that it was derived (the same two origins as the JSON `"origin"`).
 //! # Example
 //! ```
 //! use ontologicant_graph::{AssertionSource, Graph, GraphStore, RelationType};
@@ -30,6 +42,23 @@
 //! let back = Graph::from_text(&g.to_text()).unwrap();
 //! assert_eq!(back.to_text(), g.to_text());
 //! assert_eq!(back.entities().count(), 2);
+//! ```
+//!
+//! Reading a graph, and what a bad text gives:
+//! ```
+//! use ontologicant_graph::{AssertionSource, Direction, Graph, GraphStore, RelationType};
+//!
+//! let mut g = Graph::new();
+//! let (cat, animal) = (g.add_entity("cat"), g.add_entity("animal"));
+//! g.add_relation(cat, RelationType::new("is-a"), animal, AssertionSource::asserted("example")).unwrap();
+//!
+//! let out = g.neighbours(cat, Direction::Out).unwrap(); // (relation id, the other end)
+//! assert_eq!(out.len(), 1);
+//! assert_eq!(out[0].1, animal);
+//! assert_eq!(g.label(animal).unwrap(), "animal");
+//! let r = g.relation(out[0].0).unwrap();
+//! assert_eq!((r.from, r.to, r.rtype.as_str()), (cat, animal, "is-a"));
+//! assert!(Graph::from_text("not a graph").is_err()); // a GraphError, not a panic
 //! ```
 //!
 #![forbid(unsafe_code)]
