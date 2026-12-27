@@ -258,3 +258,25 @@ Same script and method as above, `scripts/hand-breaks.py` with `HB_ONLY` choosin
 
 Each anchor occurred once in its file. The script is wired into CI already.
 
+### cargo-mutants on core and pack (2026-12-27, `census-mut` at `4615553`), and five hand mutants for the pack loaders
+
+Tool: cargo-mutants 27.1.0, rustc 1.100.1, clean tree (`git status --porcelain` empty before and after), own `CARGO_TARGET_DIR`, one ordinary build-slot ticket (ran 10:05:25Z to 10:07:51Z). Command per crate: `cargo mutants -p <crate> --all-features --no-shuffle -j 2 --timeout-multiplier 3`. Control first: `--list` found 5 (core) and 30 (pack), exit 0. The unmutated baseline passed first in both (core 29 s build + 1 s test, pack 22 s build + 3 s test); no timeouts.
+
+| Crate | Listed | Caught | Missed | Unviable | Timeout |
+|---|---|---|---|---|---|
+| ontologicant-core | 5 | 3 | 0 | 2 | 0 |
+| ontologicant-pack | 30 | 4 | 0 | 26 | 0 |
+
+These match the 2026-12-26 run. **For pack, 26 of 30 unviable is not a result for those 26:** an unviable mutant did not compile, so no test ran against it. The four that did run are `LoadError`'s `Display::fmt` replaced with `Ok(Default::default())`, and `text` replaced with `Ok("")`, with `Ok("xyzzy")` and with `==` for `!=` (all caught). The other 26 replace a loader's return value with `Ok(Loaded::new())`, `Ok(Loaded::new(Default::default()))`, `Ok(Loaded::from(Default::default()))` or `Ok(Loaded::from_iter(..))` (the six loaders, four mutants each), or return `Default::default()` for `LoadError` and for `AssertionSource`. None compile because `Loaded` is a plain struct with no `new`, `from` or `from_iter`, and neither `LoadError` nor `AssertionSource` implements `Default`.
+
+So the loaders were hand-mutated: five mutants written by me, each with its anchor count 1, a baseline first (16 tests, 0 failed, exit 0), a scratch copy of the tree at `4615553`, and a restored copy run last (16 tests, exit 0). Each was red, by name:
+
+| Hand mutant | Result |
+|---|---|
+| `graph` returns an empty `Graph` after parsing the text | exit 101: `graph_round_trip`, `the_readme_pack_toml_opens_as_a_graph_pack_and_a_changed_file_is_refused` |
+| `constraints` returns an empty `ConstraintSet` | exit 101: `constraints_round_trip_with_pack_source`, `open_constraints_and_open_identity_read_the_named_file_from_disk` |
+| `identity` returns an empty `IdentityIndex` | exit 101: `identity_round_trip`, `open_constraints_and_open_identity_read_the_named_file_from_disk` |
+| `source_of` returns a fixed source `pack` | exit 101: `constraints_round_trip_with_pack_source`, `open_constraints_and_open_identity_read_the_named_file_from_disk`, `open_from_disk_verifies_then_loads`, `the_readme_pack_toml_opens_as_a_graph_pack_and_a_changed_file_is_refused` |
+| `From<PackError> for LoadError` drops the cause (`NotListed("")`) | exit 101: `a_file_the_manifest_lists_but_the_directory_lacks_is_refused`, `open_from_disk_verifies_then_loads`, `tampered_bytes_never_reach_us` |
+
+Not covered: the `open_*` wrappers and the `Display` text of every variant by a hand mutant (the tool did run `Display`).

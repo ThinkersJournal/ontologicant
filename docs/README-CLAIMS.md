@@ -260,3 +260,18 @@ Control (alignment crate, all features): 57 passed, 0 failed, the new test `ok`;
 ## Batch 3 (rows 15, 17, 18, 25, 54): run 2026-12-25 at `bd2157a`
 
 Control: identity 36 passed, alignment 58 passed, 0 failed, both new tests `ok`. K6 (`undo`'s `why: &str` to `&String`): the claims test target fails to compile, two E0308 errors, one at the new test's `IdentityIndex::undo;` line (`claims.rs:33:9`): red by build failure, not by a named failing test. K7 (`to_json` skips retracted entries): red, 4 failed (`json_signatures_and_one_entry_per_correspondence_retracted_ones_kept`, `json_has_a_documented_shape`, `json_is_validated_like_the_text_form`, `json_round_trips_and_agrees_with_the_text_form`). Restored controls: identity 36 passed, alignment 58 passed. Rows 15, 17 and 25 needed no new test. Raw: `docs/CENSUS-RESULT-BATCH3-2026-12-25.txt`.
+
+## Rows added in the B+C tree: tests and facts checks (2026-12-27, branch `census-bc2` at `4615553`)
+
+Three README sentences had no failing test and now have one, and three had only a prose check and now have a script check. Each was run with a control and known-bads on a scratch copy; the facts-script runs are recorded in `docs/MUTATION-RECORD.md`, and the whole gate at this head is in the PR body.
+
+| README sentence (line) | Checked by | Known-bad, red by name |
+|---|---|---|
+| `Verdict` and `Reason` are `semanticant-core`'s, re-exported as `ontologicant_core::{Verdict, Reason}` (46) | `core/tests/reexports.rs` (same `TypeId` on both sides) | `Verdict<u8>` on the semanticant side: red |
+| A file the pack lists but the directory lacks is refused (197) | `pack/tests/readme_pack_claims.rs`, first test, asserts `LoadError::Pack(PackError::Missing("g.txt"))` | keep the listed file: red |
+| The manifest's `sha256` is 64 lowercase hex characters (212) | `pack/tests/readme_pack_claims.rs`, second test, length, case and the known vector for `abc` | vector changed to `ba7816bg...`: red |
+| The `semanticant-*` dependencies are registry versions, not paths (148) | `scripts/check-readme-facts.sh`, registry-dependency check | a `path` dependency in core: exit 1 |
+| The first program's `Cargo.toml` block lists the crates its code imports (18, and the first Rust block) | `scripts/check-readme-facts.sh`, first-program check | `ontologicant-kinds` swapped for `-xx`, and an extra import: exit 1 each |
+| The pack line lists every crate its program imports, and the pinned `semanticant-*` versions (148) | `scripts/check-readme-facts.sh`, pack-line check | `semanticant-pack` dropped, and `semanticant-core = "0.1.3"`: exit 1 each |
+
+Still untested: that deleting a crate's own doctest fails nothing (it is a statement about the test suite, not about the code). The count N, M, K above is the 2026-12-24 reading and is not recomputed here; a re-count needs a fresh reader on this tree.
